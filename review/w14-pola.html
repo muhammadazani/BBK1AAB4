@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Pola Alpro: dari Soal ke Kode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --brand:#6750A4; --brand-d:#4F378B; --brand-l:#EADDFF; --brand-xl:#F3EDF7;
+  --ink:#1D1B20; --muted:#49454F; --outline:#79747E; --line:#E7E0EC; --line-s:#CAC4D0;
+  --ok:#146C2E; --ok-l:#D4F4DA; --bad:#B3261E; --bad-l:#F9DEDC; --warn:#7A5900; --warn-l:#FFE6A8; --gold:#E8A200;
+  --code-bg:#F7F2FA; --out-bg:#F3EDF7;
+  --font:"Google Sans",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --brand-gradient:linear-gradient(135deg,#7F67BE 0%,#6750A4 55%,#4F378B 100%);
+  --hero-gradient:radial-gradient(120% 140% at 100% 0%,#EADDFF 0%,rgba(234,221,255,0) 55%),radial-gradient(90% 120% at 0% 100%,#FFD8E4 0%,rgba(255,216,228,0) 50%),#FBF8FF;
+  --edge:rgba(29,27,32,.07); --edge-brand:rgba(103,80,164,.14);
+  --shadow-card:0 1px 2px rgba(22,16,40,.04),0 6px 20px -6px rgba(22,16,40,.08);
+  --shadow-hover:0 2px 4px rgba(22,16,40,.05),0 12px 28px -8px rgba(22,16,40,.14);
+  --ring:0 0 0 4px rgba(103,80,164,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#F7F2FA;color:var(--ink);font:400 15.5px/1.6 var(--font);letter-spacing:.15px;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+b,strong{font-weight:600}
+.app{max-width:1040px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px var(--edge),0 10px 40px -12px rgba(22,16,40,.12)}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--edge);padding:12px 20px 10px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:17px;line-height:24px;margin:0;color:var(--ink);font-weight:600;letter-spacing:-.01em;flex:1;min-width:200px;display:flex;align-items:center;gap:10px}
+.top h1::before{content:"";flex:none;width:30px;height:30px;border-radius:9px;background:var(--brand-gradient);box-shadow:0 1px 2px rgba(79,55,139,.25),0 4px 12px rgba(103,80,164,.22)}
+.stat{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 12px;background:#FFF4D6;color:var(--warn);border:1px solid #F5DFA0}
+.stat.streak{background:#FFD8E4;color:#7D2950;border-color:#F5BFD0}
+.stat.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.prog{display:flex;align-items:center;gap:10px;margin:10px 0 8px}
+.bar{flex:1;height:8px;background:#ECE6F0;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand-gradient);border-radius:999px;transition:width .5s}
+.pct{font-size:13px;font-weight:600;color:var(--brand);min-width:92px;text-align:right}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-s);background:#fff;color:var(--muted);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:500;cursor:pointer;transition:background .15s}
+.chip:hover{background:var(--brand-xl)}
+.chip.on{background:#E8DEF8;color:#1D192B;border-color:transparent;font-weight:600}
+.chip.full{background:var(--ok-l);border-color:transparent;color:var(--ok)}
+.chip.on.full{background:var(--ok);color:#fff}
+.bubbles{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.bubbles .lbl{font-size:12px;color:var(--outline);margin-right:2px}
+.bub{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line-s);background:#fff;color:var(--muted);font:600 12px var(--mono);padding:0;display:flex;align-items:center;justify-content:center}
+.bub.done{background:var(--brand-gradient);border-color:transparent;color:#fff}
+.bub.cur{border-color:var(--brand);box-shadow:var(--ring);color:var(--brand)}
+.bub.done.cur{color:#fff}
+main{flex:1;padding:24px 28px 32px}
+.kicker{font:600 11.5px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.kicker .step{display:inline-block;background:var(--brand-l);color:#21005D;border-radius:999px;padding:1px 9px;margin-left:6px;letter-spacing:0;text-transform:none}
+h2{font-size:26px;font-weight:500;letter-spacing:-.015em;margin:4px 0 14px;line-height:1.25;text-wrap:balance}
+h3{font-size:16px;font-weight:600;margin:18px 0 6px}
+p{margin:6px 0 10px}
+.muted{color:var(--muted)}
+.donebadge{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok-l);border-radius:999px;padding:2px 10px;vertical-align:middle}
+.block{margin:16px 0}
+.prompt{font-weight:500;margin-bottom:10px}
+.card{border:1px solid var(--edge);border-radius:20px;background:#fff;box-shadow:var(--shadow-card);padding:16px 20px}
+.card h4{margin:0 0 6px;color:var(--brand);font-size:15px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}main{padding:16px}}
+.note{background:#FFF4D6;border:1px solid #F5DFA0;color:#3D2E00;border-radius:16px;padding:10px 14px;font-size:14px}
+.tag{display:inline-block;background:var(--brand-l);color:#21005D;border-radius:999px;padding:0 9px;font-size:13px;font-weight:500;margin:1px 2px}
+.skema{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.skema a,.plan-tile a{display:inline-block;color:var(--brand-d);text-decoration:none;border:1px solid var(--edge-brand);border-radius:999px;padding:1px 11px;margin:3px 4px 3px 0;font-weight:500;background:#fff;transition:background .15s}
+.skema a:hover,.plan-tile a:hover{background:var(--brand-xl)}
+.plans{margin:16px 0;border-radius:20px;border:1px solid var(--edge);background:var(--hero-gradient);box-shadow:var(--shadow-card);padding:18px 20px}
+.plans-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.plans-head>div{flex:1;min-width:260px}
+.plans-head h4{margin:2px 0 4px;font-size:18px;font-weight:600}
+.plans-head p{margin:0;font-size:14px}
+.plans-head .btn{text-decoration:none;white-space:nowrap}
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:14px}
+.plan-tile{background:rgba(255,255,255,.85);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;font-size:13px}
+.plan-tile b{display:block;font-size:14px;margin-bottom:4px}
+pre.code{font-family:var(--mono);font-size:13.5px;background:var(--code-bg);border:1px solid var(--edge-brand);border-radius:14px;padding:12px 14px;margin:0;overflow:auto;white-space:pre;line-height:1.65}
+code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);border:1px solid var(--edge-brand);border-radius:6px;padding:0 5px}
+.kw{color:#6750A4;font-weight:500}.bi{color:#0B57D0}.st{color:#7D2950}.nu{color:#146C2E}.cm{color:#79747E;font-style:italic}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--brand-gradient);color:#fff;border-radius:12px;padding:8px 18px;font-weight:500;font-size:14px;box-shadow:0 1px 2px rgba(79,55,139,.25),0 3px 8px rgba(103,80,164,.18);transition:box-shadow .15s,transform .15s}
+.btn:hover{box-shadow:0 2px 4px rgba(79,55,139,.3),0 6px 14px rgba(103,80,164,.25)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--line-s);box-shadow:none}
+.btn.ghost:hover{background:var(--brand-xl)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.fb{margin-top:12px;border-radius:14px;padding:10px 14px;font-size:14px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-l);color:#0B3D1A}
+.fb.bad{background:var(--bad-l);color:#410E0B}
+.fb.info{background:var(--brand-xl);color:#21005D}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line-s);background:#fff;border-radius:14px;padding:10px 14px;font-size:14.5px;transition:background .15s,border-color .15s,transform .15s}
+.opt:hover{border-color:var(--brand);background:#FBF8FF}
+.opt .l{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand-l);color:#21005D;font:600 12.5px/24px var(--mono);text-align:center}
+.opt pre{margin:0;font-family:var(--mono);font-size:13.5px;white-space:pre}
+.opt.ok{border-color:var(--ok);background:var(--ok-l)}
+.opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-l)}
+.opt.bad .l{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.sent{font-size:17px;line-height:2.1;background:#FBF8FF;border:1px dashed var(--line-s);border-radius:16px;padding:12px 16px}
+.w{cursor:pointer;border-radius:6px;padding:2px 2px}
+.w:hover{background:var(--brand-l)}
+.w.hit{background:var(--ok-l);color:var(--ok);font-weight:600;outline:1.5px solid #8FD19E}
+.w.miss{background:var(--bad-l);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.meanings{margin-top:10px;display:grid;gap:6px;font-size:14px}
+.meanings div{background:var(--ok-l);border-radius:10px;padding:5px 12px}
+.trace{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+@media (max-width:760px){.trace{grid-template-columns:1fr}}
+.tcode{font-family:var(--mono);font-size:13.5px;background:var(--code-bg);border:1px solid var(--edge-brand);border-radius:14px;padding:8px 0;overflow:auto}
+.tl{display:flex;white-space:pre;padding:0 12px;border-left:4px solid transparent;line-height:1.7}
+.tl .n{color:#A59FAD;width:26px;flex:none;user-select:none}
+.tl.cur{background:#FFE6A8;border-left-color:var(--gold)}
+.tl.was{background:#EFE7F8}
+.panel{border:1px solid var(--edge);border-radius:14px;padding:10px 14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 2px rgba(22,16,40,.04)}
+.panel b{font:600 11px/16px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--outline)}
+.vars{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13.5px;margin-top:4px}
+.vars td{border-top:1px solid var(--line);padding:4px 6px;word-break:break-all}
+.vars td:first-child{color:#4F378B;width:38%}
+.vars td:last-child{color:#7D2950}
+.vars tr.chg td{background:#FFE6A8}
+.out{font-family:var(--mono);font-size:13.5px;white-space:pre;min-height:22px;margin-top:4px;background:var(--out-bg);border-radius:8px;padding:4px 8px}
+.tnote{background:var(--brand-xl);border-radius:14px;padding:10px 14px;font-size:14px;min-height:48px}
+.pz{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.pz{grid-template-columns:1fr}}
+.pzcol{border:1.5px dashed var(--line-s);border-radius:16px;padding:10px;min-height:140px;background:#FBF8FF}
+.pzcol h5{margin:0 0 6px;font:600 11px/16px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--outline)}
+.pl{font-family:var(--mono);font-size:13.5px;white-space:pre;background:#fff;border:1px solid var(--line-s);border-radius:10px;padding:6px 10px;margin:6px 0;cursor:pointer;display:flex;gap:8px;overflow:auto;transition:border-color .15s,transform .15s}
+.pl:hover{border-color:var(--brand);transform:translateY(-1px)}
+.pl .num{color:#A59FAD;user-select:none}
+.pl.badline{border-color:var(--bad);background:var(--bad-l)}
+.pl.goodline{border-color:var(--ok);background:var(--ok-l)}
+.fillcode{font-family:var(--mono);font-size:13.5px;background:var(--code-bg);border:1px solid var(--edge-brand);border-radius:14px;padding:12px 14px;white-space:pre;line-height:2.1;overflow:auto}
+.fillcode input{font-family:var(--mono);font-size:13.5px;border:1.5px solid var(--brand);border-radius:8px;padding:1px 6px;background:#fff;min-width:3ch}
+.fillcode input:focus{outline:none;box-shadow:var(--ring)}
+.fillcode input.ok{border-color:var(--ok);background:var(--ok-l)}
+.fillcode input.bad{border-color:var(--bad);background:var(--bad-l)}
+textarea.ed{width:100%;min-height:190px;font-family:var(--mono);font-size:13.5px;line-height:1.6;border:1px solid var(--line-s);border-radius:14px;padding:12px 14px;background:var(--code-bg);resize:vertical;tab-size:4}
+textarea.ed:focus{outline:none;border-color:var(--brand);box-shadow:var(--ring)}
+table.res{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;margin-top:10px;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+table.res th{background:var(--brand-xl);font-weight:600;color:var(--muted)}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.res tr:last-child td{border-bottom:0}
+table.res td pre{margin:0;font-family:var(--mono);white-space:pre-wrap}
+table.res tr.pass td:last-child{color:var(--ok);font-weight:600}
+table.res tr.fail td:last-child{color:var(--bad);font-weight:600}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mapi{border:1px solid var(--edge);border-radius:20px;padding:14px 16px;background:#fff;cursor:pointer;box-shadow:var(--shadow-card);transition:box-shadow .15s,transform .15s}
+.mapi:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.mapi.full{background:var(--ok-l)}
+.mapi .no{font-weight:600;color:var(--brand)}
+.mapi small{color:var(--muted)}
+footer{position:sticky;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px}
+footer .count{font-size:13px;color:var(--outline)}
+.steps4{counter-reset:s;display:grid;gap:8px;margin:10px 0}
+.steps4 div{counter-increment:s;background:#fff;border:1px solid var(--edge);border-radius:14px;padding:10px 14px 10px 50px;position:relative;box-shadow:0 1px 2px rgba(22,16,40,.04)}
+.steps4 div::before{content:counter(s);position:absolute;left:14px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--brand-gradient);color:#fff;font:600 12.5px var(--mono);display:flex;align-items:center;justify-content:center}
+.ft{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;align-items:start}
+@media (max-width:760px){.ft{grid-template-columns:1fr}}
+svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 370px));background:#FBF8FF;border:1px solid var(--edge);border-radius:16px;display:block}
+.fn rect,.fn polygon{fill:#fff;stroke:#A59FAD;stroke-width:1.5;transition:fill .25s,stroke .25s}
+.fn text{font:12.5px "Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1D1B20}
+.fn.was rect,.fn.was polygon{fill:#EFE7F8;stroke:#6750A4}
+.fn.cur rect,.fn.cur polygon{fill:#FFE6A8;stroke:#E8A200;stroke-width:3}
+.fe polyline{fill:none;stroke:#CAC4D0;stroke-width:1.5;marker-end:url(#fa-def)}
+.fe.done polyline{stroke:#6750A4;stroke-width:2.2;marker-end:url(#fa-done)}
+.fe.cur polyline{stroke:#E8A200;stroke-width:3;marker-end:url(#fa-cur);stroke-dasharray:7 4;animation:flowdash .6s linear infinite}
+@keyframes flowdash{to{stroke-dashoffset:-11}}
+.elab{font:600 11.5px "Google Sans",system-ui,sans-serif;fill:#79747E}
+.fe.done .elab{fill:#6750A4}.fe.cur .elab{fill:#7A5900}
+.flegend{font-size:12.5px;color:var(--muted);margin-top:8px;display:flex;gap:12px;flex-wrap:wrap}
+.loopc{font-size:12.5px;font-weight:600;color:#7D2950;background:#FFD8E4;border-radius:999px;padding:2px 10px;margin-left:6px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;background:#322F35;color:#F5EFF7;font-weight:500;border-radius:12px;padding:10px 20px;font-size:15px;box-shadow:0 6px 20px rgba(22,16,40,.25);animation:toast 1.8s forwards;pointer-events:none;white-space:nowrap}
+.toast.big{background:var(--brand-gradient);color:#fff;font-size:18px;padding:12px 24px}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="app">
+  <header>
+    <div class="top">
+      <h1>Review Pola Alpro · dari Soal ke Kode</h1>
+      <span class="stat" id="xp" title="Poin: +10 untuk setiap latihan yang selesai, +5 kalau benar di percobaan pertama">⭐ 0 XP</span>
+      <span class="stat streak" id="streak" title="Berapa kali berturut-turut kamu benar di percobaan pertama">🔥 0</span>
+    </div>
+    <div class="prog"><div class="bar"><i id="bar"></i></div><span class="pct" id="pct">0% selesai</span></div>
+    <div class="chips" id="chips"></div>
+    <div class="bubbles" id="bubbles"></div>
+  </header>
+  <main id="main"></main>
+  <footer>
+    <button class="btn ghost" id="prev">◀ Sebelumnya</button>
+    <span class="count" id="count"></span>
+    <button class="btn" id="next">Berikutnya ▶</button>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   ISI SLIDE
+   Satu slide = satu konsep + interaksinya.
+   Jenis blok: html, keywords, mcq, trace, parsons, fill, write, map
+   ===================================================================== */
+const SKEMA_URL = "https://muhammadazani.github.io/programming-plans/id/index.html";
+const PLAN_URL = "https://muhammadazani.github.io/programming-plans/id/plans/";
+const SLUG = {A1:"input-process-output", A4:"tidy-and-extract-text", B1:"guard", B2:"choose-one-of-two", B3:"multi-way-classification", B4:"two-factor-decision", B5:"lookup-table", C1:"repeat-n-times", C2:"read-until-stop-value", C3:"ask-again-until-valid", C4:"repeat-until-target", D1:"counting", D2:"accumulate", D3:"average", D4:"largest-smallest", D6:"find-the-first", D7:"is-there-any", D8:"are-all", D9:"filter", D10:"transform-each-item", D11:"build-a-string", D14:"count-per-category", D15:"count-occurrences", G1:"predicate-function"};
+const SKEMA = {
+  A1:"Baca–Proses–Hasilkan", A4:"Rapikan dan ambil bagian",
+  B1:"Penjaga", B2:"Pilih salah satu", B3:"Klasifikasi bertingkat", B4:"Keputusan bersarang", B5:"Tabel rujukan",
+  C1:"Ulangi n kali", C2:"Baca sampai tanda berhenti", C3:"Minta ulang sampai benar", C4:"Ulangi sampai tercapai",
+  D1:"Menghitung", D2:"Akumulasi", D3:"Rata-rata", D4:"Nilai terbesar / terkecil", D6:"Cari yang pertama",
+  D7:"Adakah?", D8:"Semuakah?", D9:"Saring", D10:"Ubah setiap elemen", D11:"Bangun teks",
+  D14:"Hitung per kategori", D15:"Hitung kemunculan", G1:"Fungsi penguji"
+};
+const skemaLinks = ids => `<div class="skema">Kartu terkait di situs Skema Pemrograman: ${ids.map(id =>
+  `<a href="${PLAN_URL}${SLUG[id]}.html" target="_blank" rel="noopener">${id} · ${SKEMA[id]}</a>`).join("")}</div>`;
+
+const PATTERNS = [
+  {ch:"Pola 1", name:"Memutuskan", topic:"if / elif / else", skema:["B1","B2","B3","B4"]},
+  {ch:"Pola 2", name:"Menghitung dan menjumlah", topic:"for, penghitung, total", skema:["C1","D1","D2","D3"]},
+  {ch:"Pola 3", name:"Mengulang sampai", topic:"while, validasi input", skema:["C2","C3","C4"]},
+  {ch:"Pola 4", name:"Mencari dan menyaring", topic:"terbesar, adakah, saring", skema:["D4","D6","D7","D9"]},
+  {ch:"Pola 5", name:"Mengolah teks", topic:"huruf per huruf, teks baru", skema:["D11","D10","A4"]},
+  {ch:"Pola 6", name:"Fungsi: return atau print", topic:"def, return, None", skema:["A1","G1"]},
+  {ch:"Pola 7", name:"Gabungan di list dan dictionary", topic:"gaya soal UAS", skema:["B5","D14","D15"]}
+];
+
+const SLIDES = [
+
+/* ================= MULAI ================= */
+{ chapter:"Mulai", title:"Kenapa kita belajar lewat pola?", blocks:[
+  {type:"html", html:`
+  <p>Hampir semua soal Alpro bisa diselesaikan dengan <b>beberapa pola yang sama</b>. Saat membaca soal
+  <i>"hitung berapa mahasiswa yang lulus"</i>, programmer yang sudah terbiasa langsung tahu langkahnya:
+  <span class="tag">ulangi untuk setiap data</span> <span class="tag">periksa syaratnya</span> <span class="tag">tambah penghitung</span>.
+  Mereka tidak menghafal ribuan program. Mereka hafal polanya.</p>
+  <p>Di halaman ini kamu berlatih tujuh pola, satu per satu. Latihan di setiap pola urutannya sama:</p>
+  <div class="steps4">
+    <div><b>Kenali</b>: cari kata di soal yang menunjukkan pola apa yang dipakai.</div>
+    <div><b>Lihat</b>: jalankan contoh baris demi baris dan perhatikan isi variabel berubah.</div>
+    <div><b>Tebak</b>: tebak output kode yang sering membuat orang salah.</div>
+    <div><b>Susun, lengkapi, tulis</b>: mulai dari menyusun baris kode yang diacak, lalu mengisi bagian yang kosong, sampai menulis kode sendiri.</div>
+  </div>
+  <div class="plans">
+    <div class="plans-head"><div><p class="kicker">Detail setiap pola</p>
+      <h4>Skema Pemrograman</h4>
+      <p class="muted">Setiap pola di halaman ini punya kartu skema di situs Skema Pemrograman. Buka kartunya kalau kamu ingin melihat kerangka kode, contoh, dan kesalahan yang sering terjadi.</p></div>
+      <a class="btn" href="${SKEMA_URL}" target="_blank" rel="noopener">Buka situs Skema Pemrograman ↗</a></div>
+    <div class="plans-grid">${PATTERNS.map(p => `<div class="plan-tile"><b>${p.ch} · ${p.name}</b><div>${p.skema.map(id =>
+      `<a href="${PLAN_URL}${SLUG[id]}.html" target="_blank" rel="noopener">${id} · ${SKEMA[id]}</a>`).join("")}</div></div>`).join("")}</div>
+  </div>
+  <div class="note">Halaman ini tidak dinilai. Kalau salah, baca penjelasannya lalu coba lagi. Kamu dapat ⭐ XP setiap
+  menyelesaikan latihan, dan bonus kalau benar di percobaan pertama. Progresmu tersimpan di browser ini, jadi kamu bisa berhenti dan lanjut lagi nanti.</div>`}
+]},
+
+{ chapter:"Mulai", title:"Empat pertanyaan sebelum menulis kode", blocks:[
+  {type:"html", html:`
+  <p>Kalau bingung harus mulai dari mana, <b>jangan langsung menulis kode</b>. Jawab dulu empat pertanyaan ini di kertas:</p>
+  <div class="steps4">
+    <div><b>Apa inputnya?</b> Data apa yang diterima program, dan ada berapa?</div>
+    <div><b>Apa outputnya?</b> Apa yang harus ditampilkan atau dikembalikan?</div>
+    <div><b>Ada kata kunci apa di soal?</b> "jika" berarti keputusan. "berapa banyak" atau "total" berarti menghitung. "sampai" berarti mengulang sampai sesuatu terjadi.</div>
+    <div><b>Pola mana yang cocok?</b> Tulis kerangka polanya dulu, baru isi detailnya.</div>
+  </div>
+  <p style="font-size:14px">Cara ini sama dengan langkah di situs <a href="${SKEMA_URL}" target="_blank" rel="noopener">Skema Pemrograman</a>. Setiap pola di halaman ini punya tautan ke kartu skema yang sesuai di situs itu.</p>`},
+  {type:"mcq", prompt:`Soal: "Masukkan panjang dan lebar sebuah persegi panjang, lalu tampilkan luasnya." Apa <u>input</u> program ini?`,
+   options:[
+    {t:"Luas persegi panjang", why:"Luas itu <b>output</b>, yaitu hasil yang ditampilkan."},
+    {t:"Panjang dan lebar", ok:true, why:"Benar. Pengguna memasukkan dua angka itu. Luas adalah outputnya, yaitu panjang × lebar."},
+    {t:"Rumus panjang × lebar", why:"Rumus itu <b>proses</b>. Input adalah data yang dimasukkan dari luar program."}
+   ]}
+]},
+
+{ chapter:"Mulai", title:"Peta pola", blocks:[
+  {type:"html", html:`<p>Ini tujuh pola yang akan kita latih. Urutannya dari yang paling dasar. Klik salah satu untuk langsung ke pola itu. Kotak yang hijau berarti polanya sudah tuntas.</p>`},
+  {type:"map"}
+]},
+
+/* ================= POLA 1: MEMUTUSKAN ================= */
+{ chapter:"Pola 1", step:"Konsep", title:"Pola 1: Memutuskan (if / elif / else)", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Pakai pola ini kalau program harus <b>memilih</b> satu dari beberapa tindakan.</p>
+    <p><b>Kata kunci di soal:</b> <span class="tag">jika</span><span class="tag">apabila</span><span class="tag">kalau</span>
+    <span class="tag">kategori</span><span class="tag">lulus / tidak</span><span class="tag">genap / ganjil</span><span class="tag">minimal</span><span class="tag">lebih dari</span></p>
+    <div class="card"><h4>Yang perlu diingat</h4>
+    Python memeriksa kondisi <b>dari atas ke bawah</b>. Kondisi pertama yang benar langsung dijalankan,
+    lalu Python <b>melompati sisanya</b>. Jadi dalam satu rangkaian <code>if / elif / else</code>, yang jalan hanya <b>satu</b> cabang.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Kerangka</div>
+    <pre class="code" data-hl>if kondisi_1:
+    # jalan kalau kondisi_1 benar
+elif kondisi_2:
+    # jalan kalau kondisi_1 salah
+    # dan kondisi_2 benar
+else:
+    # jalan kalau semua kondisi di atas salah</pre>
+    <p style="font-size:14px;margin-top:8px">Jumlah cabang sama dengan jumlah hasil yang mungkin.
+    Dua hasil (lulus atau tidak) cukup <code>if</code> dan <code>else</code>. Empat hasil (A, B, C, D) butuh <code>if</code>, dua <code>elif</code>, dan <code>else</code>.</p>
+   </div>
+  </div>` + skemaLinks(["B1","B2","B3","B4"])}
+]},
+
+{ chapter:"Pola 1", step:"Kenali", title:"Cari tanda keputusan di soal", blocks:[
+  {type:"keywords",
+   prompt:"Klik kata yang menunjukkan bahwa program harus memilih. Ada 3.",
+   sentence:"Sebuah toko memberi diskon 10% [[jika]] total belanja [[minimal]] 100000. [[Kalau kurang dari itu]] tidak ada diskon. Tampilkan total yang harus dibayar.",
+   meanings:{"jika":"“jika” → ada kondisi, berarti pakai if","minimal":"“minimal 100000” → kondisinya total >= 100000 (pakai >=, bukan >)","Kalau kurang dari itu":"“Kalau kurang dari itu” → kemungkinan lainnya, berarti else"}},
+  {type:"mcq", prompt:"Berapa cabang yang dibutuhkan program ini?",
+   options:[
+    {t:"1 cabang: if saja", why:"Bisa, tetapi soal menyebut dua kemungkinan: dapat diskon dan tidak dapat diskon. Lebih jelas kalau dua-duanya ditulis."},
+    {t:"2 cabang: if dan else", ok:true, why:"Benar. Ada dua kemungkinan: dapat diskon atau tidak. Jadi tulis <code>if total >= 100000:</code> lalu <code>else:</code>."},
+    {t:"3 cabang: if, elif, else", why:"Soal tidak menyebut kemungkinan ketiga. Hitung dulu ada berapa hasil yang berbeda."}
+   ]}
+]},
+
+{ chapter:"Pola 1", step:"Lihat", title:"Jalankan pelan-pelan: nilai angka jadi huruf", blocks:[
+  {type:"trace", prompt:"Tekan <b>Langkah ▶</b>. Perhatikan baris mana yang diperiksa dan baris mana yang dilompati.",
+   code:`nilai = 72
+if nilai >= 80:
+    huruf = "A"
+elif nilai >= 70:
+    huruf = "B"
+elif nilai >= 60:
+    huruf = "C"
+else:
+    huruf = "D"
+print(huruf)`,
+   steps:[
+    {line:1, vars:{nilai:"72"}, note:"Variabel <code>nilai</code> diisi 72."},
+    {line:2, vars:{nilai:"72"}, note:"Periksa <code>72 >= 80</code>. Hasilnya <b>False</b>, jadi baris 3 dilompati."},
+    {line:4, vars:{nilai:"72"}, note:"Kondisi pertama salah, jadi Python memeriksa <code>elif</code>: <code>72 >= 70</code>. Hasilnya <b>True</b>."},
+    {line:5, vars:{nilai:"72", huruf:'"B"'}, note:"Baris ini dijalankan, <code>huruf</code> diisi \"B\"."},
+    {line:10, vars:{nilai:"72", huruf:'"B"'}, out:"B", note:"Baris 6 sampai 9 <b>dilompati semua</b>, padahal <code>nilai >= 60</code> juga benar. Begitu satu cabang jalan, rangkaian if itu selesai."}
+   ]}
+]},
+
+{ chapter:"Pola 1", step:"Flowchart", title:"Lihat di flowchart: hanya satu jalan yang dilewati", blocks:[
+  {type:"flowtrace", prompt:`Kode di kiri, flowchart di kanan, keduanya untuk program yang sama. Tekan <b>Langkah ▶</b>. Kotak <b>kuning</b> adalah langkah yang sedang dijalankan, panah yang bergerak adalah jalan yang sedang dilewati, dan jalur <b>ungu</b> adalah jalan yang sudah dilewati.`,
+   code:`nilai = 72
+if nilai >= 80:
+    huruf = "A"
+elif nilai >= 70:
+    huruf = "B"
+elif nilai >= 60:
+    huruf = "C"
+else:
+    huruf = "D"
+print(huruf)`,
+   flow:{w:480, h:625, nodes:[
+     {id:"start", t:"term", x:140, y:30, label:"Mulai"},
+     {id:"p1", t:"proc", x:140, y:90, label:"nilai = 72"},
+     {id:"d1", t:"dec", x:140, y:175, label:"nilai >= 80?"},
+     {id:"a", t:"proc", x:370, y:175, w:150, label:'huruf = "A"'},
+     {id:"d2", t:"dec", x:140, y:275, label:"nilai >= 70?"},
+     {id:"b", t:"proc", x:370, y:275, w:150, label:'huruf = "B"'},
+     {id:"d3", t:"dec", x:140, y:375, label:"nilai >= 60?"},
+     {id:"c", t:"proc", x:370, y:375, w:150, label:'huruf = "C"'},
+     {id:"dd", t:"proc", x:140, y:465, label:'huruf = "D"'},
+     {id:"out", t:"io", x:140, y:535, label:"print(huruf)"},
+     {id:"end", t:"term", x:140, y:595, label:"Selesai"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"d1"},
+     {from:"d1", to:"a", fa:"right", ta:"left", label:"True"}, {from:"d1", to:"d2", label:"False"},
+     {from:"d2", to:"b", fa:"right", ta:"left", label:"True"}, {from:"d2", to:"d3", label:"False"},
+     {from:"d3", to:"c", fa:"right", ta:"left", label:"True"}, {from:"d3", to:"dd", label:"False"},
+     {from:"a", to:"out", fa:"right", ta:"right", via:[[465,175],[465,535]]},
+     {from:"b", to:"out", fa:"right", ta:"right", via:[[465,275],[465,535]]},
+     {from:"c", to:"out", fa:"right", ta:"right", via:[[465,375],[465,535]]},
+     {from:"dd", to:"out"}, {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"Program mulai dari simbol <b>Mulai</b>. Ikuti panahnya ke bawah."},
+    {node:"p1", line:1, vars:{nilai:"72"}, note:"Kotak persegi panjang berarti <b>satu langkah proses</b>. Di kode, ini baris 1: <code>nilai</code> diisi 72."},
+    {node:"d1", line:2, vars:{nilai:"72"}, note:"Belah ketupat berarti <b>pertanyaan</b>. Jalan keluarnya ada dua: True dan False. <code>72 >= 80</code>? Jawabannya <b>False</b>."},
+    {node:"d2", line:4, vars:{nilai:"72"}, note:"Jalan False membawa kita ke pertanyaan berikutnya. Di kode, ini baris <code>elif</code>. <code>72 >= 70</code>? Jawabannya <b>True</b>."},
+    {node:"b", line:5, vars:{nilai:"72", huruf:'"B"'}, note:"Jalan True membawa kita ke kotak <code>huruf = \"B\"</code>."},
+    {node:"out", line:10, vars:{nilai:"72", huruf:'"B"'}, out:"B", note:"Dari kotak B, panah langsung menuju <code>print</code>. Pertanyaan <code>nilai >= 60?</code> tidak pernah ditanyakan. Kotak A, C, dan D juga tidak pernah dilewati, jadi warnanya tetap putih."},
+    {node:"end", line:null, vars:{nilai:"72", huruf:'"B"'}, note:"Selesai. Lihat jalur ungunya: dari empat kemungkinan, <b>hanya satu jalan</b> yang dipakai. Itulah arti if / elif / else."}
+   ]}
+]},
+
+{ chapter:"Pola 1", step:"Tebak", title:"Urutan kondisi menentukan hasil", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>nilai = 85
+if nilai >= 60:
+    print("C")
+elif nilai >= 70:
+    print("B")
+elif nilai >= 80:
+    print("A")</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`nilai = 85
+if nilai >= 60:
+    print("C")
+elif nilai >= 70:
+    print("B")
+elif nilai >= 80:
+    print("A")`,
+   options:[
+    {t:"A", why:"Nilai 85 memang seharusnya A. Tetapi Python tidak mencari kondisi yang paling cocok. Python memakai kondisi <b>pertama</b> yang benar, yaitu <code>85 >= 60</code>."},
+    {t:"C", ok:true, why:"Benar. <code>85 >= 60</code> sudah benar di baris kedua, jadi yang dicetak \"C\" dan elif di bawahnya dilompati. Cara memperbaikinya: periksa dari batas yang <b>paling besar</b> dulu (>= 80, lalu >= 70, lalu >= 60)."},
+    {t:"C\nB\nA", pre:true, why:"Hasil ini muncul kalau ketiganya ditulis sebagai <code>if</code> yang terpisah. Dengan <code>elif</code>, yang jalan hanya <b>satu</b> cabang."},
+    {t:"(tidak ada output)", why:"Ada kondisi yang benar (<code>85 >= 60</code>), jadi pasti ada yang dicetak."}
+   ]}
+]},
+
+{ chapter:"Pola 1", step:"Tebak", title:"if terpisah atau elif?", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>x = 15
+if x % 3 == 0:
+    print("Fizz")
+if x % 5 == 0:
+    print("Buzz")</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`x = 15
+if x % 3 == 0:
+    print("Fizz")
+if x % 5 == 0:
+    print("Buzz")`,
+   options:[
+    {t:"Fizz", why:"Hasil ini muncul kalau baris keempat memakai <code>elif</code>. Di sini ada <b>dua if terpisah</b>, jadi dua-duanya diperiksa."},
+    {t:"Buzz", why:"Kondisi pertama (<code>15 % 3 == 0</code>) juga benar, jadi \"Fizz\" ikut dicetak."},
+    {t:"Fizz\nBuzz", pre:true, ok:true, why:"Benar. Dua <code>if</code> yang terpisah adalah dua keputusan yang tidak saling terkait, jadi dua-duanya diperiksa. Pakai <code>elif</code> kalau hanya boleh satu yang jalan. Pakai <code>if</code> terpisah kalau dua-duanya boleh jalan."},
+    {t:"FizzBuzz", why:"Setiap <code>print</code> pindah ke baris baru, jadi hasilnya dua baris."}
+   ]}
+]},
+
+{ chapter:"Pola 1", step:"Susun", title:"Susun program genap atau ganjil", blocks:[
+  {type:"parsons",
+   prompt:"Program membaca satu bilangan bulat, lalu menampilkan <code>genap</code> atau <code>ganjil</code>. Klik baris di kiri untuk memindahkannya ke kanan. Klik baris di kanan untuk mengembalikannya. Hati-hati, ada 2 baris yang salah.",
+   lines:[`n = int(input())`,`if n % 2 == 0:`,`    print("genap")`,`else:`,`    print("ganjil")`],
+   distractors:[
+    {code:`n = input()`, why:"<code>input()</code> selalu menghasilkan <b>teks (string)</b>. Tanpa <code>int(...)</code>, <code>n % 2</code> akan error."},
+    {code:`if n % 2 = 0:`, why:"Tanda <code>=</code> dipakai untuk <b>mengisi</b> variabel. Untuk <b>membandingkan</b>, pakai <code>==</code>."}
+   ],
+   check:{input:"7", out:"ganjil"}}
+]},
+
+{ chapter:"Pola 1", step:"Lengkapi", title:"Lengkapi: harga tiket bioskop", blocks:[
+  {type:"html", html:`<p>Aturannya: umur di bawah 5 tahun <b>gratis</b>, umur di bawah 17 tahun <b>25000</b>, selain itu <b>40000</b>.</p>`},
+  {type:"fill", prompt:"Isi bagian yang kosong.",
+   code:`umur = int(input())
+if {{0}}:
+    harga = 0
+{{1}} umur < 17:
+    harga = 25000
+{{2}}:
+    harga = 40000
+print(harga)`,
+   blanks:[
+    {accept:["umur<5","5>umur","umur<=4"], hint:"Kondisi untuk umur di bawah 5 tahun. Bentuknya <code>umur < ...</code>"},
+    {accept:["elif"], hint:"Ini kondisi kedua dalam rangkaian yang sama, dan hanya satu cabang yang boleh jalan."},
+    {accept:["else"], hint:"Cabang untuk \"selain itu\". Cabang ini tidak punya kondisi."}
+   ],
+   check:{input:"12", out:"25000"},
+   explain:"Kenapa cukup <code>umur < 17</code>, tidak perlu <code>5 <= umur < 17</code>? Karena Python baru sampai di elif itu kalau <code>umur < 5</code> sudah salah. Itulah gunanya urutan."}
+]},
+
+{ chapter:"Pola 1", step:"Tulis", title:"Tulis sendiri: kategori suhu", blocks:[
+  {type:"write",
+   prompt:`Program membaca suhu (bilangan bulat). Tampilkan <code>dingin</code> kalau suhu di bawah 20,
+   <code>nyaman</code> kalau suhu 20 sampai 30, dan <code>panas</code> kalau di atas 30.
+   <br><span style="color:var(--muted);font-size:14px">Empat pertanyaan: input satu angka, output satu kata, kata kuncinya "kalau" dan "sampai", ada 3 hasil sehingga pakai if, elif, else.</span>`,
+   starter:`suhu = int(input())
+`,
+   tests:[{input:"15",out:"dingin"},{input:"20",out:"nyaman"},{input:"30",out:"nyaman"},{input:"31",out:"panas"}],
+   solution:`suhu = int(input())
+if suhu < 20:
+    print("dingin")
+elif suhu <= 30:
+    print("nyaman")
+else:
+    print("panas")`,
+   tip:"Tes 20 dan 30 sengaja menguji <b>nilai batas</b>. Kalau gagal di situ, periksa lagi apakah kamu perlu <code>&lt;</code> atau <code>&lt;=</code>."}
+]},
+
+/* ================= POLA 2: MENGHITUNG & MENJUMLAH ================= */
+{ chapter:"Pola 2", step:"Konsep", title:"Pola 2: Menghitung dan menjumlah", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Pakai pola ini kalau soal meminta <b>satu hasil dari banyak data</b>, misalnya total, rata-rata, atau berapa banyak data yang memenuhi syarat.</p>
+    <p><b>Kata kunci di soal:</b> <span class="tag">berapa banyak</span><span class="tag">jumlah</span><span class="tag">total</span>
+    <span class="tag">rata-rata</span><span class="tag">setiap</span><span class="tag">n data</span><span class="tag">dari 1 sampai n</span></p>
+    <div class="card"><h4>Ingat tiga bagian ini</h4>
+    <b>Sebelum perulangan:</b> beri nilai awal (<code>total = 0</code>, <code>banyak = 0</code>).<br>
+    <b>Di dalam perulangan:</b> tambahkan setiap data ke variabel itu.<br>
+    <b>Sesudah perulangan:</b> pakai hasilnya, misalnya dicetak atau dibagi untuk rata-rata.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Kerangka</div>
+    <pre class="code" data-hl>total = 0          # sebelum: nilai awal
+banyak = 0         # sebelum: nilai awal
+for x in data:
+    total = total + x       # di dalam
+    if syarat:
+        banyak = banyak + 1 # di dalam
+print(total, banyak)        # sesudah</pre>
+    <p style="font-size:14px;margin-top:8px">Dua kesalahan yang paling sering: <code>total = 0</code> ditulis <b>di dalam</b> perulangan sehingga selalu kembali ke 0,
+    dan <code>print</code> ditulis <b>di dalam</b> perulangan sehingga tercetak berkali-kali. Perhatikan indentasinya.</p>
+   </div>
+  </div>` + skemaLinks(["C1","D1","D2","D3"])}
+]},
+
+{ chapter:"Pola 2", step:"Kenali", title:"Cari tanda menghitung di soal", blocks:[
+  {type:"keywords",
+   prompt:"Klik kata yang menunjukkan perulangan, penjumlahan, penghitungan, atau syarat. Ada 4.",
+   sentence:"Masukkan [[5 nilai]] ujian. Tampilkan [[rata-rata]] nilai dan [[berapa banyak]] nilai yang [[di bawah 60]].",
+   meanings:{"5 nilai":"“5 nilai” → ulangi 5 kali: for i in range(5)","rata-rata":"“rata-rata” → butuh total = 0, lalu total / 5 sesudah perulangan","berapa banyak":"“berapa banyak” → butuh penghitung banyak = 0 yang ditambah 1","di bawah 60":"“di bawah 60” → syarat di dalam perulangan: if nilai < 60"}},
+  {type:"mcq", prompt:"Variabel apa yang harus diberi nilai awal SEBELUM perulangan?",
+   options:[
+    {t:"total = 0 saja", why:"Soal juga bertanya <b>berapa banyak</b>, jadi butuh penghitung kedua."},
+    {t:"total = 0 dan banyak = 0", ok:true, why:"Benar. Satu untuk menjumlahkan nilai (untuk rata-rata), satu lagi untuk menghitung nilai yang di bawah 60."},
+    {t:"rata = 0", why:"Rata-rata dihitung <b>sesudah</b> perulangan, dari total. Yang dikumpulkan selama perulangan adalah totalnya."}
+   ]}
+]},
+
+{ chapter:"Pola 2", step:"Lihat", title:"Jalankan pelan-pelan: menjumlah 1 sampai 4", blocks:[
+  {type:"trace", prompt:"Perhatikan <code>total</code> bertambah di setiap putaran. Perhatikan juga nilai terakhir <code>i</code>.",
+   code:`total = 0
+for i in range(1, 5):
+    total = total + i
+print(total)`,
+   steps:[
+    {line:1, vars:{total:"0"}, note:"Sebelum perulangan: <code>total</code> diberi nilai awal 0."},
+    {line:2, vars:{total:"0", i:"1"}, note:"<code>range(1, 5)</code> menghasilkan 1, 2, 3, 4. <b>Angka 5 tidak ikut.</b> Putaran 1: <code>i = 1</code>."},
+    {line:3, vars:{total:"1", i:"1"}, note:"<code>total = 0 + 1</code>, jadi total sekarang 1."},
+    {line:2, vars:{total:"1", i:"2"}, note:"Putaran 2: <code>i = 2</code>."},
+    {line:3, vars:{total:"3", i:"2"}, note:"<code>total = 1 + 2</code>, jadi total sekarang 3."},
+    {line:2, vars:{total:"3", i:"3"}, note:"Putaran 3: <code>i = 3</code>."},
+    {line:3, vars:{total:"6", i:"3"}, note:"<code>total = 3 + 3</code>, jadi total sekarang 6."},
+    {line:2, vars:{total:"6", i:"4"}, note:"Putaran 4: <code>i = 4</code>. Ini putaran terakhir."},
+    {line:3, vars:{total:"10", i:"4"}, note:"<code>total = 6 + 4</code>, jadi total sekarang 10."},
+    {line:4, vars:{total:"10", i:"4"}, out:"10", note:"Perulangan selesai, lalu hasilnya dicetak <b>satu kali</b>. Baris ini tidak menjorok, jadi berada di luar perulangan."}
+   ]}
+]},
+
+{ chapter:"Pola 2", step:"Flowchart", title:"Lihat di flowchart: panah yang kembali ke atas", blocks:[
+  {type:"flowtrace", prompt:`Kode di kiri, flowchart di kanan, keduanya untuk program yang sama. Tekan <b>Langkah ▶</b>. Kotak <b>kuning</b> adalah langkah yang sedang dijalankan, panah yang bergerak adalah jalan yang sedang dilewati, dan jalur <b>ungu</b> adalah jalan yang sudah dilewati.`,
+   code:`total = 0
+for i in range(1, 5):
+    total = total + i
+print(total)`,
+   flow:{w:480, h:490, nodes:[
+     {id:"start", t:"term", x:220, y:30, label:"Mulai"},
+     {id:"p1", t:"proc", x:220, y:95, label:"total = 0"},
+     {id:"d1", t:"dec", x:220, y:190, h:84, label:"masih ada i di\nrange(1, 5)?"},
+     {id:"body", t:"proc", x:220, y:300, label:"total = total + i"},
+     {id:"out", t:"io", x:220, y:400, label:"print(total)"},
+     {id:"end", t:"term", x:220, y:460, label:"Selesai"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"d1"},
+     {from:"d1", to:"body", label:"True"},
+     {from:"body", to:"d1", fa:"left", ta:"left", via:[[60,300],[60,190]]},
+     {from:"d1", to:"out", fa:"right", ta:"right", via:[[420,190],[420,400]], label:"False"},
+     {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"Mulai."},
+    {node:"p1", line:1, vars:{total:"0"}, note:"Sebelum perulangan: <code>total</code> diberi nilai awal 0. Kotak ini hanya dilewati <b>sekali</b>."},
+    {node:"d1", line:2, vars:{total:"0", i:"1"}, note:"Baris <code>for</code> sama dengan pertanyaan: masih ada <code>i</code> berikutnya? Ada, <code>i = 1</code>. Ikuti jalan <b>True</b>."},
+    {node:"body", line:3, vars:{total:"1", i:"1"}, note:"Isi perulangan: <code>total = 0 + 1</code>, jadi total sekarang 1."},
+    {node:"d1", line:2, vars:{total:"1", i:"2"}, note:"Lihat panah yang <b>kembali ke atas</b>. Panah inilah yang membuat perulangan. Masih ada i? Ada, <code>i = 2</code>."},
+    {node:"body", line:3, vars:{total:"3", i:"2"}, note:"<code>total = 1 + 2</code>, jadi total sekarang 3."},
+    {node:"d1", line:2, vars:{total:"3", i:"3"}, note:"Kembali ke pertanyaan. <code>i = 3</code>."},
+    {node:"body", line:3, vars:{total:"6", i:"3"}, note:"<code>total = 3 + 3</code>, jadi total sekarang 6."},
+    {node:"d1", line:2, vars:{total:"6", i:"4"}, note:"Kembali ke pertanyaan. <code>i = 4</code>."},
+    {node:"body", line:3, vars:{total:"10", i:"4"}, note:"<code>total = 6 + 4</code>, jadi total sekarang 10."},
+    {node:"d1", line:2, vars:{total:"10", i:"4"}, note:"Masih ada i? <b>Tidak</b>, range(1, 5) hanya sampai 4. Sekarang ikuti jalan <b>False</b>."},
+    {node:"out", line:4, vars:{total:"10", i:"4"}, out:"10", note:"<code>print</code> ada di jalan False, di luar lingkaran perulangan. Karena itu dicetak <b>sekali</b>. Di kode, baris ini tidak menjorok."},
+    {node:"end", line:null, vars:{total:"10", i:"4"}, note:"Selesai. Kotak <code>total = 0</code> dilewati sekali, sedangkan kotak isi perulangan dilewati 4 kali. Itulah sebabnya <code>total = 0</code> harus di luar perulangan."}
+   ]}
+]},
+
+{ chapter:"Pola 2", step:"Tebak", title:"Total yang selalu kembali ke 0", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>for x in [3, 5, 2]:
+    total = 0
+    total = total + x
+print(total)</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`for x in [3, 5, 2]:
+    total = 0
+    total = total + x
+print(total)`,
+   options:[
+    {t:"10", why:"Itu yang diharapkan penulisnya. Tetapi lihat baris 2: <code>total = 0</code> ada <b>di dalam</b> perulangan."},
+    {t:"2", ok:true, why:"Benar. Di setiap putaran <code>total</code> diisi 0 lagi lalu ditambah x, jadi yang tersisa hanya data terakhir: 0 + 2 = 2. Cara memperbaikinya: pindahkan <code>total = 0</code> ke <b>atas</b> baris <code>for</code>."},
+    {t:"0", why:"Setelah diisi 0, <code>total</code> masih ditambah x di baris 3, jadi hasilnya bukan 0."},
+    {t:"Error", why:"Tidak error, karena <code>total</code> selalu diisi dulu sebelum dipakai. Hanya hasilnya yang salah."}
+   ]}
+]},
+
+{ chapter:"Pola 2", step:"Tebak", title:"print di dalam perulangan", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>banyak = 0
+for x in [8, 3, 9, 1]:
+    if x > 5:
+        banyak = banyak + 1
+    print(banyak)</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`banyak = 0
+for x in [8, 3, 9, 1]:
+    if x > 5:
+        banyak = banyak + 1
+    print(banyak)`,
+   options:[
+    {t:"2", why:"Hasil ini muncul kalau <code>print</code> ada <b>sesudah</b> perulangan. Di sini <code>print</code> menjorok 4 spasi, jadi masih di dalam perulangan."},
+    {t:"1\n1\n2\n2", pre:true, ok:true, why:"Benar. <code>print</code> ada di dalam perulangan (tetapi di luar if), jadi dicetak di <b>setiap</b> putaran: setelah 8 hasilnya 1, setelah 3 tetap 1, setelah 9 menjadi 2, setelah 1 tetap 2."},
+    {t:"1\n2", pre:true, why:"Hasil ini muncul kalau <code>print</code> menjorok 8 spasi (di dalam if). Di sini <code>print</code> sejajar dengan <code>if</code>, jadi dicetak di setiap putaran."},
+    {t:"0\n1\n1\n2", pre:true, why:"<code>print</code> jalan <b>sesudah</b> if di putaran yang sama, jadi baris pertama sudah 1."}
+   ]}
+]},
+
+{ chapter:"Pola 2", step:"Susun", title:"Susun program jumlah n bilangan", blocks:[
+  {type:"parsons",
+   prompt:"Program membaca <code>n</code>, lalu membaca <code>n</code> bilangan bulat (satu per baris), lalu menampilkan jumlahnya. <b>Perhatikan indentasi.</b> Ada baris salah yang isinya sama, tetapi posisinya salah.",
+   lines:[`n = int(input())`,`total = 0`,`for i in range(n):`,`    x = int(input())`,`    total = total + x`,`print(total)`],
+   distractors:[
+    {code:`    total = 0`, why:"Kalau <code>total = 0</code> menjorok, baris itu ada di dalam perulangan, jadi total kembali ke 0 di setiap putaran."},
+    {code:`    print(total)`, why:"Kalau <code>print</code> menjorok, jumlahnya tercetak di setiap putaran, bukan sekali di akhir."}
+   ],
+   check:{input:"3\n4\n5\n6", out:"15"}}
+]},
+
+{ chapter:"Pola 2", step:"Lengkapi", title:"Lengkapi: rata-rata dan jumlah yang lulus", blocks:[
+  {type:"fill", prompt:"Program menghitung rata-rata nilai dan banyaknya nilai yang lulus (minimal 60). Isi bagian yang kosong.",
+   code:`nilai = [80, 55, 70, 40, 90]
+total = {{0}}
+lulus = 0
+for n in nilai:
+    total = total + {{1}}
+    if n >= 60:
+        lulus = {{2}}
+rata = total / {{3}}
+print(rata, lulus)`,
+   blanks:[
+    {accept:["0"], hint:"Nilai awal untuk menjumlah."},
+    {accept:["n"], hint:"Apa yang ditambahkan ke total di setiap putaran? Nama variabel perulangannya."},
+    {accept:["lulus+1","1+lulus"], hint:"Penghitung bertambah satu: <code>lulus</code> ditambah ..."},
+    {accept:["len(nilai)","5"], hint:"Dibagi banyaknya data. Ada fungsi bawaan untuk menghitung panjang list."}
+   ],
+   check:{input:"", out:"67.0 3"},
+   explain:"Outputnya <code>67.0 3</code>. Lebih baik pakai <code>len(nilai)</code> daripada angka 5, supaya program tetap benar kalau isi list berubah."}
+]},
+
+{ chapter:"Pola 2", step:"Tulis", title:"Tulis sendiri: jumlah bilangan genap", blocks:[
+  {type:"write",
+   prompt:`Program membaca bilangan bulat <code>n</code>, lalu menampilkan <b>jumlah semua bilangan genap dari 1 sampai n</b>.
+   Contoh: kalau n = 10, hasilnya 2 + 4 + 6 + 8 + 10 = <code>30</code>.
+   <br><span style="color:var(--muted);font-size:14px">Ingat tiga bagian: nilai awal sebelum perulangan, periksa syarat lalu tambahkan di dalam perulangan, cetak sesudah perulangan. Hati-hati, <code>range(1, n)</code> tidak ikut menghitung n.</span>`,
+   starter:`n = int(input())
+`,
+   tests:[{input:"10",out:"30"},{input:"7",out:"12"},{input:"1",out:"0"},{input:"2",out:"2"}],
+   solution:`n = int(input())
+total = 0
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        total = total + i
+print(total)`,
+   tip:"Kalau untuk n = 10 hasilmu 20, berarti angka 10 tidak ikut dijumlah. Periksa batas akhir <code>range</code>."}
+]},
+
+/* ================= POLA 3: MENGULANG SAMPAI ================= */
+{ chapter:"Pola 3", step:"Konsep", title:"Pola 3: Mengulang sampai sesuatu terjadi (while)", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Pakai <code>while</code> kalau <b>banyaknya putaran belum diketahui</b> saat program mulai. Program terus mengulang sampai sesuatu terjadi: pengguna mengetik 0, password benar, atau angkanya habis.</p>
+    <p><b>Kata kunci di soal:</b> <span class="tag">sampai</span><span class="tag">hingga</span><span class="tag">selama</span>
+    <span class="tag">terus meminta</span><span class="tag">berhenti kalau</span><span class="tag">ulangi jika salah</span></p>
+    <div class="card"><h4>Yang perlu diingat</h4>
+    Kondisi di <code>while</code> adalah syarat untuk <b>terus mengulang</b>, bukan syarat berhenti.
+    Soal bilang "berhenti kalau 0"? Tulis <code>while x != 0</code>, artinya "ulangi selama x bukan 0".</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Kerangka</div>
+    <pre class="code" data-hl>x = nilai_awal          # 1. siapkan nilai awal
+while syarat_lanjut:    # 2. periksa sebelum tiap putaran
+    proses x
+    x = nilai_baru      # 3. ubah x di dalam perulangan</pre>
+    <p style="font-size:14px;margin-top:8px">Kalau langkah 3 terlupa, nilai <code>x</code> tidak pernah berubah. Akibatnya kondisi selalu benar dan perulangan <b>tidak pernah berhenti</b>.</p>
+    <p style="font-size:14px">Bedanya dengan <code>for</code>: <code>for</code> dipakai kalau banyaknya putaran sudah jelas (n kali, atau sebanyak isi list).</p>
+   </div>
+  </div>` + skemaLinks(["C2","C3","C4"])}
+]},
+
+{ chapter:"Pola 3", step:"Kenali", title:"Cari tanda mengulang sampai", blocks:[
+  {type:"keywords",
+   prompt:"Klik kata yang menunjukkan perulangan dengan while, syarat berhentinya, dan penghitung. Ada 3.",
+   sentence:"Program [[terus meminta]] PIN [[sampai PIN benar]]. Setelah itu tampilkan [[berapa kali]] pengguna mencoba.",
+   meanings:{"terus meminta":"“terus meminta” → banyaknya putaran belum tahu, berarti while","sampai PIN benar":"“sampai PIN benar” → berhenti kalau benar, jadi syarat lanjutnya: while pin != \"1234\"","berapa kali":"“berapa kali” → penghitung dari Pola 2: coba = coba + 1 di dalam perulangan"}},
+  {type:"mcq", prompt:"Soal: \"Baca bilangan terus-menerus, berhenti kalau pengguna memasukkan 0.\" Kondisi while yang tepat adalah …",
+   options:[
+    {t:"while x == 0:", why:"Kondisi while adalah syarat untuk <b>terus</b>. Dengan <code>x == 0</code>, perulangan justru hanya jalan kalau pengguna mengetik 0."},
+    {t:"while x != 0:", ok:true, why:"Benar. Artinya \"ulangi selama x bukan 0\". Begitu x bernilai 0, kondisi menjadi salah dan perulangan berhenti."},
+    {t:"while x > 0:", why:"Hampir benar, tetapi bilangan negatif juga akan menghentikan perulangan. Padahal soal hanya bilang berhenti kalau 0."}
+   ]}
+]},
+
+{ chapter:"Pola 3", step:"Lihat", title:"Jalankan pelan-pelan: menghitung banyak digit", blocks:[
+  {type:"trace", prompt:"Perhatikan kondisi <code>n > 0</code> diperiksa lagi <b>sebelum setiap putaran</b>, sampai akhirnya salah.",
+   code:`n = 482
+digit = 0
+while n > 0:
+    n = n // 10
+    digit = digit + 1
+print(digit)`,
+   steps:[
+    {line:1, vars:{n:"482"}, note:"<code>n</code> diisi 482."},
+    {line:2, vars:{n:"482", digit:"0"}, note:"Penghitung <code>digit</code> mulai dari 0."},
+    {line:3, vars:{n:"482", digit:"0"}, note:"Periksa <code>482 > 0</code>: <b>True</b>, jadi masuk ke perulangan."},
+    {line:4, vars:{n:"48", digit:"0"}, note:"<code>482 // 10</code> = 48. Digit terakhir (2) dibuang."},
+    {line:5, vars:{n:"48", digit:"1"}, note:"Satu digit sudah dihitung."},
+    {line:3, vars:{n:"48", digit:"1"}, note:"Kembali ke atas. Periksa <code>48 > 0</code>: <b>True</b>."},
+    {line:4, vars:{n:"4", digit:"1"}, note:"<code>48 // 10</code> = 4."},
+    {line:5, vars:{n:"4", digit:"2"}, note:"Dua digit sudah dihitung."},
+    {line:3, vars:{n:"4", digit:"2"}, note:"Periksa <code>4 > 0</code>: <b>True</b>."},
+    {line:4, vars:{n:"0", digit:"2"}, note:"<code>4 // 10</code> = 0."},
+    {line:5, vars:{n:"0", digit:"3"}, note:"Tiga digit sudah dihitung."},
+    {line:3, vars:{n:"0", digit:"3"}, note:"Periksa <code>0 > 0</code>: <b>False</b>. Perulangan berhenti, Python lompat ke baris sesudah blok while."},
+    {line:6, vars:{n:"0", digit:"3"}, out:"3", note:"482 punya 3 digit. Perulangan berhenti karena isi <code>n</code> terus <b>diubah</b> di dalamnya sampai menjadi 0."}
+   ]}
+]},
+
+{ chapter:"Pola 3", step:"Flowchart", title:"Lihat di flowchart: kapan while berhenti", blocks:[
+  {type:"flowtrace", prompt:`Kode di kiri, flowchart di kanan, keduanya untuk program yang sama. Tekan <b>Langkah ▶</b>. Kotak <b>kuning</b> adalah langkah yang sedang dijalankan, panah yang bergerak adalah jalan yang sedang dilewati, dan jalur <b>ungu</b> adalah jalan yang sudah dilewati.`,
+   code:`n = 482
+digit = 0
+while n > 0:
+    n = n // 10
+    digit = digit + 1
+print(digit)`,
+   flow:{w:480, h:570, nodes:[
+     {id:"start", t:"term", x:220, y:30, label:"Mulai"},
+     {id:"p1", t:"proc", x:220, y:90, label:"n = 482"},
+     {id:"p2", t:"proc", x:220, y:150, label:"digit = 0"},
+     {id:"d", t:"dec", x:220, y:240, label:"n > 0?"},
+     {id:"p3", t:"proc", x:220, y:335, label:"n = n // 10"},
+     {id:"p4", t:"proc", x:220, y:400, label:"digit = digit + 1"},
+     {id:"out", t:"io", x:220, y:480, label:"print(digit)"},
+     {id:"end", t:"term", x:220, y:540, label:"Selesai"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"p2"}, {from:"p2", to:"d"},
+     {from:"d", to:"p3", label:"True"}, {from:"p3", to:"p4"},
+     {from:"p4", to:"d", fa:"left", ta:"left", via:[[55,400],[55,240]]},
+     {from:"d", to:"out", fa:"right", ta:"right", via:[[420,240],[420,480]], label:"False"},
+     {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"Mulai."},
+    {node:"p1", line:1, vars:{n:"482"}, note:"<code>n</code> diisi 482."},
+    {node:"p2", line:2, vars:{n:"482", digit:"0"}, note:"Penghitung <code>digit</code> mulai dari 0."},
+    {node:"d", line:3, vars:{n:"482", digit:"0"}, note:"Pertanyaan while: <code>482 > 0</code>? <b>True</b>, jadi masuk ke lingkaran."},
+    {node:"p3", line:4, vars:{n:"48", digit:"0"}, note:"<code>482 // 10</code> = 48."},
+    {node:"p4", line:5, vars:{n:"48", digit:"1"}, note:"Satu digit sudah dihitung."},
+    {node:"d", line:3, vars:{n:"48", digit:"1"}, note:"Panah kembali ke pertanyaan. <code>48 > 0</code>? <b>True</b>."},
+    {node:"p3", line:4, vars:{n:"4", digit:"1"}, note:"<code>48 // 10</code> = 4."},
+    {node:"p4", line:5, vars:{n:"4", digit:"2"}, note:"Dua digit sudah dihitung."},
+    {node:"d", line:3, vars:{n:"4", digit:"2"}, note:"<code>4 > 0</code>? <b>True</b>."},
+    {node:"p3", line:4, vars:{n:"0", digit:"2"}, note:"<code>4 // 10</code> = 0."},
+    {node:"p4", line:5, vars:{n:"0", digit:"3"}, note:"Tiga digit sudah dihitung."},
+    {node:"d", line:3, vars:{n:"0", digit:"3"}, note:"<code>0 > 0</code>? <b>False</b>. Akhirnya ada jalan keluar dari lingkaran."},
+    {node:"out", line:6, vars:{n:"0", digit:"3"}, out:"3", note:"Ikuti jalan False ke <code>print</code>."},
+    {node:"end", line:null, vars:{n:"0", digit:"3"}, note:"Selesai. Perhatikan kotak <code>n = n // 10</code>. Kalau kotak itu dihapus, n tidak pernah berubah, jawaban pertanyaan selalu True, dan program berputar di lingkaran itu selamanya."}
+   ]}
+]},
+
+{ chapter:"Pola 3", step:"Tebak", title:"Perulangan yang tidak pernah berhenti", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>i = 1
+while i <= 3:
+    print(i)
+i = i + 1</pre>`},
+  {type:"mcq", prompt:"Apa yang terjadi saat program ini dijalankan?",
+   options:[
+    {t:"1\n2\n3", pre:true, why:"Itu yang diharapkan penulisnya. Tetapi lihat baris 4: <code>i = i + 1</code> <b>tidak menjorok</b>, jadi berada di luar perulangan."},
+    {t:"Mencetak 1 terus-menerus, tidak pernah berhenti", ok:true, why:"Benar. Di dalam perulangan hanya ada <code>print(i)</code>. Nilai <code>i</code> tidak pernah berubah, jadi <code>1 <= 3</code> selalu benar. Cara memperbaikinya: buat baris 4 menjorok supaya masuk ke dalam perulangan."},
+    {t:"1", why:"Kondisi <code>i <= 3</code> diperiksa lagi setelah setiap putaran, dan hasilnya masih benar. Jadi perulangan tidak berhenti setelah satu kali."},
+    {t:"Error", why:"Kodenya tidak salah tulis, jadi tidak error. Hanya saja, perulangannya tidak punya jalan untuk berhenti."}
+   ]}
+]},
+
+{ chapter:"Pola 3", step:"Tebak", title:"Kondisi diperiksa sebelum masuk", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>x = 10
+while x < 5:
+    print(x)
+    x = x + 1
+print("selesai")</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`x = 10
+while x < 5:
+    print(x)
+    x = x + 1
+print("selesai")`,
+   options:[
+    {t:"10\nselesai", pre:true, why:"<code>while</code> memeriksa kondisinya <b>sebelum</b> putaran pertama. <code>10 < 5</code> sudah salah sejak awal, jadi isi perulangan tidak pernah dijalankan."},
+    {t:"selesai", ok:true, why:"Benar. Kondisi <code>10 < 5</code> salah sejak awal, jadi Python langsung lompat ke <code>print(\"selesai\")</code>. Isi while bisa saja tidak jalan sama sekali."},
+    {t:"10\n11\n12 … terus", pre:true, why:"Perulangan tidak pernah dimasuki, karena kondisinya sudah salah sejak awal."}
+   ]}
+]},
+
+{ chapter:"Pola 3", step:"Susun", title:"Susun program minta ulang sampai valid", blocks:[
+  {type:"parsons",
+   prompt:"Program meminta nilai 0 sampai 100. Kalau nilainya di luar itu, tampilkan <code>tidak valid</code> lalu minta lagi. Kalau sudah benar, tampilkan nilainya. Ada 2 baris yang salah.",
+   lines:[`nilai = int(input())`,`while nilai < 0 or nilai > 100:`,`    print("tidak valid")`,`    nilai = int(input())`,`print("nilai:", nilai)`],
+   distractors:[
+    {code:`if nilai < 0 or nilai > 100:`, why:"<code>if</code> hanya memeriksa <b>sekali</b>. Kalau pengguna salah dua kali, nilai yang salah tetap diterima. Untuk meminta ulang berkali-kali, pakai <code>while</code>."},
+    {code:`while nilai >= 0 and nilai <= 100:`, why:"Ini syarat nilai yang <b>benar</b>. Kondisi while harus syarat untuk <b>terus meminta</b>, yaitu saat nilainya salah."}
+   ],
+   check:{input:"150\n-3\n85", out:"tidak valid\ntidak valid\nnilai: 85"}}
+]},
+
+{ chapter:"Pola 3", step:"Lengkapi", title:"Lengkapi: jumlahkan sampai bertemu 0", blocks:[
+  {type:"fill", prompt:"Program membaca bilangan satu per baris dan menjumlahkannya. Program berhenti kalau pengguna memasukkan 0. Isi bagian yang kosong.",
+   code:`total = 0
+x = int(input())
+while x {{0}} 0:
+    total = total + x
+    x = {{1}}
+print({{2}})`,
+   blanks:[
+    {accept:["!="], hint:"Ulangi <b>selama</b> x bukan 0. Operator \"tidak sama dengan\" di Python ditulis ..."},
+    {accept:["int(input())"], hint:"Di akhir setiap putaran, baca bilangan berikutnya. Kalau tidak, x tidak pernah berubah."},
+    {accept:["total"], hint:"Apa yang ditampilkan sesudah perulangan?"}
+   ],
+   check:{input:"5\n3\n-2\n0", out:"6"},
+   explain:"Bilangan pertama dibaca <b>sebelum</b> while, supaya kondisinya bisa diperiksa. Bilangan berikutnya dibaca di <b>akhir</b> setiap putaran."}
+]},
+
+{ chapter:"Pola 3", step:"Tulis", title:"Tulis sendiri: tebak password", blocks:[
+  {type:"write",
+   prompt:`Program terus meminta password sampai pengguna mengetik <code>python123</code>. Setiap kali salah, tampilkan <code>salah</code>.
+   Kalau sudah benar, tampilkan <code>berhasil setelah N percobaan</code>, dengan N adalah banyaknya percobaan.
+   <br><span style="color:var(--muted);font-size:14px">Contoh: input <code>abc</code> lalu <code>python123</code> menghasilkan <code>salah</code> lalu <code>berhasil setelah 2 percobaan</code>.
+   Petunjuk: gabungkan while (Pola 3) dengan penghitung (Pola 2). <code>print("berhasil setelah", n, "percobaan")</code> sudah menghasilkan format yang benar.</span>`,
+   starter:`pw = input()
+`,
+   tests:[{input:"abc\npython123",out:"salah\nberhasil setelah 2 percobaan"},{input:"python123",out:"berhasil setelah 1 percobaan"},{input:"a\nb\nPython123\npython123",out:"salah\nsalah\nsalah\nberhasil setelah 4 percobaan"}],
+   solution:`pw = input()
+coba = 1
+while pw != "python123":
+    print("salah")
+    pw = input()
+    coba = coba + 1
+print("berhasil setelah", coba, "percobaan")`,
+   tip:"Kalau angka percobaannya kurang satu, periksa nilai awal penghitungmu. Percobaan pertama terjadi <b>sebelum</b> while."}
+]},
+
+/* ================= POLA 4: MENCARI & MENYARING ================= */
+{ chapter:"Pola 4", step:"Konsep", title:"Pola 4: Mencari dan menyaring", blocks:[
+  {type:"html", html:`
+  <p>Tiga pola ini sama-sama memeriksa data satu per satu. Bedanya ada pada <b>apa yang disimpan</b> selama perulangan.</p>
+  <div class="grid3">
+   <div class="card"><h4>Terbesar / terkecil</h4>
+   <span class="tag">terbesar</span><span class="tag">tertinggi</span><span class="tag">termurah</span>
+   <pre class="code" data-hl style="margin-top:8px">terbesar = data[0]
+for x in data:
+    if x > terbesar:
+        terbesar = x</pre>
+   <p style="font-size:13.5px">Mulai dari <b>data pertama</b>, bukan dari 0.</p></div>
+   <div class="card"><h4>Adakah?</h4>
+   <span class="tag">apakah ada</span><span class="tag">cek apakah</span><span class="tag">ditemukan</span>
+   <pre class="code" data-hl style="margin-top:8px">ada = False
+for x in data:
+    if syarat:
+        ada = True</pre>
+   <p style="font-size:13.5px">Sekali menjadi True, <b>jangan diubah</b> lagi menjadi False.</p></div>
+   <div class="card"><h4>Saring</h4>
+   <span class="tag">semua yang</span><span class="tag">hanya yang</span><span class="tag">daftar yang</span>
+   <pre class="code" data-hl style="margin-top:8px">hasil = []
+for x in data:
+    if syarat:
+        hasil.append(x)</pre>
+   <p style="font-size:13.5px">Hasilnya berupa <b>list baru</b>.</p></div>
+  </div>` + skemaLinks(["D4","D6","D7","D9"])}
+]},
+
+{ chapter:"Pola 4", step:"Kenali", title:"Pola mana yang diminta?", blocks:[
+  {type:"keywords",
+   prompt:"Dari daftar suhu harian, soal meminta tiga hal. Klik kata yang menunjukkan masing-masing pola. Ada 3.",
+   sentence:"Tampilkan suhu [[tertinggi]], periksa [[apakah ada]] hari dengan suhu di bawah 0, lalu buat daftar berisi [[hanya suhu yang]] di atas 30.",
+   meanings:{"tertinggi":"“tertinggi” → pola terbesar: tertinggi = data[0], lalu bandingkan satu per satu","apakah ada":"“apakah ada” → pola adakah: ada = False, menjadi True kalau ketemu","hanya suhu yang":"“hanya suhu yang …” → pola saring: hasil = [] lalu hasil.append(x)"}},
+  {type:"mcq", prompt:"Soal: \"Tampilkan semua nama mahasiswa yang nilainya di atas 80.\" Pola yang paling cocok adalah …",
+   options:[
+    {t:"Terbesar", why:"Soal tidak meminta satu nama dengan nilai paling tinggi, tetapi <b>semua</b> nama yang memenuhi syarat."},
+    {t:"Adakah?", why:"Pola adakah hanya menjawab ya atau tidak. Soal ini meminta <b>daftar nama</b>."},
+    {t:"Saring", ok:true, why:"Benar. Kata \"semua … yang\" menunjukkan kita mengambil sebagian data yang memenuhi syarat dan menyimpannya di list baru."}
+   ]}
+]},
+
+{ chapter:"Pola 4", step:"Lihat", title:"Jalankan pelan-pelan: mencari nilai terbesar", blocks:[
+  {type:"trace", prompt:"Perhatikan <code>terbesar</code> hanya berubah kalau ada data yang <b>lebih besar</b> dari isinya sekarang.",
+   code:`data = [4, 9, 2, 11, 7]
+terbesar = data[0]
+for x in data:
+    if x > terbesar:
+        terbesar = x
+print(terbesar)`,
+   steps:[
+    {line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"Ada lima data."},
+    {line:2, vars:{data:"[4, 9, 2, 11, 7]", terbesar:"4"}, note:"Anggap data pertama sebagai yang terbesar <b>sementara</b>."},
+    {line:3, vars:{terbesar:"4", x:"4"}, note:"Putaran 1: <code>x = 4</code>."},
+    {line:4, vars:{terbesar:"4", x:"4"}, note:"<code>4 > 4</code>? Tidak. <code>terbesar</code> tetap."},
+    {line:3, vars:{terbesar:"4", x:"9"}, note:"Putaran 2: <code>x = 9</code>."},
+    {line:4, vars:{terbesar:"4", x:"9"}, note:"<code>9 > 4</code>? Ya."},
+    {line:5, vars:{terbesar:"9", x:"9"}, note:"Juara baru: <code>terbesar</code> menjadi 9."},
+    {line:3, vars:{terbesar:"9", x:"2"}, note:"Putaran 3: <code>x = 2</code>."},
+    {line:4, vars:{terbesar:"9", x:"2"}, note:"<code>2 > 9</code>? Tidak."},
+    {line:3, vars:{terbesar:"9", x:"11"}, note:"Putaran 4: <code>x = 11</code>."},
+    {line:4, vars:{terbesar:"9", x:"11"}, note:"<code>11 > 9</code>? Ya."},
+    {line:5, vars:{terbesar:"11", x:"11"}, note:"Juara baru: <code>terbesar</code> menjadi 11."},
+    {line:3, vars:{terbesar:"11", x:"7"}, note:"Putaran 5: <code>x = 7</code>."},
+    {line:4, vars:{terbesar:"11", x:"7"}, note:"<code>7 > 11</code>? Tidak."},
+    {line:6, vars:{terbesar:"11", x:"7"}, out:"11", note:"Semua data sudah dibandingkan. Yang tersisa di <code>terbesar</code> adalah nilai terbesar."}
+   ]}
+]},
+
+{ chapter:"Pola 4", step:"Flowchart", title:"Lihat di flowchart: if di dalam perulangan", blocks:[
+  {type:"flowtrace", prompt:`Kode di kiri, flowchart di kanan, keduanya untuk program yang sama. Tekan <b>Langkah ▶</b>. Kotak <b>kuning</b> adalah langkah yang sedang dijalankan, panah yang bergerak adalah jalan yang sedang dilewati, dan jalur <b>ungu</b> adalah jalan yang sudah dilewati.`,
+   code:`data = [4, 9, 2, 11, 7]
+terbesar = data[0]
+for x in data:
+    if x > terbesar:
+        terbesar = x
+print(terbesar)`,
+   flow:{w:480, h:625, nodes:[
+     {id:"start", t:"term", x:220, y:30, label:"Mulai"},
+     {id:"p1", t:"proc", x:220, y:90, w:210, label:"data = [4, 9, 2, 11, 7]"},
+     {id:"p2", t:"proc", x:220, y:150, label:"terbesar = data[0]"},
+     {id:"d1", t:"dec", x:220, y:245, h:84, label:"masih ada x\nberikutnya?"},
+     {id:"d2", t:"dec", x:220, y:360, label:"x > terbesar?"},
+     {id:"p3", t:"proc", x:220, y:455, label:"terbesar = x"},
+     {id:"out", t:"io", x:220, y:535, label:"print(terbesar)"},
+     {id:"end", t:"term", x:220, y:595, label:"Selesai"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"p2"}, {from:"p2", to:"d1"},
+     {from:"d1", to:"d2", label:"True"},
+     {from:"d2", to:"p3", label:"True"},
+     {from:"d2", to:"d1", fa:"left", ta:"left", via:[[50,360],[50,245]], label:"False"},
+     {from:"p3", to:"d1", fa:"left", ta:"left", via:[[50,455],[50,245]]},
+     {from:"d1", to:"out", fa:"right", ta:"right", via:[[425,245],[425,535]], label:"False"},
+     {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"Mulai."},
+    {node:"p1", line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"Ada lima data."},
+    {node:"p2", line:2, vars:{terbesar:"4"}, note:"Data pertama dianggap terbesar <b>sementara</b>."},
+    {node:"d1", line:3, vars:{terbesar:"4", x:"4"}, note:"Pertanyaan perulangan: masih ada x? Ada, <code>x = 4</code>."},
+    {node:"d2", line:4, vars:{terbesar:"4", x:"4"}, note:"Pertanyaan kedua ada <b>di dalam</b> lingkaran: <code>4 > 4</code>? <b>False</b>."},
+    {node:"d1", line:3, vars:{terbesar:"4", x:"9"}, note:"Jalan False langsung kembali ke atas tanpa mengubah apa pun. <code>x = 9</code>."},
+    {node:"d2", line:4, vars:{terbesar:"4", x:"9"}, note:"<code>9 > 4</code>? <b>True</b>."},
+    {node:"p3", line:5, vars:{terbesar:"9", x:"9"}, note:"Juara baru: <code>terbesar</code> menjadi 9."},
+    {node:"d1", line:3, vars:{terbesar:"9", x:"2"}, note:"Kembali ke atas. <code>x = 2</code>."},
+    {node:"d2", line:4, vars:{terbesar:"9", x:"2"}, note:"<code>2 > 9</code>? <b>False</b>."},
+    {node:"d1", line:3, vars:{terbesar:"9", x:"11"}, note:"<code>x = 11</code>."},
+    {node:"d2", line:4, vars:{terbesar:"9", x:"11"}, note:"<code>11 > 9</code>? <b>True</b>."},
+    {node:"p3", line:5, vars:{terbesar:"11", x:"11"}, note:"Juara baru: 11."},
+    {node:"d1", line:3, vars:{terbesar:"11", x:"7"}, note:"<code>x = 7</code>, data terakhir."},
+    {node:"d2", line:4, vars:{terbesar:"11", x:"7"}, note:"<code>7 > 11</code>? <b>False</b>."},
+    {node:"d1", line:3, vars:{terbesar:"11", x:"7"}, note:"Masih ada x? <b>Tidak</b>. Keluar lewat jalan False."},
+    {node:"out", line:6, vars:{terbesar:"11", x:"7"}, out:"11", note:"Cetak hasilnya sekali."},
+    {node:"end", line:null, vars:{terbesar:"11", x:"7"}, note:"Selesai. Lingkaran besar adalah perulangan <code>for</code>, dan belah ketupat kedua adalah <code>if</code> di dalamnya. Kedua jalan dari if (True dan False) sama-sama kembali ke atas."}
+   ]}
+]},
+
+{ chapter:"Pola 4", step:"Tebak", title:"Mulai dari 0 itu berbahaya", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>data = [-5, -2, -9]
+terbesar = 0
+for x in data:
+    if x > terbesar:
+        terbesar = x
+print(terbesar)</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`data = [-5, -2, -9]
+terbesar = 0
+for x in data:
+    if x > terbesar:
+        terbesar = x
+print(terbesar)`,
+   options:[
+    {t:"-2", why:"Itu jawaban yang benar untuk soalnya, tetapi bukan output program ini. Coba periksa: apakah ada data yang lebih besar dari 0?"},
+    {t:"0", ok:true, why:"Benar. Tidak ada data yang lebih besar dari 0, jadi <code>terbesar</code> tidak pernah berubah. Padahal 0 bukan anggota data! Karena itu, mulailah dari <code>data[0]</code>."},
+    {t:"-9", why:"-9 adalah nilai <b>terkecil</b>. Lagi pula, isi <code>terbesar</code> tidak pernah berubah di program ini."},
+    {t:"-5", why:"-5 tidak pernah masuk ke <code>terbesar</code>, karena <code>-5 > 0</code> salah."}
+   ]}
+]},
+
+{ chapter:"Pola 4", step:"Tebak", title:"Tanda \"ketemu\" yang tertimpa", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>data = [3, -1, 5]
+ada = False
+for x in data:
+    if x < 0:
+        ada = True
+    else:
+        ada = False
+print(ada)</pre>`},
+  {type:"mcq", prompt:"Program ini ingin memeriksa apakah ada bilangan negatif. Apa outputnya?", run:`data = [3, -1, 5]
+ada = False
+for x in data:
+    if x < 0:
+        ada = True
+    else:
+        ada = False
+print(ada)`,
+   options:[
+    {t:"True", why:"Di putaran kedua <code>ada</code> memang menjadi True. Tetapi di putaran ketiga (x = 5) bagian <code>else</code> mengubahnya lagi menjadi False."},
+    {t:"False", ok:true, why:"Benar. Bagian <code>else: ada = False</code> menimpa hasil yang sudah ketemu. Hapus bagian else itu: nilai awal False sudah cukup, dan sekali menjadi True biarkan tetap True."},
+    {t:"True\nFalse", pre:true, why:"<code>print</code> ada di luar perulangan, jadi hanya dicetak sekali."}
+   ]}
+]},
+
+{ chapter:"Pola 4", step:"Susun", title:"Susun program saring nilai lulus", blocks:[
+  {type:"parsons",
+   prompt:"Program membuat list baru berisi nilai yang minimal 60, lalu menampilkannya. Ada 2 baris yang salah.",
+   lines:[`nilai = [75, 40, 88, 59, 60]`,`lulus = []`,`for n in nilai:`,`    if n >= 60:`,`        lulus.append(n)`,`print(lulus)`],
+   distractors:[
+    {code:`        lulus = n`, why:"Baris ini <b>mengganti</b> isi <code>lulus</code> dengan satu angka. Untuk menambah isi list, pakai <code>append</code>."},
+    {code:`    lulus = []`, why:"Kalau <code>lulus = []</code> ada di dalam perulangan, list-nya dikosongkan lagi di setiap putaran."}
+   ],
+   check:{input:"", out:"[75, 88, 60]"}}
+]},
+
+{ chapter:"Pola 4", step:"Lengkapi", title:"Lengkapi: apakah nama ini ada?", blocks:[
+  {type:"fill", prompt:"Program memeriksa apakah nama yang dimasukkan ada di daftar. Isi bagian yang kosong.",
+   code:`nama = ["Ani", "Budi", "Citra"]
+dicari = input()
+ketemu = {{0}}
+for n in nama:
+    if n == {{1}}:
+        ketemu = {{2}}
+if ketemu:
+    print("ada")
+else:
+    print("tidak ada")`,
+   blanks:[
+    {accept:["False"], hint:"Sebelum mencari, anggap dulu namanya <b>belum</b> ketemu."},
+    {accept:["dicari"], hint:"Setiap nama di list dibandingkan dengan nama yang dimasukkan pengguna."},
+    {accept:["True"], hint:"Kalau sama, tandai bahwa nama itu sudah ketemu."}
+   ],
+   check:{input:"Budi", out:"ada"},
+   explain:"Untuk list, Python juga punya cara singkat: <code>dicari in nama</code>. Tetapi pola ini tetap perlu dikuasai, karena syaratnya sering lebih rumit dari sekadar \"sama dengan\"."}
+]},
+
+{ chapter:"Pola 4", step:"Tulis", title:"Tulis sendiri: bilangan terkecil", blocks:[
+  {type:"write",
+   prompt:`Program membaca <code>n</code>, lalu membaca <code>n</code> bilangan bulat (satu per baris). Tampilkan <b>bilangan terkecil</b>.
+   <br><span style="color:var(--muted);font-size:14px">Ingat: isi nilai awal dengan bilangan <b>pertama</b>, bukan 0. Tes kedua berisi bilangan negatif.</span>`,
+   starter:`n = int(input())
+`,
+   tests:[{input:"3\n5\n2\n8",out:"2"},{input:"4\n-1\n-7\n3\n-7",out:"-7"},{input:"1\n10",out:"10"},{input:"3\n4\n6\n9",out:"4"}],
+   solution:`n = int(input())
+terkecil = int(input())
+for i in range(n - 1):
+    x = int(input())
+    if x < terkecil:
+        terkecil = x
+print(terkecil)`,
+   tip:"Kalau tes 4 (4, 6, 9) menghasilkan 0, berarti nilai awalmu 0. Mulailah dari bilangan pertama yang dibaca."}
+]},
+
+/* ================= POLA 5: MENGOLAH TEKS ================= */
+{ chapter:"Pola 5", step:"Konsep", title:"Pola 5: Mengolah teks huruf per huruf", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Teks (string) adalah deretan huruf. Dengan <code>for h in teks</code>, kita bisa memeriksa hurufnya <b>satu per satu</b>, sama seperti memeriksa isi list.</p>
+    <p><b>Kata kunci di soal:</b> <span class="tag">huruf</span><span class="tag">karakter</span><span class="tag">vokal</span>
+    <span class="tag">balik</span><span class="tag">ganti</span><span class="tag">sensor</span><span class="tag">hapus spasi</span></p>
+    <div class="card"><h4>Yang perlu diingat</h4>
+    Isi string <b>tidak bisa diubah langsung</b>. <code>teks[0] = "X"</code> akan error.
+    Kalau ingin mengubah teks, <b>buat teks baru</b>: mulai dari <code>""</code>, lalu tambahkan huruf satu per satu.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Kerangka: membuat teks baru</div>
+    <pre class="code" data-hl>hasil = ""                 # teks kosong
+for h in teks:
+    if syarat:
+        hasil = hasil + "*"   # huruf pengganti
+    else:
+        hasil = hasil + h     # huruf aslinya
+print(hasil)</pre>
+    <p style="font-size:14px;margin-top:8px">Cara memeriksa huruf vokal: <code>h in "aiueo"</code>. Supaya huruf besar juga terhitung, pakai <code>h.lower() in "aiueo"</code>.</p>
+    <p style="font-size:14px">Method seperti <code>.upper()</code> dan <code>.lower()</code> menghasilkan teks <b>baru</b>. Simpan hasilnya: <code>nama = nama.upper()</code>.</p>
+   </div>
+  </div>` + skemaLinks(["D11","D10","A4"])}
+]},
+
+{ chapter:"Pola 5", step:"Kenali", title:"Cari tanda mengolah teks", blocks:[
+  {type:"keywords",
+   prompt:"Klik kata yang menunjukkan bagian-bagian polanya. Ada 3.",
+   sentence:"Buat kalimat baru dengan [[setiap huruf vokal]] [[diganti tanda *]]. Tampilkan juga [[berapa banyak]] huruf yang diganti.",
+   meanings:{"setiap huruf vokal":"“setiap huruf vokal” → for h in kalimat, lalu if h in \"aiueo\"","diganti tanda *":"“diganti” → buat teks baru: hasil = \"\", lalu tambahkan \"*\" atau huruf aslinya","berapa banyak":"“berapa banyak” → penghitung dari Pola 2, ditambah 1 setiap ada vokal"}},
+  {type:"mcq", prompt:"Untuk menghitung huruf vokal di dalam teks, perulangan yang tepat adalah …",
+   options:[
+    {t:"for h in teks:", ok:true, why:"Benar. <code>h</code> berisi satu huruf di setiap putaran, dari huruf pertama sampai terakhir."},
+    {t:"for h in range(teks):", why:"<code>range</code> butuh angka. Kalau diberi teks, hasilnya error."},
+    {t:"while teks:", why:"Isi <code>teks</code> tidak pernah berubah, jadi perulangan ini tidak akan berhenti."}
+   ]}
+]},
+
+{ chapter:"Pola 5", step:"Lihat", title:"Jalankan pelan-pelan: membalik kata", blocks:[
+  {type:"trace", prompt:"Perhatikan setiap huruf diletakkan di <b>depan</b> isi <code>hasil</code>.",
+   code:`kata = "abc"
+hasil = ""
+for h in kata:
+    hasil = h + hasil
+print(hasil)`,
+   steps:[
+    {line:1, vars:{kata:'"abc"'}, note:"Kata yang akan dibalik."},
+    {line:2, vars:{kata:'"abc"', hasil:'""'}, note:"Mulai dari teks kosong."},
+    {line:3, vars:{hasil:'""', h:'"a"'}, note:"Putaran 1: <code>h = \"a\"</code>."},
+    {line:4, vars:{hasil:'"a"', h:'"a"'}, note:"<code>\"a\" + \"\"</code> menjadi \"a\"."},
+    {line:3, vars:{hasil:'"a"', h:'"b"'}, note:"Putaran 2: <code>h = \"b\"</code>."},
+    {line:4, vars:{hasil:'"ba"', h:'"b"'}, note:"<code>\"b\" + \"a\"</code> menjadi \"ba\". Huruf baru masuk di <b>depan</b>."},
+    {line:3, vars:{hasil:'"ba"', h:'"c"'}, note:"Putaran 3: <code>h = \"c\"</code>."},
+    {line:4, vars:{hasil:'"cba"', h:'"c"'}, note:"<code>\"c\" + \"ba\"</code> menjadi \"cba\"."},
+    {line:5, vars:{hasil:'"cba"', h:'"c"'}, out:"cba", note:"Kalau baris 4 ditulis <code>hasil = hasil + h</code>, hasilnya kembali \"abc\". Urutan penjumlahan teks menentukan hasilnya."}
+   ]}
+]},
+
+{ chapter:"Pola 5", step:"Tebak", title:"Mengubah satu huruf", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>kata = "kucing"
+kata[0] = "K"
+print(kata)</pre>`},
+  {type:"mcq", prompt:"Apa yang terjadi saat program ini dijalankan?", run:`kata = "kucing"
+kata[0] = "K"
+print(kata)`, runErr:true,
+   options:[
+    {t:"Kucing", why:"Cara ini berlaku untuk <b>list</b>, tetapi tidak untuk string. Isi string tidak bisa diubah langsung."},
+    {t:"K", why:"Kalaupun berhasil, yang diganti hanya huruf pertama, bukan seluruh kata. Tetapi baris ini sebenarnya error."},
+    {t:"Error", ok:true, why:"Benar. Muncul <code>TypeError</code> karena isi string tidak bisa diubah. Buat teks baru saja: <code>kata = \"K\" + kata[1:]</code>, atau pakai <code>kata.capitalize()</code>."}
+   ]}
+]},
+
+{ chapter:"Pola 5", step:"Tebak", title:"Hasil method yang tidak disimpan", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>nama = "budi"
+nama.upper()
+print(nama)</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`nama = "budi"
+nama.upper()
+print(nama)`,
+   options:[
+    {t:"BUDI", why:"<code>nama.upper()</code> memang menghasilkan \"BUDI\", tetapi hasil itu <b>tidak disimpan</b> ke mana pun."},
+    {t:"budi", ok:true, why:"Benar. <code>upper()</code> membuat teks baru dan tidak mengubah <code>nama</code>. Supaya berubah, tulis <code>nama = nama.upper()</code>."},
+    {t:"Budi", why:"Itu hasil dari <code>capitalize()</code>. Lagi pula, isi <code>nama</code> tidak berubah."},
+    {t:"Error", why:"Tidak error. <code>upper()</code> boleh dipanggil walaupun hasilnya tidak disimpan."}
+   ]}
+]},
+
+{ chapter:"Pola 5", step:"Susun", title:"Susun program hitung vokal", blocks:[
+  {type:"parsons",
+   prompt:"Program membaca satu kalimat, lalu menampilkan berapa banyak huruf vokalnya (huruf besar juga dihitung). Ada 2 baris yang salah.",
+   lines:[`kalimat = input().lower()`,`vokal = 0`,`for h in kalimat:`,`    if h in "aiueo":`,`        vokal = vokal + 1`,`print(vokal)`],
+   distractors:[
+    {code:`    if h == "aiueo":`, why:"<code>h</code> hanya berisi <b>satu</b> huruf, jadi tidak mungkin sama dengan teks \"aiueo\". Pakai <code>in</code> untuk memeriksa apakah huruf itu ada di dalam \"aiueo\"."},
+    {code:`for h in range(kalimat):`, why:"<code>range</code> butuh angka, bukan teks. Untuk memeriksa huruf satu per satu, cukup <code>for h in kalimat</code>."}
+   ],
+   check:{input:"Informatika", out:"5"}}
+]},
+
+{ chapter:"Pola 5", step:"Lengkapi", title:"Lengkapi: hapus semua spasi", blocks:[
+  {type:"fill", prompt:"Program membaca satu kalimat dan menampilkannya tanpa spasi. Isi bagian yang kosong.",
+   code:`teks = input()
+hasil = {{0}}
+for h {{1}} teks:
+    if h != " ":
+        hasil = {{2}}
+print(hasil)`,
+   blanks:[
+    {accept:['""',"''"], hint:"Teks baru dimulai dari teks <b>kosong</b>: dua tanda kutip tanpa isi."},
+    {accept:["in"], hint:"<code>for h ... teks</code>: kata yang dipakai di setiap perulangan for."},
+    {accept:["hasil+h"], hint:"Tambahkan huruf <code>h</code> ke belakang <code>hasil</code>."}
+   ],
+   check:{input:"a b  c", out:"abc"},
+   explain:"Python juga punya cara singkat: <code>teks.replace(\" \", \"\")</code>. Tetapi pola membuat teks baru ini bisa dipakai untuk aturan apa pun, bukan hanya spasi."}
+]},
+
+{ chapter:"Pola 5", step:"Tulis", title:"Tulis sendiri: sensor huruf vokal", blocks:[
+  {type:"write",
+   prompt:`Program membaca satu kata. Tampilkan kata itu dengan setiap huruf vokal (a, i, u, e, o, besar maupun kecil) diganti <code>*</code>.
+   Contoh: <code>Algoritma</code> menjadi <code>*lg*r*tm*</code>.
+   <br><span style="color:var(--muted);font-size:14px">Pakai kerangka membuat teks baru. Ingat <code>h.lower()</code> supaya huruf besar juga terdeteksi.</span>`,
+   starter:`kata = input()
+`,
+   tests:[{input:"python",out:"pyth*n"},{input:"Algoritma",out:"*lg*r*tm*"},{input:"xyz",out:"xyz"},{input:"AIUEO",out:"*****"}],
+   solution:`kata = input()
+hasil = ""
+for h in kata:
+    if h.lower() in "aiueo":
+        hasil = hasil + "*"
+    else:
+        hasil = hasil + h
+print(hasil)`,
+   tip:"Kalau tes \"Algoritma\" atau \"AIUEO\" gagal, huruf besarnya belum terdeteksi. Coba <code>h.lower() in \"aiueo\"</code>."}
+]},
+
+/* ================= POLA 6: FUNGSI ================= */
+{ chapter:"Pola 6", step:"Konsep", title:"Pola 6: Fungsi, pakai return atau print?", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Fungsi membungkus satu pola supaya bisa dipakai berkali-kali. Pertanyaan pentingnya: hasil fungsi itu <b>dikembalikan</b> atau hanya <b>ditampilkan</b>?</p>
+    <div class="card"><h4>return dan print itu berbeda</h4>
+    <b><code>return</code></b> menyerahkan hasil kepada yang memanggil fungsi. Hasilnya bisa disimpan di variabel, dijumlahkan, atau dibandingkan.<br><br>
+    <b><code>print</code></b> hanya menampilkan tulisan di layar. Fungsi yang tidak punya <code>return</code> mengembalikan <code>None</code>.</div>
+    <p style="margin-top:10px"><b>Kata kunci di soal:</b> <span class="tag">mengembalikan</span> berarti <code>return</code>.
+    <span class="tag">menampilkan</span> <span class="tag">mencetak</span> berarti <code>print</code> di dalam fungsi.</p>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Kerangka</div>
+    <pre class="code" data-hl>def nama_fungsi(parameter):
+    # isi dengan pola 1–5
+    hasil = ...
+    return hasil
+
+x = nama_fungsi(nilai)   # hasilnya disimpan
+print(x)</pre>
+    <p style="font-size:14px;margin-top:8px">Satu hal lagi: <code>return</code> langsung <b>menghentikan fungsi</b>. Baris di bawahnya tidak dijalankan, termasuk sisa perulangan.</p>
+   </div>
+  </div>` + skemaLinks(["A1","G1"])}
+]},
+
+{ chapter:"Pola 6", step:"Kenali", title:"Dikembalikan atau ditampilkan?", blocks:[
+  {type:"keywords",
+   prompt:"Klik kata yang menunjukkan parameter, return, dan print. Ada 3.",
+   sentence:"Buat fungsi luas yang [[menerima]] panjang sisi dan [[mengembalikan]] luas persegi. Buat juga fungsi garis yang [[menampilkan]] sepuluh tanda -.",
+   meanings:{"menerima":"“menerima panjang sisi” → parameter: def luas(sisi):","mengembalikan":"“mengembalikan” → return sisi * sisi","menampilkan":"“menampilkan” → print di dalam fungsi, tanpa return"}},
+  {type:"mcq", prompt:"Hasil fungsi akan dijumlahkan lagi: <code>total = luas(3) + luas(4)</code>. Fungsi <code>luas</code> harus memakai …",
+   options:[
+    {t:"return", ok:true, why:"Benar. Hanya nilai yang di-<code>return</code> yang bisa dijumlahkan. Hasilnya <code>9 + 16 = 25</code>."},
+    {t:"print", why:"Kalau fungsi hanya mencetak, nilai yang dikembalikan adalah <code>None</code>, dan <code>None + None</code> akan error."},
+    {t:"Boleh salah satu, hasilnya sama", why:"Tidak sama. <code>print</code> hanya menulis di layar, sedangkan nilainya tidak bisa dipakai untuk dihitung."}
+   ]}
+]},
+
+{ chapter:"Pola 6", step:"Lihat", title:"Jalankan pelan-pelan: memanggil fungsi", blocks:[
+  {type:"trace", prompt:"Perhatikan ke mana Python melompat saat fungsi dipanggil, dan apa yang terjadi saat <code>return</code>.",
+   code:`def luas(p, l):
+    hasil = p * l
+    return hasil
+
+a = luas(3, 4)
+print(a + 1)`,
+   steps:[
+    {line:1, vars:{}, note:"Python mencatat fungsi <code>luas</code>, tetapi <b>belum menjalankannya</b>. Baris 2–3 dilompati dulu."},
+    {line:5, vars:{}, note:"Fungsi dipanggil: <code>luas(3, 4)</code>. Python melompat ke dalam fungsi."},
+    {line:1, vars:{"p (di luas)":"3", "l (di luas)":"4"}, note:"Parameter diisi oleh argumen: <code>p = 3</code>, <code>l = 4</code>."},
+    {line:2, vars:{"p (di luas)":"3", "l (di luas)":"4", "hasil (di luas)":"12"}, note:"<code>hasil = 3 * 4</code>, jadi hasilnya 12."},
+    {line:3, vars:{"p (di luas)":"3", "l (di luas)":"4", "hasil (di luas)":"12"}, note:"<code>return hasil</code>: nilai 12 diserahkan kepada pemanggil, lalu fungsi selesai."},
+    {line:5, vars:{a:"12"}, note:"Kembali ke baris 5: <code>a</code> diisi 12. Variabel <code>p</code>, <code>l</code>, dan <code>hasil</code> sudah hilang, karena hanya ada di dalam fungsi."},
+    {line:6, vars:{a:"12"}, out:"13", note:"Karena dikembalikan dengan return, nilai 12 bisa dipakai untuk dihitung lagi: 12 + 1 = 13."}
+   ]}
+]},
+
+{ chapter:"Pola 6", step:"Tebak", title:"Fungsi yang hanya mencetak", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>def dobel(x):
+    print(x * 2)
+
+hasil = dobel(4)
+print(hasil)</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`def dobel(x):
+    print(x * 2)
+
+hasil = dobel(4)
+print(hasil)`,
+   options:[
+    {t:"8", why:"Angka 8 memang tercetak, tetapi dari dalam fungsi. Baris terakhir masih mencetak isi <code>hasil</code>."},
+    {t:"8\n8", pre:true, why:"Fungsi ini tidak punya <code>return</code>, jadi <code>hasil</code> tidak berisi 8."},
+    {t:"8\nNone", pre:true, ok:true, why:"Benar. <code>print(x * 2)</code> mencetak 8, tetapi fungsi tidak mengembalikan apa-apa, jadi <code>hasil</code> berisi <code>None</code>. Kalau hasilnya mau disimpan, ganti dengan <code>return x * 2</code>."},
+    {t:"None", why:"Angka 8 tetap tercetak, karena <code>print</code> di dalam fungsi tetap dijalankan saat fungsi dipanggil."}
+   ]}
+]},
+
+{ chapter:"Pola 6", step:"Tebak", title:"return di dalam perulangan", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>def ada_negatif(data):
+    for x in data:
+        if x < 0:
+            return True
+        else:
+            return False
+
+print(ada_negatif([3, -1, 5]))</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`def ada_negatif(data):
+    for x in data:
+        if x < 0:
+            return True
+        else:
+            return False
+
+print(ada_negatif([3, -1, 5]))`,
+   options:[
+    {t:"True", why:"-1 memang ada di list, tetapi fungsi sudah berhenti sebelum sampai ke -1."},
+    {t:"False", ok:true, why:"Benar. Di putaran pertama (x = 3) bagian else langsung <code>return False</code>, dan fungsi berhenti di situ. Perbaikannya: hapus else, lalu tulis <code>return False</code> <b>sesudah</b> perulangan, sejajar dengan <code>for</code>."},
+    {t:"True\nFalse", pre:true, why:"<code>return</code> menghentikan fungsi, jadi hanya satu nilai yang dikembalikan."}
+   ]}
+]},
+
+{ chapter:"Pola 6", step:"Susun", title:"Susun fungsi rata-rata", blocks:[
+  {type:"parsons",
+   prompt:"Buat fungsi <code>rata_rata(data)</code> yang <b>mengembalikan</b> rata-rata isi list, lalu cetak hasilnya untuk <code>[70, 80, 90]</code>. Ada 2 baris yang salah.",
+   lines:[`def rata_rata(data):`,`    total = 0`,`    for x in data:`,`        total = total + x`,`    return total / len(data)`,`print(rata_rata([70, 80, 90]))`],
+   distractors:[
+    {code:`    print(total / len(data))`, why:"Soal meminta fungsi yang <b>mengembalikan</b> nilai. Dengan print, fungsi mengembalikan None, sehingga baris terakhir ikut mencetak None."},
+    {code:`        return total / len(data)`, why:"Kalau <code>return</code> ada di dalam perulangan, fungsi berhenti di putaran pertama sebelum semua data dijumlahkan."}
+   ],
+   check:{input:"", out:"80.0"}}
+]},
+
+{ chapter:"Pola 6", step:"Lengkapi", title:"Lengkapi: fungsi penguji genap", blocks:[
+  {type:"fill", prompt:"Fungsi <code>genap(n)</code> mengembalikan True atau False. Fungsi itu lalu dipakai untuk menghitung bilangan genap di list. Isi bagian yang kosong.",
+   code:`def genap(n):
+    if n % 2 == 0:
+        {{0}} True
+    return {{1}}
+
+jumlah = 0
+for x in [3, 8, 10, 7]:
+    if {{2}}:
+        jumlah = jumlah + 1
+print(jumlah)`,
+   blanks:[
+    {accept:["return"], hint:"Fungsi ini harus <b>mengembalikan</b> True."},
+    {accept:["False"], hint:"Kalau sampai di baris ini, berarti n tidak genap."},
+    {accept:["genap(x)","genap(x)==True"], hint:"Panggil fungsi <code>genap</code> dengan bilangan di putaran ini."}
+   ],
+   check:{input:"", out:"2"},
+   explain:"<code>return False</code> tidak perlu memakai <code>else</code>. Kalau n genap, fungsi sudah berhenti di <code>return True</code>."}
+]},
+
+{ chapter:"Pola 6", step:"Tulis", title:"Tulis sendiri: fungsi hitung vokal", blocks:[
+  {type:"write",
+   prompt:`Buat fungsi <code>hitung_vokal(teks)</code> yang <b>mengembalikan</b> banyaknya huruf vokal di dalam teks (huruf besar juga dihitung).
+   <br><span style="color:var(--muted);font-size:14px">Tes ini memanggil fungsimu langsung, misalnya <code>hitung_vokal("Informatika")</code>, lalu memeriksa nilai yang dikembalikan. Jadi pakai <code>return</code>, bukan <code>print</code>. Isinya gabungan Pola 5 dan Pola 2.</span>`,
+   starter:`def hitung_vokal(teks):
+    `,
+   tests:[{call:`hitung_vokal("Informatika")`,out:"5"},{call:`hitung_vokal("xyz")`,out:"0"},{call:`hitung_vokal("AIUEO")`,out:"5"},{call:`hitung_vokal("")`,out:"0"}],
+   solution:`def hitung_vokal(teks):
+    banyak = 0
+    for h in teks:
+        if h.lower() in "aiueo":
+            banyak = banyak + 1
+    return banyak`,
+   tip:"Kalau kolom output berisi angka lalu <code>None</code>, fungsimu masih memakai <code>print</code>. Ganti dengan <code>return</code>."}
+]},
+
+/* ================= POLA 7: GABUNGAN ================= */
+{ chapter:"Pola 7", step:"Konsep", title:"Pola 7: Gabungan di list dan dictionary", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Soal UAS biasanya <b>menggabungkan</b> beberapa pola, dan datanya sering disimpan di list atau dictionary. Kamu tidak perlu pola baru. Cukup kenali pola-pola lama di dalam soal itu.</p>
+    <p><b>Kata kunci di soal:</b> <span class="tag">per</span><span class="tag">masing-masing</span><span class="tag">setiap kategori</span><span class="tag">berapa kali muncul</span>
+    berarti <b>dictionary penghitung</b>. <span class="tag">harga dari kode</span><span class="tag">berdasarkan nama</span> berarti <b>tabel rujukan</b>.</p>
+    <div class="card"><h4>Yang perlu diingat</h4>
+    Sebelum menambah <code>jumlah[k]</code>, kunci <code>k</code> harus sudah ada di dictionary. Kalau belum ada, akan muncul <code>KeyError</code>.
+    Jadi periksa dulu dengan <code>if k in jumlah</code>.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Kerangka: hitung kemunculan</div>
+    <pre class="code" data-hl>jumlah = {}
+for k in data:
+    if k in jumlah:
+        jumlah[k] = jumlah[k] + 1
+    else:
+        jumlah[k] = 1</pre>
+    <div class="kicker" style="margin:10px 0 4px">Menelusuri dictionary</div>
+    <pre class="code" data-hl>for k in d:              # k berisi kunci
+for k, v in d.items():   # kunci dan nilainya</pre>
+   </div>
+  </div>` + skemaLinks(["B5","D14","D15"])}
+]},
+
+{ chapter:"Pola 7", step:"Kenali", title:"Pecah soal gabungan menjadi pola", blocks:[
+  {type:"keywords",
+   prompt:"Ada daftar pesanan minuman. Klik kata yang menunjukkan pola-polanya. Ada 3.",
+   sentence:"Tampilkan [[berapa kali]] [[masing-masing]] minuman dipesan, lalu tampilkan minuman yang [[paling banyak]] dipesan.",
+   meanings:{"berapa kali":"“berapa kali” → menghitung (Pola 2)","masing-masing":"“masing-masing minuman” → satu penghitung untuk setiap minuman, jadi pakai dictionary","paling banyak":"“paling banyak” → pola terbesar (Pola 4), dicari dari nilai-nilai di dictionary"}},
+  {type:"mcq", prompt:"Kenapa soal ini lebih cocok memakai dictionary daripada beberapa variabel penghitung biasa?",
+   options:[
+    {t:"Karena dictionary lebih cepat", why:"Kecepatan bukan alasan utamanya di sini."},
+    {t:"Karena jenis minumannya belum diketahui sebelum data dibaca", ok:true, why:"Benar. Kita tidak bisa menyiapkan <code>teh = 0</code>, <code>kopi = 0</code>, dan seterusnya, karena belum tahu minuman apa saja yang ada. Dictionary membuat penghitung baru setiap kali bertemu minuman baru."},
+    {t:"Karena list tidak bisa berisi teks", why:"List bisa berisi teks. Masalahnya, kita butuh <b>pasangan</b> nama minuman dan jumlahnya."}
+   ]}
+]},
+
+{ chapter:"Pola 7", step:"Lihat", title:"Jalankan pelan-pelan: menghitung pesanan", blocks:[
+  {type:"trace", prompt:"Perhatikan dictionary <code>jumlah</code> bertambah kunci baru, atau bertambah nilainya.",
+   code:`pesanan = ["teh", "kopi", "teh"]
+jumlah = {}
+for p in pesanan:
+    if p in jumlah:
+        jumlah[p] = jumlah[p] + 1
+    else:
+        jumlah[p] = 1
+print(jumlah)`,
+   steps:[
+    {line:1, vars:{pesanan:"['teh', 'kopi', 'teh']"}, note:"Ada tiga pesanan."},
+    {line:2, vars:{jumlah:"{}"}, note:"Dictionary kosong untuk menyimpan hitungan."},
+    {line:3, vars:{jumlah:"{}", p:"'teh'"}, note:"Putaran 1: <code>p = 'teh'</code>."},
+    {line:4, vars:{jumlah:"{}", p:"'teh'"}, note:"Apakah 'teh' sudah ada di <code>jumlah</code>? Belum."},
+    {line:7, vars:{jumlah:"{'teh': 1}", p:"'teh'"}, note:"Buat kunci baru: 'teh' dengan nilai 1."},
+    {line:3, vars:{jumlah:"{'teh': 1}", p:"'kopi'"}, note:"Putaran 2: <code>p = 'kopi'</code>."},
+    {line:4, vars:{jumlah:"{'teh': 1}", p:"'kopi'"}, note:"Apakah 'kopi' sudah ada? Belum."},
+    {line:7, vars:{jumlah:"{'teh': 1, 'kopi': 1}", p:"'kopi'"}, note:"Buat kunci baru: 'kopi' dengan nilai 1."},
+    {line:3, vars:{jumlah:"{'teh': 1, 'kopi': 1}", p:"'teh'"}, note:"Putaran 3: <code>p = 'teh'</code>."},
+    {line:4, vars:{jumlah:"{'teh': 1, 'kopi': 1}", p:"'teh'"}, note:"Apakah 'teh' sudah ada? <b>Sudah.</b>"},
+    {line:5, vars:{jumlah:"{'teh': 2, 'kopi': 1}", p:"'teh'"}, note:"Tambah hitungan 'teh' menjadi 2."},
+    {line:8, vars:{jumlah:"{'teh': 2, 'kopi': 1}"}, out:"{'teh': 2, 'kopi': 1}", note:"Polanya sama dengan Pola 2, hanya saja penghitungnya banyak, satu untuk setiap minuman."}
+   ]}
+]},
+
+{ chapter:"Pola 7", step:"Tebak", title:"Menambah kunci yang belum ada", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>jumlah = {}
+for p in ["teh", "kopi", "teh"]:
+    jumlah[p] = jumlah[p] + 1
+print(jumlah)</pre>`},
+  {type:"mcq", prompt:"Apa yang terjadi saat program ini dijalankan?", run:`jumlah = {}
+for p in ["teh", "kopi", "teh"]:
+    jumlah[p] = jumlah[p] + 1
+print(jumlah)`, runErr:true,
+   options:[
+    {t:"{'teh': 2, 'kopi': 1}", why:"Itu yang diharapkan. Tetapi di putaran pertama, <code>jumlah['teh']</code> belum ada, jadi tidak bisa ditambah 1."},
+    {t:"Error (KeyError)", ok:true, why:"Benar. Python tidak bisa membaca <code>jumlah['teh']</code> karena kuncinya belum ada. Periksa dulu dengan <code>if p in jumlah</code>, atau pakai <code>jumlah[p] = jumlah.get(p, 0) + 1</code>."},
+    {t:"{}", why:"Program berhenti karena error sebelum sampai ke <code>print</code>."}
+   ]}
+]},
+
+{ chapter:"Pola 7", step:"Tebak", title:"Apa isi variabel saat menelusuri dictionary?", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>harga = {"teh": 5000, "kopi": 8000}
+for x in harga:
+    print(x)</pre>`},
+  {type:"mcq", prompt:"Apa output program ini?", run:`harga = {"teh": 5000, "kopi": 8000}
+for x in harga:
+    print(x)`,
+   options:[
+    {t:"teh\nkopi", pre:true, ok:true, why:"Benar. <code>for x in dictionary</code> menelusuri <b>kuncinya</b>. Untuk mendapat harganya, pakai <code>harga[x]</code>, atau <code>for x, h in harga.items()</code>."},
+    {t:"5000\n8000", pre:true, why:"Itu isi <b>nilainya</b>. Untuk menelusuri nilai saja, pakai <code>harga.values()</code>."},
+    {t:"teh 5000\nkopi 8000", pre:true, why:"Hasil ini perlu <code>for k, v in harga.items(): print(k, v)</code>."}
+   ]}
+]},
+
+{ chapter:"Pola 7", step:"Susun", title:"Susun program total belanja", blocks:[
+  {type:"parsons",
+   prompt:"Harga barang disimpan di dictionary, sedangkan barang yang dibeli ada di list. Hitung total belanjanya. Ada 2 baris yang salah.",
+   lines:[`harga = {"teh": 5000, "kopi": 8000, "roti": 10000}`,`beli = ["kopi", "roti", "kopi"]`,`total = 0`,`for b in beli:`,`    total = total + harga[b]`,`print(total)`],
+   distractors:[
+    {code:`    total = total + b`, why:"<code>b</code> berisi <b>nama</b> barang (teks), bukan harganya. Ambil harganya dengan <code>harga[b]</code>."},
+    {code:`    total = total + harga`, why:"<code>harga</code> adalah seluruh dictionary. Yang kita butuhkan hanya harga satu barang: <code>harga[b]</code>."}
+   ],
+   check:{input:"", out:"26000"}}
+]},
+
+{ chapter:"Pola 7", step:"Lengkapi", title:"Lengkapi: siapa nilainya tertinggi?", blocks:[
+  {type:"fill", prompt:"Gabungan Pola 4 (terbesar) dengan dictionary. Isi bagian yang kosong.",
+   code:`nilai = {"Ani": 78, "Budi": 91, "Citra": 85}
+terbaik = ""
+tertinggi = -1
+for nama, n in nilai.{{0}}():
+    if n {{1}} tertinggi:
+        tertinggi = n
+        terbaik = {{2}}
+print(terbaik, tertinggi)`,
+   blanks:[
+    {accept:["items"], hint:"Method dictionary yang menghasilkan pasangan kunci dan nilai."},
+    {accept:[">"], hint:"Ganti juara kalau nilainya <b>lebih besar</b>."},
+    {accept:["nama"], hint:"Simpan juga siapa pemilik nilai itu."}
+   ],
+   check:{input:"", out:"Budi 91"},
+   explain:"Di sini nilai awal -1 aman, karena nilai ujian tidak mungkin negatif. Kalau datanya bisa negatif, mulailah dari data pertama seperti di Pola 4."}
+]},
+
+{ chapter:"Pola 7", step:"Tulis", title:"Tulis sendiri: daftar yang lulus", blocks:[
+  {type:"write",
+   prompt:`Buat fungsi <code>daftar_lulus(nilai)</code>. Fungsi ini menerima dictionary berisi nama dan nilai, lalu <b>mengembalikan</b> list nama yang nilainya minimal 60, sesuai urutan di dictionary.
+   <br><span style="color:var(--muted);font-size:14px">Gabungan Pola 6 (fungsi dengan return), Pola 4 (saring), dan dictionary (<code>.items()</code>).</span>`,
+   starter:`def daftar_lulus(nilai):
+    `,
+   tests:[{call:`daftar_lulus({"Ani": 78, "Budi": 45, "Citra": 60})`,out:"['Ani', 'Citra']"},{call:`daftar_lulus({"Dodi": 10})`,out:"[]"},{call:`daftar_lulus({})`,out:"[]"},{call:`daftar_lulus({"Eka": 100, "Fani": 59, "Gita": 61})`,out:"['Eka', 'Gita']"}],
+   solution:`def daftar_lulus(nilai):
+    hasil = []
+    for nama, n in nilai.items():
+        if n >= 60:
+            hasil.append(nama)
+    return hasil`,
+   tip:"Kalau hasilmu berisi angka, berarti yang di-append adalah nilai, bukan nama. Kalau tes Citra (tepat 60) gagal, periksa lagi <code>&gt;</code> atau <code>&gt;=</code>."}
+]},
+
+/* ================= SELESAI ================= */
+{ chapter:"Selesai", title:"Rangkuman tujuh pola", blocks:[
+  {type:"html", html:`
+  <div class="grid2" style="font-size:14px">
+   <div class="card"><h4>1 · Memutuskan</h4>Diperiksa dari atas ke bawah, hanya satu cabang yang jalan. Perhatikan urutan kondisi dan beda <code>=</code> dengan <code>==</code>.</div>
+   <div class="card"><h4>2 · Menghitung dan menjumlah</h4>Nilai awal sebelum perulangan, tambahkan di dalam, cetak sesudahnya.</div>
+   <div class="card"><h4>3 · Mengulang sampai</h4>Kondisi while adalah syarat untuk terus. Ubah variabelnya di dalam perulangan.</div>
+   <div class="card"><h4>4 · Mencari dan menyaring</h4>Terbesar dimulai dari data pertama. Tanda "ada" jangan ditimpa lagi. Saring memakai list baru.</div>
+   <div class="card"><h4>5 · Mengolah teks</h4>String tidak bisa diubah langsung, jadi buat teks baru dari <code>""</code>. Simpan hasil method.</div>
+   <div class="card"><h4>6 · Fungsi</h4><code>return</code> menyerahkan hasil, <code>print</code> hanya menampilkan. return langsung menghentikan fungsi.</div>
+   <div class="card"><h4>7 · Gabungan</h4>Pecah soal menjadi pola-pola di atas. Dictionary dipakai untuk menghitung per kategori dan sebagai tabel rujukan.</div>
+   <div class="card" style="background:#FFF4D6;border-color:#F5DFA0"><h4 style="color:#7A5900">Langkah berikutnya</h4>
+   Kembali ke slide yang bubble-nya belum hijau. Lalu kerjakan soal latihan dengan empat pertanyaan tadi. Buka
+   situs <a href="${SKEMA_URL}" target="_blank" rel="noopener">Skema Pemrograman</a> kalau lupa kerangkanya.</div>
+  </div>`}
+]}
+];
+
+/* =====================================================================
+   MESIN SLIDE
+   ===================================================================== */
+const STORE = "alpro-review-pola-w14-v3";
+let state = {cur:0, done:{}, xp:0, streak:0, best:0};
+try { state = Object.assign(state, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch(e){}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+const attempts = {};   // salah berapa kali per latihan (tidak disimpan)
+
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const norm = s => String(s).replace(/\s+/g,"").replace(/"/g,"'");
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+const KW = "if|elif|else|for|while|in|def|return|and|or|not|True|False|None|break|continue|import|from|as|pass";
+const BI = "print|input|int|len|range|str|float|list|dict|set|tuple|sum|max|min|abs|round|append|items|values|keys|lower|upper|get";
+const HLRE = new RegExp(`(#.*$)|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|\\b(${KW})\\b|\\b(${BI})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`, "gm");
+function hl(src){
+  return esc(src).replace(HLRE, (m, c, s, k, b, n) =>
+    c ? `<span class="cm">${c}</span>` : s ? `<span class="st">${s}</span>` :
+    k ? `<span class="kw">${k}</span>` : b ? `<span class="bi">${b}</span>` : `<span class="nu">${n}</span>`);
+}
+
+function interactiveIds(i){
+  return SLIDES[i].blocks.map((b,j)=>({b,j})).filter(x=>!["html","map"].includes(x.b.type)).map(x=>`${i}-${x.j}`);
+}
+function slideDone(i){ const ids = interactiveIds(i); return ids.length ? ids.every(id => state.done[id]) : !!state.done["v-"+i]; }
+function chapterSlides(c){ return SLIDES.map((s,k)=>({s,k})).filter(x=>x.s.chapter===c).map(x=>x.k); }
+function chapterDone(c){ return chapterSlides(c).every(slideDone); }
+const chapters = [...new Set(SLIDES.map(s=>s.chapter))];
+
+/* ---------- gamifikasi ---------- */
+function wrong(id){ attempts[id] = (attempts[id]||0) + 1; if (state.streak){ state.streak = 0; save(); refreshStats(); } }
+function markDone(id, opts={}){
+  const first = !state.done[id];
+  const clean = !attempts[id];
+  const ch = SLIDES[+id.split("-")[0]].chapter;
+  const chWasDone = chapterDone(ch);
+  if (first){
+    let gain = 10;
+    if (clean && !opts.noBonus){ gain += 5; state.streak++; state.best = Math.max(state.best, state.streak); }
+    state.xp += gain; state.done[id] = true; save();
+    toast(`+${gain} XP${clean && !opts.noBonus ? " · benar di percobaan pertama!" : ""}`);
+    bump("#xp"); if (clean && !opts.noBonus) bump("#streak");
+  }
+  confetti(first ? 90 : 40);
+  refreshChrome();
+  if (first && !chWasDone && chapterDone(ch) && ch.startsWith("Pola")){
+    setTimeout(()=>{ confetti(260, true); toast(`🎉 ${ch} tuntas!`, true); }, 650);
+  }
+  if (first && SLIDES.every((_,k)=>slideDone(k))) setTimeout(()=>{ confetti(400, true); toast("🏆 Semua pola tuntas!", true); }, 1400);
+}
+function bump(sel){ const e = $(sel); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
+function toast(msg, big){
+  const t = document.createElement("div"); t.className = "toast" + (big ? " big" : ""); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 1900);
+}
+function refreshStats(){
+  $("#xp").textContent = `⭐ ${state.xp} XP`;
+  $("#streak").textContent = `🔥 ${state.streak}`;
+}
+
+/* ---------- konfeti (tanpa library) ---------- */
+const fx = $("#fx"), ctx = fx.getContext("2d");
+let parts = [], running = false;
+const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n, wide){
+  if (reduce) return;
+  fx.width = innerWidth; fx.height = innerHeight;
+  const colors = ["#6750A4","#7F67BE","#EADDFF","#FFD8E4","#E8A200","#146C2E"];
+  for (let i=0;i<n;i++){
+    const x = wide ? Math.random()*fx.width : fx.width/2 + (Math.random()-.5)*160;
+    parts.push({x, y: wide ? -10 - Math.random()*fx.height*.3 : fx.height*.45,
+      vx:(Math.random()-.5)*(wide?4:13), vy: wide ? Math.random()*3+2 : -Math.random()*12-4,
+      r:Math.random()*6+4, c:colors[i%colors.length], a:Math.random()*6, va:(Math.random()-.5)*.3, life:0});
+  }
+  if (!running){ running = true; requestAnimationFrame(tick); }
+}
+function tick(){
+  ctx.clearRect(0,0,fx.width,fx.height);
+  parts.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life++;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); ctx.restore(); });
+  parts = parts.filter(p => p.y < fx.height + 20 && p.life < 400);
+  if (parts.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0,0,fx.width,fx.height); }
+}
+
+/* ---------- tampilan atas ---------- */
+function refreshChrome(){
+  const i = state.cur, cur = SLIDES[i].chapter;
+  $("#count").textContent = `Slide ${i+1} dari ${SLIDES.length}`;
+  const nDone = SLIDES.filter((_,k)=>slideDone(k)).length;
+  const pct = Math.round(100*nDone/SLIDES.length);
+  $("#bar").style.width = pct + "%";
+  $("#pct").textContent = `${pct}% selesai`;
+  refreshStats();
+  $("#chips").innerHTML = chapters.map(c => {
+    const ks = chapterSlides(c), d = ks.filter(slideDone).length, full = d === ks.length;
+    const p = PATTERNS.find(x=>x.ch===c);
+    return `<button class="chip ${cur===c?'on':''} ${full?'full':''}" data-go="${ks[0]}" title="${p?esc(p.name):c}">${c}${full?' ✓':` ${d}/${ks.length}`}</button>`;
+  }).join("");
+  const ks = chapterSlides(cur), p = PATTERNS.find(x=>x.ch===cur);
+  $("#bubbles").innerHTML = `<span class="lbl">${p ? esc(p.name) : esc(cur)}:</span>` + ks.map((k,n) =>
+    `<button class="bub ${slideDone(k)?'done':''} ${k===i?'cur':''}" title="${esc((SLIDES[k].step?SLIDES[k].step+': ':'')+SLIDES[k].title)}" data-go="${k}">${slideDone(k)?'✓':n+1}</button>`).join("");
+  $("#prev").disabled = i===0;
+  $("#next").disabled = i===SLIDES.length-1;
+}
+
+function go(i){
+  state.cur = Math.max(0, Math.min(SLIDES.length-1, i)); save();
+  render(); window.scrollTo(0,0);
+}
+
+function render(){
+  const i = state.cur, s = SLIDES[i];
+  if (!interactiveIds(i).length){ state.done["v-"+i] = true; save(); }
+  const main = $("#main");
+  main.innerHTML = `<div class="kicker">${esc(s.chapter)}${s.step?`<span class="step">${esc(s.step)}</span>`:""}</div>
+    <h2>${esc(s.title)}${interactiveIds(i).length && slideDone(i) ? '<span class="donebadge">✓ selesai</span>':''}</h2>`;
+  s.blocks.forEach((b,j) => {
+    const el = document.createElement("div"); el.className = "block";
+    main.appendChild(el);
+    (RENDER[b.type])(el, b, `${i}-${j}`);
+  });
+  main.querySelectorAll("pre[data-hl]").forEach(p => p.innerHTML = hl(p.textContent));
+  refreshChrome();
+  if (s.blocks.some(b=>b.type==="write")) Py.warm();
+}
+
+function fbox(el){ const d = document.createElement("div"); d.className="fb"; el.appendChild(d);
+  return (cls, html) => { d.className = "fb show " + cls; d.innerHTML = html; }; }
+
+const RENDER = {
+  html(el, b){ el.innerHTML = b.html; },
+
+  flowtrace(el, b, id){
+    const lines = b.code.split("\n"), F = b.flow, N = {};
+    const DEF = {term:[110,36], proc:[170,40], dec:[180,70], io:[170,40]};
+    F.nodes.forEach(n => { N[n.id] = Object.assign({w:DEF[n.t][0], h:DEF[n.t][1]}, n); });
+    const anc = (n, side) => { const k = n.t==="io" ? 7 : 0;
+      return side==="top" ? [n.x, n.y-n.h/2] : side==="bottom" ? [n.x, n.y+n.h/2] : side==="left" ? [n.x-n.w/2+k, n.y] : [n.x+n.w/2-k, n.y]; };
+    const shape = n => { const {x,y,w,h} = n;
+      if (n.t==="term") return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`;
+      if (n.t==="proc") return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="4"/>`;
+      if (n.t==="dec") return `<polygon points="${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2} ${x-w/2},${y}"/>`;
+      return `<polygon points="${x-w/2+14},${y-h/2} ${x+w/2},${y-h/2} ${x+w/2-14},${y+h/2} ${x-w/2},${y+h/2}"/>`; };
+    const label = n => { const ls = n.label.split("\n"), lh = 15, y0 = n.y - (ls.length-1)*lh/2;
+      return `<text text-anchor="middle" dominant-baseline="central">${ls.map((l,k)=>`<tspan x="${n.x}" y="${y0+k*lh}">${esc(l)}</tspan>`).join("")}</text>`; };
+    const E = F.edges.map(e => ({...e, key:e.from+">"+e.to, pts:[anc(N[e.from], e.fa||"bottom"), ...(e.via||[]), anc(N[e.to], e.ta||"top")]}));
+    const elab = e => { if (!e.label) return "";
+      const [a, c] = e.pts, horiz = Math.abs(c[0]-a[0]) > Math.abs(c[1]-a[1]);
+      const dir = Math.sign(horiz ? c[0]-a[0] : c[1]-a[1]) || 1;
+      return horiz ? `<text class="elab" x="${a[0]+dir*24}" y="${a[1]-7}" text-anchor="middle">${e.label}</text>`
+                   : `<text class="elab" x="${a[0]+7}" y="${a[1]+dir*15}">${e.label}</text>`; };
+    const mk = (idm, col) => `<marker id="${idm}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
+    const svg = `<svg class="flow" viewBox="0 0 ${F.w} ${F.h}" role="img" aria-label="Flowchart program">
+      <defs>${mk("fa-def","#CAC4D0")}${mk("fa-done","#6750A4")}${mk("fa-cur","#E8A200")}</defs>
+      ${E.map(e=>`<g class="fe" data-k="${e.key}"><polyline points="${e.pts.map(p=>p.join(",")).join(" ")}"/>${elab(e)}</g>`).join("")}
+      ${Object.values(N).map(n=>`<g class="fn" data-id="${n.id}">${shape(n)}${label(n)}</g>`).join("")}</svg>`;
+    el.innerHTML = `<div class="prompt" style="font-weight:400">${b.prompt}</div>
+      <div class="ft">
+        <div>
+          <div class="tcode">${lines.map((l,k)=>`<div class="tl" data-n="${k+1}"><span class="n">${k+1}</span><span>${hl(l)||" "}</span></div>`).join("")}</div>
+          <div class="row" style="margin:8px 0"><button class="btn ghost" data-a="back">◀ Mundur</button><button class="btn" data-a="fwd">Langkah ▶</button><button class="btn ghost" data-a="reset">Ulang</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span><span class="loopc" style="display:none"></span></div>
+          <div class="tnote" style="margin-bottom:8px"></div>
+          <div class="panel"><b>Variabel</b><table class="vars"></table></div>
+          <div class="panel"><b>Output</b><div class="out"></div></div>
+        </div>
+        <div>${svg}
+          <div class="flegend"><span>▭ proses</span><span>◇ pertanyaan (True / False)</span><span>▱ input / output</span><span>⬭ mulai / selesai</span></div>
+        </div>
+      </div>
+`;
+    let k = -1;
+    const draw = () => {
+      el.querySelectorAll(".tl").forEach(t=>t.classList.remove("cur","was"));
+      el.querySelectorAll(".fn").forEach(t=>t.classList.remove("cur","was"));
+      el.querySelectorAll(".fe").forEach(t=>t.classList.remove("cur","done"));
+      const st = b.steps[k], prev = b.steps[k-1];
+      let loops = 0;
+      for (let j = 0; j <= k; j++){
+        const s = b.steps[j];
+        el.querySelector(`.fn[data-id="${s.node}"]`).classList.add(j===k ? "cur" : "was");
+        if (s.line) el.querySelector(`.tl[data-n="${s.line}"]`).classList.add(j===k ? "cur" : "was");
+        if (j > 0){
+          const ek = b.steps[j-1].node + ">" + s.node, g = el.querySelector(`.fe[data-k="${ek}"]`);
+          if (g){ g.classList.add(j===k ? "cur" : "done"); if (E.find(e=>e.key===ek && e.fa==="left" && e.ta==="left")) loops++; }
+        }
+      }
+      el.querySelectorAll(".tl.cur").forEach(t=>t.classList.remove("was"));
+      const lc = $(".loopc", el); lc.style.display = loops ? "" : "none"; lc.textContent = `↺ kembali ke atas: ${loops}×`;
+      const vars = st ? st.vars : {};
+      $(".vars", el).innerHTML = Object.keys(vars).length ? Object.entries(vars).map(([n,v]) =>
+        `<tr class="${(prev && prev.vars[n]!==v) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">(belum ada)</td></tr>`;
+      $(".out", el).textContent = b.steps.slice(0,k+1).filter(s=>s.out!==undefined).map(s=>s.out).join("\n");
+      $(".tnote", el).innerHTML = st ? st.note : "Tekan <b>Langkah ▶</b> untuk mulai. Perhatikan kode dan flowchart bergerak bersama.";
+      $(".cnt", el).textContent = `langkah ${k+1} dari ${b.steps.length}`;
+      el.querySelector('[data-a="back"]').disabled = k < 0;
+      el.querySelector('[data-a="fwd"]').disabled = k >= b.steps.length-1;
+      if (k === b.steps.length-1) markDone(id, {noBonus:true});
+    };
+    el.addEventListener("click", e => {
+      const a = e.target.dataset.a; if(!a) return;
+      if (a==="fwd") k = Math.min(b.steps.length-1, k+1);
+      if (a==="back") k = Math.max(-1, k-1);
+      if (a==="reset") k = -1;
+      draw();
+    });
+    draw();
+  },
+
+  map(el){
+    el.innerHTML = `<div class="map">${PATTERNS.map(p => {
+      const ks = chapterSlides(p.ch), full = ks.every(slideDone);
+      return `<div class="mapi ${full?'full':''}" data-go="${ks[0]}">
+        <div class="no">${p.ch}${full?' ✓':''}</div><div><b>${p.name}</b></div><small>${p.topic} · skema ${p.skema.join(", ")}</small></div>`;
+    }).join("")}</div>`;
+  },
+
+  mcq(el, b, id){
+    el.innerHTML = `<div class="prompt">${b.prompt}</div><div class="opts"></div>`;
+    const box = $(".opts", el), show = fbox(el);
+    b.options.forEach((o,k) => {
+      const btn = document.createElement("button"); btn.className = "opt";
+      btn.innerHTML = `<span class="l">${"ABCDE"[k]}</span>${o.pre?`<pre>${esc(o.t)}</pre>`:`<span>${esc(o.t)}</span>`}`;
+      btn.onclick = () => {
+        if (o.ok){
+          box.querySelectorAll(".opt").forEach(x=>x.classList.add("dim"));
+          btn.classList.remove("dim"); btn.classList.add("ok");
+          show("ok", "✓ " + o.why); markDone(id);
+        } else {
+          btn.classList.add("bad"); wrong(id);
+          show("bad", "✗ " + o.why + " <i>Coba pilihan lain.</i>");
+        }
+      };
+      box.appendChild(btn);
+    });
+  },
+
+  keywords(el, b, id){
+    el.innerHTML = `<div class="prompt">${b.prompt}</div><div class="sent"></div><div class="meanings"></div>`;
+    const sent = $(".sent", el), mean = $(".meanings", el), show = fbox(el);
+    const keys = []; let found = 0;
+    b.sentence.split(/(\[\[.*?\]\])/).forEach(seg => {
+      if (!seg) return;
+      const m = seg.match(/^\[\[(.*)\]\]$/);
+      if (m){ keys.push(m[1]); const sp = document.createElement("span"); sp.className="w"; sp.textContent=m[1]; sp.dataset.key=m[1]; sent.appendChild(sp); }
+      else seg.split(/(\s+)/).forEach(w => {
+        if (/^\s+$/.test(w) || !w){ sent.appendChild(document.createTextNode(w)); return; }
+        const sp = document.createElement("span"); sp.className="w"; sp.textContent=w; sent.appendChild(sp);
+      });
+    });
+    sent.addEventListener("click", e => {
+      const w = e.target.closest(".w"); if(!w || w.classList.contains("hit")) return;
+      if (w.dataset.key){
+        w.classList.add("hit"); found++;
+        const d = document.createElement("div"); d.innerHTML = b.meanings[w.dataset.key] || w.dataset.key; mean.appendChild(d);
+        if (found === keys.length){ show("ok", "✓ Semua ketemu. Begitulah cara membaca soal: setiap kata kunci menunjuk ke satu bagian kode."); markDone(id); }
+        else show("info", `${found} dari ${keys.length} sudah ketemu.`);
+      } else {
+        wrong(id);
+        w.classList.remove("miss"); void w.offsetWidth; w.classList.add("miss");
+        setTimeout(()=>w.classList.remove("miss"), 500);
+        show("bad", `“${esc(w.textContent)}” bukan kata kunci pola. Cari kata yang menunjukkan keputusan, perulangan, atau penghitungan.`);
+      }
+    });
+  },
+
+  trace(el, b, id){
+    const lines = b.code.split("\n");
+    el.innerHTML = `<div class="prompt">${b.prompt}</div>
+      <div class="trace">
+        <div class="tcode">${lines.map((l,k)=>`<div class="tl" data-n="${k+1}"><span class="n">${k+1}</span><span>${hl(l)||" "}</span></div>`).join("")}</div>
+        <div>
+          <div class="panel"><b>Variabel</b><table class="vars"></table></div>
+          <div class="panel"><b>Output</b><div class="out"></div></div>
+          <div class="tnote"></div>
+        </div>
+      </div>
+      <div class="row"><button class="btn ghost" data-a="back">◀ Mundur</button><button class="btn" data-a="fwd">Langkah ▶</button><button class="btn ghost" data-a="reset">Ulang</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span></div>`;
+    let k = -1;
+    const draw = () => {
+      el.querySelectorAll(".tl").forEach(t=>t.classList.remove("cur","was"));
+      const st = b.steps[k], prev = b.steps[k-1];
+      if (k >= 0){
+        b.steps.slice(0,k).forEach(s => el.querySelector(`.tl[data-n="${s.line}"]`).classList.add("was"));
+        el.querySelector(`.tl[data-n="${st.line}"]`).classList.remove("was");
+        el.querySelector(`.tl[data-n="${st.line}"]`).classList.add("cur");
+      }
+      const vars = st ? st.vars : {};
+      $(".vars", el).innerHTML = Object.keys(vars).length ? Object.entries(vars).map(([n,v]) =>
+        `<tr class="${(prev && prev.vars[n]!==v) || (!prev && st) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">(belum ada)</td></tr>`;
+      $(".out", el).textContent = b.steps.slice(0,k+1).filter(s=>s.out!==undefined).map(s=>s.out).join("\n");
+      $(".tnote", el).innerHTML = st ? st.note : "Tekan <b>Langkah ▶</b> untuk menjalankan program satu baris demi satu baris.";
+      $(".cnt", el).textContent = `langkah ${k+1} dari ${b.steps.length}`;
+      el.querySelector('[data-a="back"]').disabled = k < 0;
+      el.querySelector('[data-a="fwd"]').disabled = k >= b.steps.length-1;
+      if (k === b.steps.length-1) markDone(id, {noBonus:true});
+    };
+    el.addEventListener("click", e => {
+      const a = e.target.dataset.a; if(!a) return;
+      if (a==="fwd") k = Math.min(b.steps.length-1, k+1);
+      if (a==="back") k = Math.max(-1, k-1);
+      if (a==="reset") k = -1;
+      draw();
+    });
+    draw();
+  },
+
+  parsons(el, b, id){
+    const pool0 = shuffle([...b.lines.map(c=>({code:c})), ...(b.distractors||[])]);
+    let pool = pool0.slice(), ans = [];
+    el.innerHTML = `<div class="prompt">${b.prompt}</div>
+      <div class="pz"><div class="pzcol" data-c="pool"><h5>Baris yang tersedia</h5><div></div></div>
+      <div class="pzcol" data-c="ans"><h5>Programmu</h5><div></div></div></div>
+      <div class="row"><button class="btn" data-a="check">Periksa</button><button class="btn ghost" data-a="reset">Ulang</button></div>`;
+    const show = fbox(el);
+    const line = (o, num) => `<div class="pl">${num?`<span class="num">${num}</span>`:""}<span>${hl(o.code)}</span></div>`;
+    const draw = () => {
+      el.querySelector('[data-c="pool"] div').innerHTML = pool.map(o=>line(o)).join("") || `<small style="color:#A59FAD">(kosong)</small>`;
+      el.querySelector('[data-c="ans"] div').innerHTML = ans.map((o,k)=>line(o,k+1)).join("") || `<small style="color:#A59FAD">Klik baris di kiri untuk memindahkannya ke sini.</small>`;
+    };
+    el.addEventListener("click", e => {
+      const pl = e.target.closest(".pl"), a = e.target.dataset.a;
+      if (pl){
+        const col = pl.closest(".pzcol").dataset.c, idx = [...pl.parentNode.children].indexOf(pl);
+        if (col==="pool"){ ans.push(pool.splice(idx,1)[0]); } else { pool.push(ans.splice(idx,1)[0]); }
+        draw(); return;
+      }
+      if (a==="reset"){ pool = pool0.slice(); ans = []; draw(); el.querySelector(".fb").className="fb"; }
+      if (a==="check"){
+        const rows = el.querySelectorAll('[data-c="ans"] .pl');
+        const bad = ans.find(o=>o.why);
+        if (bad){
+          wrong(id); rows[ans.indexOf(bad)].classList.add("badline");
+          show("bad", `✗ Baris nomor ${ans.indexOf(bad)+1} salah. ${bad.why}`); return;
+        }
+        if (ans.length < b.lines.length){ show("bad", `Programmu baru ${ans.length} baris. Masih ada baris yang kurang.`); return; }
+        const firstWrong = ans.findIndex((o,k)=>o.code!==b.lines[k]);
+        if (firstWrong === -1){
+          rows.forEach(r=>r.classList.add("goodline"));
+          show("ok", "✓ Benar! Kerangka ini bisa kamu pakai lagi di soal lain."); markDone(id);
+        } else {
+          wrong(id); rows[firstWrong].classList.add("badline");
+          show("bad", `Urutannya mulai salah di baris ${firstWrong+1}. Coba pikirkan: baris mana yang harus ada lebih dulu supaya baris ini bisa jalan?`);
+        }
+      }
+    });
+    draw();
+  },
+
+  fill(el, b, id){
+    const parts = b.code.split(/\{\{(\d+)\}\}/);
+    let html = "";
+    parts.forEach((p,k) => { html += (k%2===0) ? hl(p) : `<input data-b="${p}" size="${Math.max(4, Math.max(...b.blanks[p].accept.map(a=>a.length))+1)}" autocomplete="off" autocapitalize="off" spellcheck="false">`; });
+    el.innerHTML = `<div class="prompt">${b.prompt}</div><div class="fillcode">${html}</div>
+      <div class="row"><button class="btn" data-a="check">Periksa</button><button class="btn ghost" data-a="hint">Petunjuk</button></div>`;
+    const show = fbox(el);
+    let hintIdx = 0;
+    el.addEventListener("click", e => {
+      const a = e.target.dataset.a; if(!a) return;
+      const ins = [...el.querySelectorAll("input")];
+      if (a==="hint"){
+        const wrongIn = ins.find(x => !b.blanks[x.dataset.b].accept.some(acc=>norm(acc)===norm(x.value)));
+        const t = wrongIn || ins[hintIdx++ % ins.length];
+        show("info", `Petunjuk untuk kotak ke-${(+t.dataset.b)+1}: ${b.blanks[t.dataset.b].hint}`); t.focus(); return;
+      }
+      let okAll = true;
+      ins.forEach(x => {
+        const good = b.blanks[x.dataset.b].accept.some(acc => norm(acc) === norm(x.value));
+        x.classList.toggle("ok", good); x.classList.toggle("bad", !good); if(!good) okAll = false;
+      });
+      if (okAll){ show("ok", "✓ Semua benar. " + (b.explain||"")); markDone(id); }
+      else { wrong(id); show("bad", "Kotak yang merah masih salah. Tekan <b>Petunjuk</b> kalau butuh bantuan."); }
+    });
+    el.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.tagName==="INPUT"){ el.querySelector('[data-a="check"]').click(); }});
+  },
+
+  write(el, b, id){
+    const key = "code-" + id;
+    const isCall = b.tests.some(t=>t.call);
+    el.innerHTML = `<div class="prompt" style="font-weight:400">${b.prompt}</div>
+      <textarea class="ed" spellcheck="false" autocapitalize="off"></textarea>
+      <div class="row"><button class="btn" data-a="run">▶ Jalankan tes</button>
+      <button class="btn ghost" data-a="sol" style="display:none">Lihat contoh jawaban</button>
+      <span class="pystat" style="font-size:13px;color:var(--muted)"></span></div>
+      <div class="resbox"></div><div class="solbox"></div>`;
+    const ta = $("textarea", el), show = fbox(el);
+    ta.value = state[key] ?? b.starter;
+    ta.addEventListener("input", ()=>{ state[key] = ta.value; save(); });
+    ta.addEventListener("keydown", e => {
+      if (e.key === "Tab"){ e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("    ", s, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
+      if (e.key === "Enter"){
+        const s = ta.selectionStart, before = ta.value.slice(0, s), cur = before.split("\n").pop();
+        let ind = cur.match(/^\s*/)[0]; if (/:\s*$/.test(cur)) ind += "    ";
+        e.preventDefault(); ta.setRangeText("\n"+ind, s, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input"));
+      }
+    });
+    const stat = $(".pystat", el);
+    Py.onStatus(t => { stat.textContent = t; });
+    el.addEventListener("click", async e => {
+      const a = e.target.dataset.a; if(!a) return;
+      if (a==="sol"){ $(".solbox", el).innerHTML = `<h3>Contoh jawaban</h3><pre class="code">${hl(b.solution)}</pre><p style="font-size:14px;color:var(--muted)">Bandingkan dengan jawabanmu. Jawaban lain juga benar asalkan lolos semua tes.</p>`; return; }
+      const btn = e.target; btn.disabled = true; btn.textContent = "⏳ Menjalankan…";
+      try {
+        const res = await Py.runTests(ta.value, b.tests);
+        const pass = res.filter(r=>r.pass).length;
+        $(".resbox", el).innerHTML = `<table class="res"><tr><th>${isCall?"Pemanggilan":"Input"}</th><th>Diharapkan</th><th>Hasil programmu</th><th></th></tr>${
+          res.map(r=>`<tr class="${r.pass?'pass':'fail'}"><td><pre>${esc(r.input)}</pre></td><td><pre>${esc(r.exp)}</pre></td><td><pre>${esc(r.got)}${r.err?`<span style="color:var(--bad)">${r.got?"\n":""}${esc(r.err)}</span>`:""}</pre></td><td>${r.pass?"✓":"✗"}</td></tr>`).join("")}</table>`;
+        if (pass === res.length){ show("ok", `✓ Semua ${res.length} tes lolos!`); markDone(id); }
+        else { wrong(id); show("bad", `${pass} dari ${res.length} tes lolos. ` + (b.tip||"")); }
+        el.querySelector('[data-a="sol"]').style.display = "";
+      } catch(err){
+        show("bad", esc(err.message || String(err)));
+      } finally { btn.disabled = false; btn.textContent = "▶ Jalankan tes"; }
+    });
+  }
+};
+
+/* =====================================================================
+   PYTHON DI BROWSER (Pyodide di Web Worker, dengan batas waktu)
+   ===================================================================== */
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const WORKER_SRC = `
+importScripts("${PYODIDE_URL}pyodide.js");
+const HARNESS = \`
+import sys, io, builtins, traceback
+def _run(code, inp, call):
+    it = iter(inp.split("\\\\n") if inp else [])
+    def fake_input(prompt=""):
+        try:
+            return next(it)
+        except StopIteration:
+            raise EOFError("input() dipanggil lebih banyak daripada data yang tersedia")
+    old_in, old_out = builtins.input, sys.stdout
+    builtins.input = fake_input
+    buf = io.StringIO(); sys.stdout = buf
+    err = ""
+    try:
+        g = {"__name__": "__main__"}
+        exec(compile(code, "programmu", "exec"), g)
+        if call:
+            print(repr(eval(call, g)))
+    except BaseException as e:
+        err = "".join(traceback.format_exception_only(type(e), e)).strip()
+    finally:
+        sys.stdout, builtins.input = old_out, old_in
+    return [buf.getvalue(), err]
+\`;
+let py = null;
+const ready = loadPyodide({indexURL:"${PYODIDE_URL}"}).then(p => { py = p; py.runPython(HARNESS); postMessage({ready:true}); })
+  .catch(e => postMessage({fatal:String(e)}));
+onmessage = async e => {
+  await ready;
+  const {id, code, input, call} = e.data;
+  try {
+    py.globals.set("_c", code); py.globals.set("_i", input); py.globals.set("_k", call || "");
+    const r = py.runPython("_run(_c, _i, _k)").toJs();
+    postMessage({id, out:r[0], err:r[1]});
+  } catch(x){ postMessage({id, out:"", err:String(x)}); }
+};`;
+
+const Py = (() => {
+  let worker = null, ready = null, listeners = [], seq = 0, pending = {};
+  const status = t => listeners.forEach(f=>f(t));
+  const FAIL = "Python gagal dimuat. Pastikan internet tersambung, lalu muat ulang halaman.";
+  function start(){
+    worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type:"text/javascript"})));
+    ready = new Promise((res, rej) => {
+      worker.onmessage = e => {
+        const d = e.data;
+        if (d.ready){ status("Python siap."); res(); return; }
+        if (d.fatal){ status(""); rej(new Error(FAIL)); return; }
+        if (pending[d.id]){ pending[d.id](d); delete pending[d.id]; }
+      };
+      worker.onerror = () => rej(new Error(FAIL));
+    });
+    status("Menyiapkan Python (hanya sekali, sekitar 10 detik)…");
+    ready.catch(()=>{});
+  }
+  function warm(){ if (!worker) start(); }
+  function run1(code, input, call){
+    return new Promise((res) => {
+      const id = ++seq;
+      const timer = setTimeout(() => {
+        delete pending[id]; worker.terminate(); worker = null; start();
+        res({out:"", err:"Program berjalan lebih dari 5 detik, jadi dihentikan. Mungkin perulangannya tidak pernah berhenti, atau program menunggu input yang tidak ada."});
+      }, 5000);
+      pending[id] = d => { clearTimeout(timer); res(d); };
+      worker.postMessage({id, code, input, call});
+    });
+  }
+  async function runTests(code, tests){
+    warm(); await ready;
+    const out = [];
+    for (const t of tests){
+      const r = await run1(code, t.input || "", t.call || "");
+      if (!worker) { warm(); }
+      await ready;
+      const got = r.out.replace(/\s+$/,""), exp = String(t.out);
+      const pass = !r.err && got.split("\n").map(s=>s.trimEnd()).join("\n") === exp;
+      out.push({input: t.call || t.input, exp, got, err:r.err, pass});
+    }
+    return out;
+  }
+  async function run(code, input=""){ warm(); await ready; return run1(code, input, ""); }
+  return { warm, runTests, run, onStatus: f => { listeners = [f]; } };
+})();
+
+/* Pemeriksaan isi oleh pengajar: buka Console, lalu ketik  await selfTest()  */
+window.selfTest = async function(){
+  const report = [];
+  for (const [i,s] of SLIDES.entries()) for (const b of s.blocks){
+    const tag = {slide:i+1, type:b.type, title:s.title};
+    if (b.type==="mcq" && b.run){
+      const r = await Py.run(b.run), want = b.options.find(o=>o.ok).t;
+      report.push({...tag, ok: b.runErr ? r.err!=="" : (r.out.trimEnd()===want && !r.err), got:r.out||r.err});
+    }
+    if (b.type==="write"){
+      const res = await Py.runTests(b.solution, b.tests);
+      report.push({...tag, ok: res.every(x=>x.pass), got: JSON.stringify(res.filter(x=>!x.pass))});
+    }
+    if (b.type==="trace"){
+      const r = await Py.run(b.code), want = b.steps.filter(x=>x.out!==undefined).map(x=>x.out).join("\n");
+      report.push({...tag, ok: r.out.trimEnd()===want && !r.err, got:r.out||r.err});
+    }
+    if (b.type==="flowtrace"){
+      const r = await Py.run(b.code), want = b.steps.filter(x=>x.out!==undefined).map(x=>x.out).join("\n");
+      const keys = new Set(b.flow.edges.map(e=>e.from+">"+e.to)), ids = new Set(b.flow.nodes.map(n=>n.id));
+      const badEdge = b.steps.slice(1).map((s,j)=>b.steps[j].node+">"+s.node).filter(k=>!keys.has(k));
+      const badNode = b.steps.filter(s=>!ids.has(s.node)).map(s=>s.node);
+      report.push({...tag, ok: r.out.trimEnd()===want && !r.err && !badEdge.length && !badNode.length, got:(r.out||r.err)+" "+badEdge.join(",")+badNode.join(",")});
+    }
+    if (b.type==="parsons"){
+      const res = await Py.runTests(b.lines.join("\n"), [b.check]);
+      report.push({...tag, ok: res[0].pass, got: res[0].got||res[0].err});
+    }
+    if (b.type==="fill"){
+      let code = b.code; b.blanks.forEach((bl,k)=>{ code = code.replace(`{{${k}}}`, bl.accept[0]); });
+      const res = await Py.runTests(code, [b.check]);
+      report.push({...tag, ok: res[0].pass, got: res[0].got||res[0].err});
+    }
+  }
+  console.table(report); return report;
+};
+
+/* navigasi */
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(+g.dataset.go); });
+$("#prev").onclick = () => go(state.cur - 1);
+$("#next").onclick = () => go(state.cur + 1);
+document.addEventListener("keydown", e => {
+  if (["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.key==="ArrowRight") go(state.cur+1);
+  if (e.key==="ArrowLeft") go(state.cur-1);
+});
+render();
+</script>
+</body>
+</html>
