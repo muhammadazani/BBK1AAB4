@@ -193,7 +193,7 @@ svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 370px));backgr
   <header>
     <div class="top">
       <h1>Review Pola Alpro · dari Soal ke Kode</h1>
-      <span class="stat" id="xp" title="Poin: +10 untuk setiap latihan yang selesai, +5 kalau benar di percobaan pertama">⭐ 0 XP</span>
+      <span class="stat" id="xp" title="Poin: +10 untuk setiap latihan yang selesai, +5 jika benar di percobaan pertama">⭐ 0 XP</span>
       <span class="stat streak" id="streak" title="Berapa kali berturut-turut kamu benar di percobaan pertama">🔥 0</span>
     </div>
     <div class="prog"><div class="bar"><i id="bar"></i></div><span class="pct" id="pct">0% selesai</span></div>
@@ -256,13 +256,13 @@ const SLIDES = [
   </div>
   <div class="plans-link"><span>Detail setiap pola (kerangka kode, contoh, kesalahan yang sering terjadi) ada di situs Skema Pemrograman.</span>
     <a class="btn ghost" href="${SKEMA_URL}" target="_blank" rel="noopener">Buka Skema Pemrograman ↗</a></div>
-  <div class="note">Halaman ini tidak dinilai. Kalau salah, baca penjelasannya lalu coba lagi. Kamu dapat ⭐ XP setiap
-  menyelesaikan latihan, dan bonus kalau benar di percobaan pertama. Progresmu tersimpan di browser ini, jadi kamu bisa berhenti dan lanjut lagi nanti.</div>`}
+  <div class="note">Halaman ini tidak dinilai. Jika salah, baca penjelasannya lalu coba lagi. Kamu dapat ⭐ XP setiap
+  menyelesaikan latihan, dan bonus jika benar di percobaan pertama. Progresmu tersimpan di browser ini, jadi kamu bisa berhenti dan lanjut lagi nanti.</div>`}
 ]},
 
 { chapter:"Mulai", title:"Empat pertanyaan sebelum menulis kode", blocks:[
   {type:"html", html:`
-  <p>Kalau bingung harus mulai dari mana, <b>jangan langsung menulis kode</b>. Jawab dulu empat pertanyaan ini di kertas:</p>
+  <p>Jika bingung harus mulai dari mana, <b>jangan langsung menulis kode</b>. Jawab dulu empat pertanyaan ini di kertas:</p>
   <div class="steps4">
     <div><b>Apa inputnya?</b> Data apa yang diterima program, dan ada berapa?</div>
     <div><b>Apa outputnya?</b> Apa yang harus ditampilkan atau dikembalikan?</div>
@@ -288,8 +288,8 @@ const SLIDES = [
   {type:"html", html:`
   <div class="grid2">
    <div>
-    <p>Pakai pola ini kalau program harus <b>memilih</b> satu dari beberapa tindakan.</p>
-    <p><b>Kata kunci di soal:</b> <span class="tag">jika</span><span class="tag">apabila</span><span class="tag">kalau</span>
+    <p>Pakai pola ini jika program harus <b>memilih</b> satu dari beberapa tindakan.</p>
+    <p><b>Kata kunci di soal:</b> <span class="tag">jika</span><span class="tag">apabila</span>
     <span class="tag">kategori</span><span class="tag">lulus / tidak</span><span class="tag">genap / ganjil</span><span class="tag">minimal</span><span class="tag">lebih dari</span></p>
     <div class="card"><h4>Yang perlu diingat</h4>
     Python memeriksa kondisi <b>dari atas ke bawah</b>. Kondisi pertama yang benar langsung dijalankan,
@@ -298,12 +298,12 @@ const SLIDES = [
    <div>
     <div class="kicker" style="margin-bottom:4px">Kerangka</div>
     <pre class="code" data-hl>if kondisi_1:
-    # jalan kalau kondisi_1 benar
+    # jalan jika kondisi_1 benar
 elif kondisi_2:
-    # jalan kalau kondisi_1 salah
+    # jalan jika kondisi_1 salah
     # dan kondisi_2 benar
 else:
-    # jalan kalau semua kondisi di atas salah</pre>
+    # jalan jika semua kondisi di atas salah</pre>
     <p style="font-size:14px;margin-top:8px">Jumlah cabang sama dengan jumlah hasil yang mungkin.
     Dua hasil (lulus atau tidak) cukup <code>if</code> dan <code>else</code>. Empat hasil (A, B, C, D) butuh <code>if</code>, dua <code>elif</code>, dan <code>else</code>.</p>
    </div>
@@ -313,11 +313,11 @@ else:
 { chapter:"Pola 1", step:"Kenali", title:"Cari tanda keputusan di soal", blocks:[
   {type:"keywords",
    prompt:"Klik kata yang menunjukkan bahwa program harus memilih. Ada 3.",
-   sentence:"Sebuah toko memberi diskon 10% [[jika]] total belanja [[minimal]] 100000. [[Kalau kurang dari itu]] tidak ada diskon. Tampilkan total yang harus dibayar.",
-   meanings:{"jika":"“jika” → ada kondisi, berarti pakai if","minimal":"“minimal 100000” → kondisinya total >= 100000 (pakai >=, bukan >)","Kalau kurang dari itu":"“Kalau kurang dari itu” → kemungkinan lainnya, berarti else"}},
+   sentence:"Sebuah toko memberi diskon 10% [[jika]] total belanja [[minimal]] 100000. [[Jika kurang dari itu]] tidak ada diskon. Tampilkan total yang harus dibayar.",
+   meanings:{"jika":"“jika” → ada kondisi, berarti pakai if","minimal":"“minimal 100000” → kondisinya total >= 100000 (pakai >=, bukan >)","Jika kurang dari itu":"“Jika kurang dari itu” → kemungkinan lainnya, berarti else"}},
   {type:"mcq", prompt:"Berapa cabang yang dibutuhkan program ini?",
    options:[
-    {t:"1 cabang: if saja", why:"Bisa, tetapi soal menyebut dua kemungkinan: dapat diskon dan tidak dapat diskon. Lebih jelas kalau dua-duanya ditulis."},
+    {t:"1 cabang: if saja", why:"Bisa, tetapi soal menyebut dua kemungkinan: dapat diskon dan tidak dapat diskon. Lebih jelas jika dua-duanya ditulis."},
     {t:"2 cabang: if dan else", ok:true, why:"Benar. Ada dua kemungkinan: dapat diskon atau tidak. Jadi tulis <code>if total >= 100000:</code> lalu <code>else:</code>."},
     {t:"3 cabang: if, elif, else", why:"Soal tidak menyebut kemungkinan ketiga. Hitung dulu ada berapa hasil yang berbeda."}
    ]}
@@ -406,7 +406,7 @@ elif nilai >= 80:
    options:[
     {t:"A", why:"Nilai 85 memang seharusnya A. Tetapi Python tidak mencari kondisi yang paling cocok. Python memakai kondisi <b>pertama</b> yang benar, yaitu <code>85 >= 60</code>."},
     {t:"C", ok:true, why:"Benar. <code>85 >= 60</code> sudah benar di baris kedua, jadi yang dicetak \"C\" dan elif di bawahnya dilompati. Cara memperbaikinya: periksa dari batas yang <b>paling besar</b> dulu (>= 80, lalu >= 70, lalu >= 60)."},
-    {t:"C\nB\nA", pre:true, why:"Hasil ini muncul kalau ketiganya ditulis sebagai <code>if</code> yang terpisah. Dengan <code>elif</code>, yang jalan hanya <b>satu</b> cabang."},
+    {t:"C\nB\nA", pre:true, why:"Hasil ini muncul jika ketiganya ditulis sebagai <code>if</code> yang terpisah. Dengan <code>elif</code>, yang jalan hanya <b>satu</b> cabang."},
     {t:"(tidak ada output)", why:"Ada kondisi yang benar (<code>85 >= 60</code>), jadi pasti ada yang dicetak."}
    ]}
 ]},
@@ -423,9 +423,9 @@ if x % 3 == 0:
 if x % 5 == 0:
     print("Buzz")`,
    options:[
-    {t:"Fizz", why:"Hasil ini muncul kalau baris keempat memakai <code>elif</code>. Di sini ada <b>dua if terpisah</b>, jadi dua-duanya diperiksa."},
+    {t:"Fizz", why:"Hasil ini muncul jika baris keempat memakai <code>elif</code>. Di sini ada <b>dua if terpisah</b>, jadi dua-duanya diperiksa."},
     {t:"Buzz", why:"Kondisi pertama (<code>15 % 3 == 0</code>) juga benar, jadi \"Fizz\" ikut dicetak."},
-    {t:"Fizz\nBuzz", pre:true, ok:true, why:"Benar. Dua <code>if</code> yang terpisah adalah dua keputusan yang tidak saling terkait, jadi dua-duanya diperiksa. Pakai <code>elif</code> kalau hanya boleh satu yang jalan. Pakai <code>if</code> terpisah kalau dua-duanya boleh jalan."},
+    {t:"Fizz\nBuzz", pre:true, ok:true, why:"Benar. Dua <code>if</code> yang terpisah adalah dua keputusan yang tidak saling terkait, jadi dua-duanya diperiksa. Pakai <code>elif</code> jika hanya boleh satu yang jalan. Pakai <code>if</code> terpisah jika dua-duanya boleh jalan."},
     {t:"FizzBuzz", why:"Setiap <code>print</code> pindah ke baris baru, jadi hasilnya dua baris."}
    ]}
 ]},
@@ -458,14 +458,14 @@ print(harga)`,
     {accept:["else"], hint:"Cabang untuk \"selain itu\". Cabang ini tidak punya kondisi."}
    ],
    check:{input:"12", out:"25000"},
-   explain:"Kenapa cukup <code>umur < 17</code>, tidak perlu <code>5 <= umur < 17</code>? Karena Python baru sampai di elif itu kalau <code>umur < 5</code> sudah salah. Itulah gunanya urutan."}
+   explain:"Kenapa cukup <code>umur < 17</code>, tidak perlu <code>5 <= umur < 17</code>? Karena Python baru sampai di elif itu jika <code>umur < 5</code> sudah salah. Itulah gunanya urutan."}
 ]},
 
 { chapter:"Pola 1", step:"Tulis", title:"Tulis sendiri: kategori suhu", blocks:[
   {type:"write",
-   prompt:`Program membaca suhu (bilangan bulat). Tampilkan <code>dingin</code> kalau suhu di bawah 20,
-   <code>nyaman</code> kalau suhu 20 sampai 30, dan <code>panas</code> kalau di atas 30.
-   <br><span style="color:var(--muted);font-size:14px">Empat pertanyaan: input satu angka, output satu kata, kata kuncinya "kalau" dan "sampai", ada 3 hasil sehingga pakai if, elif, else.</span>`,
+   prompt:`Program membaca suhu (bilangan bulat). Tampilkan <code>dingin</code> jika suhu di bawah 20,
+   <code>nyaman</code> jika suhu 20 sampai 30, dan <code>panas</code> jika di atas 30.
+   <br><span style="color:var(--muted);font-size:14px">Empat pertanyaan: input satu angka, output satu kata, kata kuncinya "jika" dan "sampai", ada 3 hasil sehingga pakai if, elif, else.</span>`,
    starter:`suhu = int(input())
 `,
    tests:[{input:"15",out:"dingin"},{input:"20",out:"nyaman"},{input:"30",out:"nyaman"},{input:"31",out:"panas"}],
@@ -476,7 +476,7 @@ elif suhu <= 30:
     print("nyaman")
 else:
     print("panas")`,
-   tip:"Tes 20 dan 30 sengaja menguji <b>nilai batas</b>. Kalau gagal di situ, periksa lagi apakah kamu perlu <code>&lt;</code> atau <code>&lt;=</code>."}
+   tip:"Tes 20 dan 30 sengaja menguji <b>nilai batas</b>. Jika gagal di situ, periksa lagi apakah kamu perlu <code>&lt;</code> atau <code>&lt;=</code>."}
 ]},
 
 /* ================= POLA 2: MENGHITUNG & MENJUMLAH ================= */
@@ -484,7 +484,7 @@ else:
   {type:"html", html:`
   <div class="grid2">
    <div>
-    <p>Pakai pola ini kalau soal meminta <b>satu hasil dari banyak data</b>, misalnya total, rata-rata, atau berapa banyak data yang memenuhi syarat.</p>
+    <p>Pakai pola ini jika soal meminta <b>satu hasil dari banyak data</b>, misalnya total, rata-rata, atau berapa banyak data yang memenuhi syarat.</p>
     <p><b>Kata kunci di soal:</b> <span class="tag">berapa banyak</span><span class="tag">jumlah</span><span class="tag">total</span>
     <span class="tag">rata-rata</span><span class="tag">setiap</span><span class="tag">n data</span><span class="tag">dari 1 sampai n</span></p>
     <div class="card"><h4>Ingat tiga bagian ini</h4>
@@ -605,9 +605,9 @@ for x in [8, 3, 9, 1]:
         banyak = banyak + 1
     print(banyak)`,
    options:[
-    {t:"2", why:"Hasil ini muncul kalau <code>print</code> ada <b>sesudah</b> perulangan. Di sini <code>print</code> menjorok 4 spasi, jadi masih di dalam perulangan."},
+    {t:"2", why:"Hasil ini muncul jika <code>print</code> ada <b>sesudah</b> perulangan. Di sini <code>print</code> menjorok 4 spasi, jadi masih di dalam perulangan."},
     {t:"1\n1\n2\n2", pre:true, ok:true, why:"Benar. <code>print</code> ada di dalam perulangan (tetapi di luar if), jadi dicetak di <b>setiap</b> putaran: setelah 8 hasilnya 1, setelah 3 tetap 1, setelah 9 menjadi 2, setelah 1 tetap 2."},
-    {t:"1\n2", pre:true, why:"Hasil ini muncul kalau <code>print</code> menjorok 8 spasi (di dalam if). Di sini <code>print</code> sejajar dengan <code>if</code>, jadi dicetak di setiap putaran."},
+    {t:"1\n2", pre:true, why:"Hasil ini muncul jika <code>print</code> menjorok 8 spasi (di dalam if). Di sini <code>print</code> sejajar dengan <code>if</code>, jadi dicetak di setiap putaran."},
     {t:"0\n1\n1\n2", pre:true, why:"<code>print</code> jalan <b>sesudah</b> if di putaran yang sama, jadi baris pertama sudah 1."}
    ]}
 ]},
@@ -617,8 +617,8 @@ for x in [8, 3, 9, 1]:
    prompt:"Program membaca <code>n</code>, lalu membaca <code>n</code> bilangan bulat (satu per baris), lalu menampilkan jumlahnya. <b>Perhatikan indentasi.</b> Ada baris salah yang isinya sama, tetapi posisinya salah.",
    lines:[`n = int(input())`,`total = 0`,`for i in range(n):`,`    x = int(input())`,`    total = total + x`,`print(total)`],
    distractors:[
-    {code:`    total = 0`, why:"Kalau <code>total = 0</code> menjorok, baris itu ada di dalam perulangan, jadi total kembali ke 0 di setiap putaran."},
-    {code:`    print(total)`, why:"Kalau <code>print</code> menjorok, jumlahnya tercetak di setiap putaran, bukan sekali di akhir."}
+    {code:`    total = 0`, why:"Jika <code>total = 0</code> menjorok, baris itu ada di dalam perulangan, jadi total kembali ke 0 di setiap putaran."},
+    {code:`    print(total)`, why:"Jika <code>print</code> menjorok, jumlahnya tercetak di setiap putaran, bukan sekali di akhir."}
    ],
    check:{input:"3\n4\n5\n6", out:"15"}}
 ]},
@@ -641,13 +641,13 @@ print(rata, lulus)`,
     {accept:["len(nilai)","5"], hint:"Dibagi banyaknya data. Ada fungsi bawaan untuk menghitung panjang list."}
    ],
    check:{input:"", out:"67.0 3"},
-   explain:"Outputnya <code>67.0 3</code>. Lebih baik pakai <code>len(nilai)</code> daripada angka 5, supaya program tetap benar kalau isi list berubah."}
+   explain:"Outputnya <code>67.0 3</code>. Lebih baik pakai <code>len(nilai)</code> daripada angka 5, supaya program tetap benar jika isi list berubah."}
 ]},
 
 { chapter:"Pola 2", step:"Tulis", title:"Tulis sendiri: jumlah bilangan genap", blocks:[
   {type:"write",
    prompt:`Program membaca bilangan bulat <code>n</code>, lalu menampilkan <b>jumlah semua bilangan genap dari 1 sampai n</b>.
-   Contoh: kalau n = 10, hasilnya 2 + 4 + 6 + 8 + 10 = <code>30</code>.
+   Contoh: jika n = 10, hasilnya 2 + 4 + 6 + 8 + 10 = <code>30</code>.
    <br><span style="color:var(--muted);font-size:14px">Ingat tiga bagian: nilai awal sebelum perulangan, periksa syarat lalu tambahkan di dalam perulangan, cetak sesudah perulangan. Hati-hati, <code>range(1, n)</code> tidak ikut menghitung n.</span>`,
    starter:`n = int(input())
 `,
@@ -658,7 +658,7 @@ for i in range(1, n + 1):
     if i % 2 == 0:
         total = total + i
 print(total)`,
-   tip:"Kalau untuk n = 10 hasilmu 20, berarti angka 10 tidak ikut dijumlah. Periksa batas akhir <code>range</code>."}
+   tip:"Jika untuk n = 10 hasilmu 20, berarti angka 10 tidak ikut dijumlah. Periksa batas akhir <code>range</code>."}
 ]},
 
 /* ================= POLA 3: MENGULANG SAMPAI ================= */
@@ -666,12 +666,12 @@ print(total)`,
   {type:"html", html:`
   <div class="grid2">
    <div>
-    <p>Pakai <code>while</code> kalau <b>banyaknya putaran belum diketahui</b> saat program mulai. Program terus mengulang sampai sesuatu terjadi: pengguna mengetik 0, password benar, atau angkanya habis.</p>
+    <p>Pakai <code>while</code> jika <b>banyaknya putaran belum diketahui</b> saat program mulai. Program terus mengulang sampai sesuatu terjadi: pengguna mengetik 0, password benar, atau angkanya habis.</p>
     <p><b>Kata kunci di soal:</b> <span class="tag">sampai</span><span class="tag">hingga</span><span class="tag">selama</span>
-    <span class="tag">terus meminta</span><span class="tag">berhenti kalau</span><span class="tag">ulangi jika salah</span></p>
+    <span class="tag">terus meminta</span><span class="tag">berhenti jika</span><span class="tag">ulangi jika salah</span></p>
     <div class="card"><h4>Yang perlu diingat</h4>
     Kondisi di <code>while</code> adalah syarat untuk <b>terus mengulang</b>, bukan syarat berhenti.
-    Soal bilang "berhenti kalau 0"? Tulis <code>while x != 0</code>, artinya "ulangi selama x bukan 0".</div>
+    Soal bilang "berhenti jika 0"? Tulis <code>while x != 0</code>, artinya "ulangi selama x bukan 0".</div>
    </div>
    <div>
     <div class="kicker" style="margin-bottom:4px">Kerangka</div>
@@ -679,8 +679,8 @@ print(total)`,
 while syarat_lanjut:    # 2. periksa sebelum tiap putaran
     proses x
     x = nilai_baru      # 3. ubah x di dalam perulangan</pre>
-    <p style="font-size:14px;margin-top:8px">Kalau langkah 3 terlupa, nilai <code>x</code> tidak pernah berubah. Akibatnya kondisi selalu benar dan perulangan <b>tidak pernah berhenti</b>.</p>
-    <p style="font-size:14px">Bedanya dengan <code>for</code>: <code>for</code> dipakai kalau banyaknya putaran sudah jelas (n kali, atau sebanyak isi list).</p>
+    <p style="font-size:14px;margin-top:8px">Jika langkah 3 terlupa, nilai <code>x</code> tidak pernah berubah. Akibatnya kondisi selalu benar dan perulangan <b>tidak pernah berhenti</b>.</p>
+    <p style="font-size:14px">Bedanya dengan <code>for</code>: <code>for</code> dipakai jika banyaknya putaran sudah jelas (n kali, atau sebanyak isi list).</p>
    </div>
   </div>` + skemaLinks(["C2","C3","C4"])}
 ]},
@@ -689,12 +689,12 @@ while syarat_lanjut:    # 2. periksa sebelum tiap putaran
   {type:"keywords",
    prompt:"Klik kata yang menunjukkan perulangan dengan while, syarat berhentinya, dan penghitung. Ada 3.",
    sentence:"Program [[terus meminta]] PIN [[sampai PIN benar]]. Setelah itu tampilkan [[berapa kali]] pengguna mencoba.",
-   meanings:{"terus meminta":"“terus meminta” → banyaknya putaran belum tahu, berarti while","sampai PIN benar":"“sampai PIN benar” → berhenti kalau benar, jadi syarat lanjutnya: while pin != \"1234\"","berapa kali":"“berapa kali” → penghitung dari Pola 2: coba = coba + 1 di dalam perulangan"}},
-  {type:"mcq", prompt:"Soal: \"Baca bilangan terus-menerus, berhenti kalau pengguna memasukkan 0.\" Kondisi while yang tepat adalah …",
+   meanings:{"terus meminta":"“terus meminta” → banyaknya putaran belum tahu, berarti while","sampai PIN benar":"“sampai PIN benar” → berhenti jika benar, jadi syarat lanjutnya: while pin != \"1234\"","berapa kali":"“berapa kali” → penghitung dari Pola 2: coba = coba + 1 di dalam perulangan"}},
+  {type:"mcq", prompt:"Soal: \"Baca bilangan terus-menerus, berhenti jika pengguna memasukkan 0.\" Kondisi while yang tepat adalah …",
    options:[
-    {t:"while x == 0:", why:"Kondisi while adalah syarat untuk <b>terus</b>. Dengan <code>x == 0</code>, perulangan justru hanya jalan kalau pengguna mengetik 0."},
+    {t:"while x == 0:", why:"Kondisi while adalah syarat untuk <b>terus</b>. Dengan <code>x == 0</code>, perulangan justru hanya jalan jika pengguna mengetik 0."},
     {t:"while x != 0:", ok:true, why:"Benar. Artinya \"ulangi selama x bukan 0\". Begitu x bernilai 0, kondisi menjadi salah dan perulangan berhenti."},
-    {t:"while x > 0:", why:"Hampir benar, tetapi bilangan negatif juga akan menghentikan perulangan. Padahal soal hanya bilang berhenti kalau 0."}
+    {t:"while x > 0:", why:"Hampir benar, tetapi bilangan negatif juga akan menghentikan perulangan. Padahal soal hanya bilang berhenti jika 0."}
    ]}
 ]},
 
@@ -761,7 +761,7 @@ print(digit)`,
     {node:"p4", line:5, vars:{n:"0", digit:"3"}, note:"Tiga digit sudah dihitung."},
     {node:"d", line:3, vars:{n:"0", digit:"3"}, note:"<code>0 > 0</code>? <b>False</b>. Akhirnya ada jalan keluar dari lingkaran."},
     {node:"out", line:6, vars:{n:"0", digit:"3"}, out:"3", note:"Ikuti jalan False ke <code>print</code>."},
-    {node:"end", line:null, vars:{n:"0", digit:"3"}, note:"Selesai. Perhatikan kotak <code>n = n // 10</code>. Kalau kotak itu dihapus, n tidak pernah berubah, jawaban pertanyaan selalu True, dan program berputar di lingkaran itu selamanya."}
+    {node:"end", line:null, vars:{n:"0", digit:"3"}, note:"Selesai. Perhatikan kotak <code>n = n // 10</code>. Jika kotak itu dihapus, n tidak pernah berubah, jawaban pertanyaan selalu True, dan program berputar di lingkaran itu selamanya."}
    ]}
 ]},
 
@@ -799,17 +799,17 @@ print("selesai")`,
 
 { chapter:"Pola 3", step:"Susun", title:"Susun program minta ulang sampai valid", blocks:[
   {type:"parsons",
-   prompt:"Program meminta nilai 0 sampai 100. Kalau nilainya di luar itu, tampilkan <code>tidak valid</code> lalu minta lagi. Kalau sudah benar, tampilkan nilainya. Ada 2 baris yang salah.",
+   prompt:"Program meminta nilai 0 sampai 100. Jika nilainya di luar itu, tampilkan <code>tidak valid</code> lalu minta lagi. Jika sudah benar, tampilkan nilainya. Ada 2 baris yang salah.",
    lines:[`nilai = int(input())`,`while nilai < 0 or nilai > 100:`,`    print("tidak valid")`,`    nilai = int(input())`,`print("nilai:", nilai)`],
    distractors:[
-    {code:`if nilai < 0 or nilai > 100:`, why:"<code>if</code> hanya memeriksa <b>sekali</b>. Kalau pengguna salah dua kali, nilai yang salah tetap diterima. Untuk meminta ulang berkali-kali, pakai <code>while</code>."},
+    {code:`if nilai < 0 or nilai > 100:`, why:"<code>if</code> hanya memeriksa <b>sekali</b>. Jika pengguna salah dua kali, nilai yang salah tetap diterima. Untuk meminta ulang berkali-kali, pakai <code>while</code>."},
     {code:`while nilai >= 0 and nilai <= 100:`, why:"Ini syarat nilai yang <b>benar</b>. Kondisi while harus syarat untuk <b>terus meminta</b>, yaitu saat nilainya salah."}
    ],
    check:{input:"150\n-3\n85", out:"tidak valid\ntidak valid\nnilai: 85"}}
 ]},
 
 { chapter:"Pola 3", step:"Lengkapi", title:"Lengkapi: jumlahkan sampai bertemu 0", blocks:[
-  {type:"fill", prompt:"Program membaca bilangan satu per baris dan menjumlahkannya. Program berhenti kalau pengguna memasukkan 0. Isi bagian yang kosong.",
+  {type:"fill", prompt:"Program membaca bilangan satu per baris dan menjumlahkannya. Program berhenti jika pengguna memasukkan 0. Isi bagian yang kosong.",
    code:`total = 0
 x = int(input())
 while x {{0}} 0:
@@ -818,7 +818,7 @@ while x {{0}} 0:
 print({{2}})`,
    blanks:[
     {accept:["!="], hint:"Ulangi <b>selama</b> x bukan 0. Operator \"tidak sama dengan\" di Python ditulis ..."},
-    {accept:["int(input())"], hint:"Di akhir setiap putaran, baca bilangan berikutnya. Kalau tidak, x tidak pernah berubah."},
+    {accept:["int(input())"], hint:"Di akhir setiap putaran, baca bilangan berikutnya. Jika tidak, x tidak pernah berubah."},
     {accept:["total"], hint:"Apa yang ditampilkan sesudah perulangan?"}
    ],
    check:{input:"5\n3\n-2\n0", out:"6"},
@@ -828,7 +828,7 @@ print({{2}})`,
 { chapter:"Pola 3", step:"Tulis", title:"Tulis sendiri: tebak password", blocks:[
   {type:"write",
    prompt:`Program terus meminta password sampai pengguna mengetik <code>python123</code>. Setiap kali salah, tampilkan <code>salah</code>.
-   Kalau sudah benar, tampilkan <code>berhasil setelah N percobaan</code>, dengan N adalah banyaknya percobaan.
+   Jika sudah benar, tampilkan <code>berhasil setelah N percobaan</code>, dengan N adalah banyaknya percobaan.
    <br><span style="color:var(--muted);font-size:14px">Contoh: input <code>abc</code> lalu <code>python123</code> menghasilkan <code>salah</code> lalu <code>berhasil setelah 2 percobaan</code>.
    Petunjuk: gabungkan while (Pola 3) dengan penghitung (Pola 2). <code>print("berhasil setelah", n, "percobaan")</code> sudah menghasilkan format yang benar.</span>`,
    starter:`pw = input()
@@ -841,7 +841,7 @@ while pw != "python123":
     pw = input()
     coba = coba + 1
 print("berhasil setelah", coba, "percobaan")`,
-   tip:"Kalau angka percobaannya kurang satu, periksa nilai awal penghitungmu. Percobaan pertama terjadi <b>sebelum</b> while."}
+   tip:"Jika angka percobaannya kurang satu, periksa nilai awal penghitungmu. Percobaan pertama terjadi <b>sebelum</b> while."}
 ]},
 
 /* ================= POLA 4: MENCARI & MENYARING ================= */
@@ -877,7 +877,7 @@ for x in data:
   {type:"keywords",
    prompt:"Dari daftar suhu harian, soal meminta tiga hal. Klik kata yang menunjukkan masing-masing pola. Ada 3.",
    sentence:"Tampilkan suhu [[tertinggi]], periksa [[apakah ada]] hari dengan suhu di bawah 0, lalu buat daftar berisi [[hanya suhu yang]] di atas 30.",
-   meanings:{"tertinggi":"“tertinggi” → pola terbesar: tertinggi = data[0], lalu bandingkan satu per satu","apakah ada":"“apakah ada” → pola adakah: ada = False, menjadi True kalau ketemu","hanya suhu yang":"“hanya suhu yang …” → pola saring: hasil = [] lalu hasil.append(x)"}},
+   meanings:{"tertinggi":"“tertinggi” → pola terbesar: tertinggi = data[0], lalu bandingkan satu per satu","apakah ada":"“apakah ada” → pola adakah: ada = False, menjadi True jika ketemu","hanya suhu yang":"“hanya suhu yang …” → pola saring: hasil = [] lalu hasil.append(x)"}},
   {type:"mcq", prompt:"Soal: \"Tampilkan semua nama mahasiswa yang nilainya di atas 80.\" Pola yang paling cocok adalah …",
    options:[
     {t:"Terbesar", why:"Soal tidak meminta satu nama dengan nilai paling tinggi, tetapi <b>semua</b> nama yang memenuhi syarat."},
@@ -887,7 +887,7 @@ for x in data:
 ]},
 
 { chapter:"Pola 4", step:"Lihat", title:"Jalankan pelan-pelan: mencari nilai terbesar", blocks:[
-  {type:"trace", prompt:"Perhatikan <code>terbesar</code> hanya berubah kalau ada data yang <b>lebih besar</b> dari isinya sekarang.",
+  {type:"trace", prompt:"Perhatikan <code>terbesar</code> hanya berubah jika ada data yang <b>lebih besar</b> dari isinya sekarang.",
    code:`data = [4, 9, 2, 11, 7]
 terbesar = data[0]
 for x in data:
@@ -1011,7 +1011,7 @@ print(ada)`,
    lines:[`nilai = [75, 40, 88, 59, 60]`,`lulus = []`,`for n in nilai:`,`    if n >= 60:`,`        lulus.append(n)`,`print(lulus)`],
    distractors:[
     {code:`        lulus = n`, why:"Baris ini <b>mengganti</b> isi <code>lulus</code> dengan satu angka. Untuk menambah isi list, pakai <code>append</code>."},
-    {code:`    lulus = []`, why:"Kalau <code>lulus = []</code> ada di dalam perulangan, list-nya dikosongkan lagi di setiap putaran."}
+    {code:`    lulus = []`, why:"Jika <code>lulus = []</code> ada di dalam perulangan, list-nya dikosongkan lagi di setiap putaran."}
    ],
    check:{input:"", out:"[75, 88, 60]"}}
 ]},
@@ -1031,7 +1031,7 @@ else:
    blanks:[
     {accept:["False"], hint:"Sebelum mencari, anggap dulu namanya <b>belum</b> ketemu."},
     {accept:["dicari"], hint:"Setiap nama di list dibandingkan dengan nama yang dimasukkan pengguna."},
-    {accept:["True"], hint:"Kalau sama, tandai bahwa nama itu sudah ketemu."}
+    {accept:["True"], hint:"Jika sama, tandai bahwa nama itu sudah ketemu."}
    ],
    check:{input:"Budi", out:"ada"},
    explain:"Untuk list, Python juga punya cara singkat: <code>dicari in nama</code>. Tetapi pola ini tetap perlu dikuasai, karena syaratnya sering lebih rumit dari sekadar \"sama dengan\"."}
@@ -1051,7 +1051,7 @@ for i in range(n - 1):
     if x < terkecil:
         terkecil = x
 print(terkecil)`,
-   tip:"Kalau tes 4 (4, 6, 9) menghasilkan 0, berarti nilai awalmu 0. Mulailah dari bilangan pertama yang dibaca."}
+   tip:"Jika tes 4 (4, 6, 9) menghasilkan 0, berarti nilai awalmu 0. Mulailah dari bilangan pertama yang dibaca."}
 ]},
 
 /* ================= POLA 5: MENGOLAH TEKS ================= */
@@ -1064,7 +1064,7 @@ print(terkecil)`,
     <span class="tag">balik</span><span class="tag">ganti</span><span class="tag">sensor</span><span class="tag">hapus spasi</span></p>
     <div class="card"><h4>Yang perlu diingat</h4>
     Isi string <b>tidak bisa diubah langsung</b>. <code>teks[0] = "X"</code> akan error.
-    Kalau ingin mengubah teks, <b>buat teks baru</b>: mulai dari <code>""</code>, lalu tambahkan huruf satu per satu.</div>
+    Jika ingin mengubah teks, <b>buat teks baru</b>: mulai dari <code>""</code>, lalu tambahkan huruf satu per satu.</div>
    </div>
    <div>
     <div class="kicker" style="margin-bottom:4px">Kerangka: membuat teks baru</div>
@@ -1089,7 +1089,7 @@ print(hasil)</pre>
   {type:"mcq", prompt:"Untuk menghitung huruf vokal di dalam teks, perulangan yang tepat adalah …",
    options:[
     {t:"for h in teks:", ok:true, why:"Benar. <code>h</code> berisi satu huruf di setiap putaran, dari huruf pertama sampai terakhir."},
-    {t:"for h in range(teks):", why:"<code>range</code> butuh angka. Kalau diberi teks, hasilnya error."},
+    {t:"for h in range(teks):", why:"<code>range</code> butuh angka. Jika diberi teks, hasilnya error."},
     {t:"while teks:", why:"Isi <code>teks</code> tidak pernah berubah, jadi perulangan ini tidak akan berhenti."}
    ]}
 ]},
@@ -1110,7 +1110,7 @@ print(hasil)`,
     {line:4, vars:{hasil:'"ba"', h:'"b"'}, note:"<code>\"b\" + \"a\"</code> menjadi \"ba\". Huruf baru masuk di <b>depan</b>."},
     {line:3, vars:{hasil:'"ba"', h:'"c"'}, note:"Putaran 3: <code>h = \"c\"</code>."},
     {line:4, vars:{hasil:'"cba"', h:'"c"'}, note:"<code>\"c\" + \"ba\"</code> menjadi \"cba\"."},
-    {line:5, vars:{hasil:'"cba"', h:'"c"'}, out:"cba", note:"Kalau baris 4 ditulis <code>hasil = hasil + h</code>, hasilnya kembali \"abc\". Urutan penjumlahan teks menentukan hasilnya."}
+    {line:5, vars:{hasil:'"cba"', h:'"c"'}, out:"cba", note:"Jika baris 4 ditulis <code>hasil = hasil + h</code>, hasilnya kembali \"abc\". Urutan penjumlahan teks menentukan hasilnya."}
    ]}
 ]},
 
@@ -1187,7 +1187,7 @@ for h in kata:
     else:
         hasil = hasil + h
 print(hasil)`,
-   tip:"Kalau tes \"Algoritma\" atau \"AIUEO\" gagal, huruf besarnya belum terdeteksi. Coba <code>h.lower() in \"aiueo\"</code>."}
+   tip:"Jika tes \"Algoritma\" atau \"AIUEO\" gagal, huruf besarnya belum terdeteksi. Coba <code>h.lower() in \"aiueo\"</code>."}
 ]},
 
 /* ================= POLA 6: FUNGSI ================= */
@@ -1224,7 +1224,7 @@ print(x)</pre>
   {type:"mcq", prompt:"Hasil fungsi akan dijumlahkan lagi: <code>total = luas(3) + luas(4)</code>. Fungsi <code>luas</code> harus memakai …",
    options:[
     {t:"return", ok:true, why:"Benar. Hanya nilai yang di-<code>return</code> yang bisa dijumlahkan. Hasilnya <code>9 + 16 = 25</code>."},
-    {t:"print", why:"Kalau fungsi hanya mencetak, nilai yang dikembalikan adalah <code>None</code>, dan <code>None + None</code> akan error."},
+    {t:"print", why:"Jika fungsi hanya mencetak, nilai yang dikembalikan adalah <code>None</code>, dan <code>None + None</code> akan error."},
     {t:"Boleh salah satu, hasilnya sama", why:"Tidak sama. <code>print</code> hanya menulis di layar, sedangkan nilainya tidak bisa dipakai untuk dihitung."}
    ]}
 ]},
@@ -1262,7 +1262,7 @@ print(hasil)`,
    options:[
     {t:"8", why:"Angka 8 memang tercetak, tetapi dari dalam fungsi. Baris terakhir masih mencetak isi <code>hasil</code>."},
     {t:"8\n8", pre:true, why:"Fungsi ini tidak punya <code>return</code>, jadi <code>hasil</code> tidak berisi 8."},
-    {t:"8\nNone", pre:true, ok:true, why:"Benar. <code>print(x * 2)</code> mencetak 8, tetapi fungsi tidak mengembalikan apa-apa, jadi <code>hasil</code> berisi <code>None</code>. Kalau hasilnya mau disimpan, ganti dengan <code>return x * 2</code>."},
+    {t:"8\nNone", pre:true, ok:true, why:"Benar. <code>print(x * 2)</code> mencetak 8, tetapi fungsi tidak mengembalikan apa-apa, jadi <code>hasil</code> berisi <code>None</code>. Jika hasilnya mau disimpan, ganti dengan <code>return x * 2</code>."},
     {t:"None", why:"Angka 8 tetap tercetak, karena <code>print</code> di dalam fungsi tetap dijalankan saat fungsi dipanggil."}
    ]}
 ]},
@@ -1297,7 +1297,7 @@ print(ada_negatif([3, -1, 5]))`,
    lines:[`def rata_rata(data):`,`    total = 0`,`    for x in data:`,`        total = total + x`,`    return total / len(data)`,`print(rata_rata([70, 80, 90]))`],
    distractors:[
     {code:`    print(total / len(data))`, why:"Soal meminta fungsi yang <b>mengembalikan</b> nilai. Dengan print, fungsi mengembalikan None, sehingga baris terakhir ikut mencetak None."},
-    {code:`        return total / len(data)`, why:"Kalau <code>return</code> ada di dalam perulangan, fungsi berhenti di putaran pertama sebelum semua data dijumlahkan."}
+    {code:`        return total / len(data)`, why:"Jika <code>return</code> ada di dalam perulangan, fungsi berhenti di putaran pertama sebelum semua data dijumlahkan."}
    ],
    check:{input:"", out:"80.0"}}
 ]},
@@ -1316,11 +1316,11 @@ for x in [3, 8, 10, 7]:
 print(jumlah)`,
    blanks:[
     {accept:["return"], hint:"Fungsi ini harus <b>mengembalikan</b> True."},
-    {accept:["False"], hint:"Kalau sampai di baris ini, berarti n tidak genap."},
+    {accept:["False"], hint:"Jika sampai di baris ini, berarti n tidak genap."},
     {accept:["genap(x)","genap(x)==True"], hint:"Panggil fungsi <code>genap</code> dengan bilangan di putaran ini."}
    ],
    check:{input:"", out:"2"},
-   explain:"<code>return False</code> tidak perlu memakai <code>else</code>. Kalau n genap, fungsi sudah berhenti di <code>return True</code>."}
+   explain:"<code>return False</code> tidak perlu memakai <code>else</code>. Jika n genap, fungsi sudah berhenti di <code>return True</code>."}
 ]},
 
 { chapter:"Pola 6", step:"Tulis", title:"Tulis sendiri: fungsi hitung vokal", blocks:[
@@ -1336,7 +1336,7 @@ print(jumlah)`,
         if h.lower() in "aiueo":
             banyak = banyak + 1
     return banyak`,
-   tip:"Kalau kolom output berisi angka lalu <code>None</code>, fungsimu masih memakai <code>print</code>. Ganti dengan <code>return</code>."}
+   tip:"Jika kolom output berisi angka lalu <code>None</code>, fungsimu masih memakai <code>print</code>. Ganti dengan <code>return</code>."}
 ]},
 
 /* ================= POLA 7: GABUNGAN ================= */
@@ -1348,7 +1348,7 @@ print(jumlah)`,
     <p><b>Kata kunci di soal:</b> <span class="tag">per</span><span class="tag">masing-masing</span><span class="tag">setiap kategori</span><span class="tag">berapa kali muncul</span>
     berarti <b>dictionary penghitung</b>. <span class="tag">harga dari kode</span><span class="tag">berdasarkan nama</span> berarti <b>tabel rujukan</b>.</p>
     <div class="card"><h4>Yang perlu diingat</h4>
-    Sebelum menambah <code>jumlah[k]</code>, kunci <code>k</code> harus sudah ada di dictionary. Kalau belum ada, akan muncul <code>KeyError</code>.
+    Sebelum menambah <code>jumlah[k]</code>, kunci <code>k</code> harus sudah ada di dictionary. Jika belum ada, akan muncul <code>KeyError</code>.
     Jadi periksa dulu dengan <code>if k in jumlah</code>.</div>
    </div>
    <div>
@@ -1458,11 +1458,11 @@ for nama, n in nilai.{{0}}():
 print(terbaik, tertinggi)`,
    blanks:[
     {accept:["items"], hint:"Method dictionary yang menghasilkan pasangan kunci dan nilai."},
-    {accept:[">"], hint:"Ganti juara kalau nilainya <b>lebih besar</b>."},
+    {accept:[">"], hint:"Ganti juara jika nilainya <b>lebih besar</b>."},
     {accept:["nama"], hint:"Simpan juga siapa pemilik nilai itu."}
    ],
    check:{input:"", out:"Budi 91"},
-   explain:"Di sini nilai awal -1 aman, karena nilai ujian tidak mungkin negatif. Kalau datanya bisa negatif, mulailah dari data pertama seperti di Pola 4."}
+   explain:"Di sini nilai awal -1 aman, karena nilai ujian tidak mungkin negatif. Jika datanya bisa negatif, mulailah dari data pertama seperti di Pola 4."}
 ]},
 
 { chapter:"Pola 7", step:"Tulis", title:"Tulis sendiri: daftar yang lulus", blocks:[
@@ -1478,7 +1478,7 @@ print(terbaik, tertinggi)`,
         if n >= 60:
             hasil.append(nama)
     return hasil`,
-   tip:"Kalau hasilmu berisi angka, berarti yang di-append adalah nilai, bukan nama. Kalau tes Citra (tepat 60) gagal, periksa lagi <code>&gt;</code> atau <code>&gt;=</code>."}
+   tip:"Jika hasilmu berisi angka, berarti yang di-append adalah nilai, bukan nama. Jika tes Citra (tepat 60) gagal, periksa lagi <code>&gt;</code> atau <code>&gt;=</code>."}
 ]},
 
 /* ================= SELESAI ================= */
@@ -1494,7 +1494,7 @@ print(terbaik, tertinggi)`,
    <div class="card"><h4>7 · Gabungan</h4>Pecah soal menjadi pola-pola di atas. Dictionary dipakai untuk menghitung per kategori dan sebagai tabel rujukan.</div>
    <div class="card" style="background:#FFF4D6;border-color:#F5DFA0"><h4 style="color:#7A5900">Langkah berikutnya</h4>
    Kembali ke slide yang bubble-nya belum hijau. Lalu kerjakan soal latihan dengan empat pertanyaan tadi. Buka
-   situs <a href="${SKEMA_URL}" target="_blank" rel="noopener">Skema Pemrograman</a> kalau lupa kerangkanya.</div>
+   situs <a href="${SKEMA_URL}" target="_blank" rel="noopener">Skema Pemrograman</a> jika lupa kerangkanya.</div>
   </div>`}
 ]}
 ];
@@ -1871,7 +1871,7 @@ const RENDER = {
         x.classList.toggle("ok", good); x.classList.toggle("bad", !good); if(!good) okAll = false;
       });
       if (okAll){ show("ok", "✓ Semua benar. " + (b.explain||"")); markDone(id); }
-      else { wrong(id); show("bad", "Kotak yang merah masih salah. Tekan <b>Petunjuk</b> kalau butuh bantuan."); }
+      else { wrong(id); show("bad", "Kotak yang merah masih salah. Tekan <b>Petunjuk</b> jika butuh bantuan."); }
     });
     el.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.tagName==="INPUT"){ el.querySelector('[data-a="check"]').click(); }});
   },
