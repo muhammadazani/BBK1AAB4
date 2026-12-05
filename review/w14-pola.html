@@ -71,6 +71,8 @@ p{margin:6px 0 10px}
 .skema{margin-top:14px;font-size:13.5px;color:var(--muted)}
 .skema a,.plan-tile a{display:inline-block;color:var(--brand-d);text-decoration:none;border:1px solid var(--edge-brand);border-radius:999px;padding:1px 11px;margin:3px 4px 3px 0;font-weight:500;background:#fff;transition:background .15s}
 .skema a:hover,.plan-tile a:hover{background:var(--brand-xl)}
+.plans-link{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0;padding:10px 14px;border-radius:16px;background:var(--hero-gradient);border:1px solid var(--edge);font-size:14px}
+.plans-link .btn{text-decoration:none;white-space:nowrap}
 .plans{margin:16px 0;border-radius:20px;border:1px solid var(--edge);background:var(--hero-gradient);box-shadow:var(--shadow-card);padding:18px 20px}
 .plans-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .plans-head>div{flex:1;min-width:260px}
@@ -252,14 +254,8 @@ const SLIDES = [
     <div><b>Tebak</b>: tebak output kode yang sering membuat orang salah.</div>
     <div><b>Susun, lengkapi, tulis</b>: mulai dari menyusun baris kode yang diacak, lalu mengisi bagian yang kosong, sampai menulis kode sendiri.</div>
   </div>
-  <div class="plans">
-    <div class="plans-head"><div><p class="kicker">Detail setiap pola</p>
-      <h4>Skema Pemrograman</h4>
-      <p class="muted">Setiap pola di halaman ini punya kartu skema di situs Skema Pemrograman. Buka kartunya kalau kamu ingin melihat kerangka kode, contoh, dan kesalahan yang sering terjadi.</p></div>
-      <a class="btn" href="${SKEMA_URL}" target="_blank" rel="noopener">Buka situs Skema Pemrograman ↗</a></div>
-    <div class="plans-grid">${PATTERNS.map(p => `<div class="plan-tile"><b>${p.ch} · ${p.name}</b><div>${p.skema.map(id =>
-      `<a href="${PLAN_URL}${SLUG[id]}.html" target="_blank" rel="noopener">${id} · ${SKEMA[id]}</a>`).join("")}</div></div>`).join("")}</div>
-  </div>
+  <div class="plans-link"><span>Detail setiap pola (kerangka kode, contoh, kesalahan yang sering terjadi) ada di situs Skema Pemrograman.</span>
+    <a class="btn ghost" href="${SKEMA_URL}" target="_blank" rel="noopener">Buka Skema Pemrograman ↗</a></div>
   <div class="note">Halaman ini tidak dinilai. Kalau salah, baca penjelasannya lalu coba lagi. Kamu dapat ⭐ XP setiap
   menyelesaikan latihan, dan bonus kalau benar di percobaan pertama. Progresmu tersimpan di browser ini, jadi kamu bisa berhenti dan lanjut lagi nanti.</div>`}
 ]},
