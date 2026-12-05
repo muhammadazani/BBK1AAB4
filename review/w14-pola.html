@@ -288,7 +288,7 @@ const SLIDES = [
   {type:"html", html:`
   <div class="grid2">
    <div>
-    <p>Pakai pola ini jika program harus <b>memilih</b> satu dari beberapa tindakan.</p>
+    <p>Gunakan pola ini jika program harus <b>memilih</b> satu dari beberapa tindakan.</p>
     <p><b>Kata kunci di soal:</b> <span class="tag">jika</span><span class="tag">apabila</span>
     <span class="tag">kategori</span><span class="tag">lulus / tidak</span><span class="tag">genap / ganjil</span><span class="tag">minimal</span><span class="tag">lebih dari</span></p>
     <div class="card"><h4>Yang perlu diingat</h4>
@@ -314,7 +314,7 @@ else:
   {type:"keywords",
    prompt:"Klik kata yang menunjukkan bahwa program harus memilih. Ada 3.",
    sentence:"Sebuah toko memberi diskon 10% [[jika]] total belanja [[minimal]] 100000. [[Jika kurang dari itu]] tidak ada diskon. Tampilkan total yang harus dibayar.",
-   meanings:{"jika":"“jika” → ada kondisi, berarti pakai if","minimal":"“minimal 100000” → kondisinya total >= 100000 (pakai >=, bukan >)","Jika kurang dari itu":"“Jika kurang dari itu” → kemungkinan lainnya, berarti else"}},
+   meanings:{"jika":"“jika” → ada kondisi, berarti gunakan if","minimal":"“minimal 100000” → kondisinya total >= 100000 (gunakan >=, bukan >)","Jika kurang dari itu":"“Jika kurang dari itu” → kemungkinan lainnya, berarti else"}},
   {type:"mcq", prompt:"Berapa cabang yang dibutuhkan program ini?",
    options:[
     {t:"1 cabang: if saja", why:"Bisa, tetapi soal menyebut dua kemungkinan: dapat diskon dan tidak dapat diskon. Lebih jelas jika dua-duanya ditulis."},
@@ -425,7 +425,7 @@ if x % 5 == 0:
    options:[
     {t:"Fizz", why:"Hasil ini muncul jika baris keempat memakai <code>elif</code>. Di sini ada <b>dua if terpisah</b>, jadi dua-duanya diperiksa."},
     {t:"Buzz", why:"Kondisi pertama (<code>15 % 3 == 0</code>) juga benar, jadi \"Fizz\" ikut dicetak."},
-    {t:"Fizz\nBuzz", pre:true, ok:true, why:"Benar. Dua <code>if</code> yang terpisah adalah dua keputusan yang tidak saling terkait, jadi dua-duanya diperiksa. Pakai <code>elif</code> jika hanya boleh satu yang jalan. Pakai <code>if</code> terpisah jika dua-duanya boleh jalan."},
+    {t:"Fizz\nBuzz", pre:true, ok:true, why:"Benar. Dua <code>if</code> yang terpisah adalah dua keputusan yang tidak saling terkait, jadi dua-duanya diperiksa. Gunakan <code>elif</code> jika hanya boleh satu yang jalan. Gunakan <code>if</code> terpisah jika dua-duanya boleh jalan."},
     {t:"FizzBuzz", why:"Setiap <code>print</code> pindah ke baris baru, jadi hasilnya dua baris."}
    ]}
 ]},
@@ -436,7 +436,7 @@ if x % 5 == 0:
    lines:[`n = int(input())`,`if n % 2 == 0:`,`    print("genap")`,`else:`,`    print("ganjil")`],
    distractors:[
     {code:`n = input()`, why:"<code>input()</code> selalu menghasilkan <b>teks (string)</b>. Tanpa <code>int(...)</code>, <code>n % 2</code> akan error."},
-    {code:`if n % 2 = 0:`, why:"Tanda <code>=</code> dipakai untuk <b>mengisi</b> variabel. Untuk <b>membandingkan</b>, pakai <code>==</code>."}
+    {code:`if n % 2 = 0:`, why:"Tanda <code>=</code> dipakai untuk <b>mengisi</b> variabel. Untuk <b>membandingkan</b>, gunakan <code>==</code>."}
    ],
    check:{input:"7", out:"ganjil"}}
 ]},
@@ -465,7 +465,7 @@ print(harga)`,
   {type:"write",
    prompt:`Program membaca suhu (bilangan bulat). Tampilkan <code>dingin</code> jika suhu di bawah 20,
    <code>nyaman</code> jika suhu 20 sampai 30, dan <code>panas</code> jika di atas 30.
-   <br><span style="color:var(--muted);font-size:14px">Empat pertanyaan: input satu angka, output satu kata, kata kuncinya "jika" dan "sampai", ada 3 hasil sehingga pakai if, elif, else.</span>`,
+   <br><span style="color:var(--muted);font-size:14px">Empat pertanyaan: input satu angka, output satu kata, kata kuncinya "jika" dan "sampai", ada 3 hasil sehingga menggunakan if, elif, else.</span>`,
    starter:`suhu = int(input())
 `,
    tests:[{input:"15",out:"dingin"},{input:"20",out:"nyaman"},{input:"30",out:"nyaman"},{input:"31",out:"panas"}],
@@ -484,13 +484,13 @@ else:
   {type:"html", html:`
   <div class="grid2">
    <div>
-    <p>Pakai pola ini jika soal meminta <b>satu hasil dari banyak data</b>, misalnya total, rata-rata, atau berapa banyak data yang memenuhi syarat.</p>
+    <p>Gunakan pola ini jika soal meminta <b>satu hasil dari banyak data</b>, misalnya total, rata-rata, atau berapa banyak data yang memenuhi syarat.</p>
     <p><b>Kata kunci di soal:</b> <span class="tag">berapa banyak</span><span class="tag">jumlah</span><span class="tag">total</span>
     <span class="tag">rata-rata</span><span class="tag">setiap</span><span class="tag">n data</span><span class="tag">dari 1 sampai n</span></p>
     <div class="card"><h4>Ingat tiga bagian ini</h4>
     <b>Sebelum perulangan:</b> beri nilai awal (<code>total = 0</code>, <code>banyak = 0</code>).<br>
     <b>Di dalam perulangan:</b> tambahkan setiap data ke variabel itu.<br>
-    <b>Sesudah perulangan:</b> pakai hasilnya, misalnya dicetak atau dibagi untuk rata-rata.</div>
+    <b>Sesudah perulangan:</b> gunakan hasilnya, misalnya dicetak atau dibagi untuk rata-rata.</div>
    </div>
    <div>
     <div class="kicker" style="margin-bottom:4px">Kerangka</div>
@@ -641,7 +641,7 @@ print(rata, lulus)`,
     {accept:["len(nilai)","5"], hint:"Dibagi banyaknya data. Ada fungsi bawaan untuk menghitung panjang list."}
    ],
    check:{input:"", out:"67.0 3"},
-   explain:"Outputnya <code>67.0 3</code>. Lebih baik pakai <code>len(nilai)</code> daripada angka 5, supaya program tetap benar jika isi list berubah."}
+   explain:"Outputnya <code>67.0 3</code>. Lebih baik menggunakan <code>len(nilai)</code> daripada angka 5, supaya program tetap benar jika isi list berubah."}
 ]},
 
 { chapter:"Pola 2", step:"Tulis", title:"Tulis sendiri: jumlah bilangan genap", blocks:[
@@ -666,7 +666,7 @@ print(total)`,
   {type:"html", html:`
   <div class="grid2">
    <div>
-    <p>Pakai <code>while</code> jika <b>banyaknya putaran belum diketahui</b> saat program mulai. Program terus mengulang sampai sesuatu terjadi: pengguna mengetik 0, password benar, atau angkanya habis.</p>
+    <p>Gunakan <code>while</code> jika <b>banyaknya putaran belum diketahui</b> saat program mulai. Program terus mengulang sampai sesuatu terjadi: pengguna mengetik 0, password benar, atau angkanya habis.</p>
     <p><b>Kata kunci di soal:</b> <span class="tag">sampai</span><span class="tag">hingga</span><span class="tag">selama</span>
     <span class="tag">terus meminta</span><span class="tag">berhenti jika</span><span class="tag">ulangi jika salah</span></p>
     <div class="card"><h4>Yang perlu diingat</h4>
@@ -802,7 +802,7 @@ print("selesai")`,
    prompt:"Program meminta nilai 0 sampai 100. Jika nilainya di luar itu, tampilkan <code>tidak valid</code> lalu minta lagi. Jika sudah benar, tampilkan nilainya. Ada 2 baris yang salah.",
    lines:[`nilai = int(input())`,`while nilai < 0 or nilai > 100:`,`    print("tidak valid")`,`    nilai = int(input())`,`print("nilai:", nilai)`],
    distractors:[
-    {code:`if nilai < 0 or nilai > 100:`, why:"<code>if</code> hanya memeriksa <b>sekali</b>. Jika pengguna salah dua kali, nilai yang salah tetap diterima. Untuk meminta ulang berkali-kali, pakai <code>while</code>."},
+    {code:`if nilai < 0 or nilai > 100:`, why:"<code>if</code> hanya memeriksa <b>sekali</b>. Jika pengguna salah dua kali, nilai yang salah tetap diterima. Untuk meminta ulang berkali-kali, gunakan <code>while</code>."},
     {code:`while nilai >= 0 and nilai <= 100:`, why:"Ini syarat nilai yang <b>benar</b>. Kondisi while harus syarat untuk <b>terus meminta</b>, yaitu saat nilainya salah."}
    ],
    check:{input:"150\n-3\n85", out:"tidak valid\ntidak valid\nnilai: 85"}}
@@ -877,7 +877,7 @@ for x in data:
   {type:"keywords",
    prompt:"Dari daftar suhu harian, soal meminta tiga hal. Klik kata yang menunjukkan masing-masing pola. Ada 3.",
    sentence:"Tampilkan suhu [[tertinggi]], periksa [[apakah ada]] hari dengan suhu di bawah 0, lalu buat daftar berisi [[hanya suhu yang]] di atas 30.",
-   meanings:{"tertinggi":"“tertinggi” → pola terbesar: tertinggi = data[0], lalu bandingkan satu per satu","apakah ada":"“apakah ada” → pola adakah: ada = False, menjadi True jika ketemu","hanya suhu yang":"“hanya suhu yang …” → pola saring: hasil = [] lalu hasil.append(x)"}},
+   meanings:{"tertinggi":"“tertinggi” → pola terbesar: tertinggi = data[0], lalu bandingkan satu per satu","apakah ada":"“apakah ada” → pola adakah: ada = False, menjadi True jika ditemukan","hanya suhu yang":"“hanya suhu yang …” → pola saring: hasil = [] lalu hasil.append(x)"}},
   {type:"mcq", prompt:"Soal: \"Tampilkan semua nama mahasiswa yang nilainya di atas 80.\" Pola yang paling cocok adalah …",
    options:[
     {t:"Terbesar", why:"Soal tidak meminta satu nama dengan nilai paling tinggi, tetapi <b>semua</b> nama yang memenuhi syarat."},
@@ -981,7 +981,7 @@ print(terbesar)`,
    ]}
 ]},
 
-{ chapter:"Pola 4", step:"Tebak", title:"Tanda \"ketemu\" yang tertimpa", blocks:[
+{ chapter:"Pola 4", step:"Tebak", title:"Tanda \"ditemukan\" yang tertimpa", blocks:[
   {type:"html", html:`<pre class="code" data-hl>data = [3, -1, 5]
 ada = False
 for x in data:
@@ -1000,7 +1000,7 @@ for x in data:
 print(ada)`,
    options:[
     {t:"True", why:"Di putaran kedua <code>ada</code> memang menjadi True. Tetapi di putaran ketiga (x = 5) bagian <code>else</code> mengubahnya lagi menjadi False."},
-    {t:"False", ok:true, why:"Benar. Bagian <code>else: ada = False</code> menimpa hasil yang sudah ketemu. Hapus bagian else itu: nilai awal False sudah cukup, dan sekali menjadi True biarkan tetap True."},
+    {t:"False", ok:true, why:"Benar. Bagian <code>else: ada = False</code> menimpa hasil yang sudah ditemukan. Hapus bagian else itu: nilai awal False sudah cukup, dan sekali menjadi True biarkan tetap True."},
     {t:"True\nFalse", pre:true, why:"<code>print</code> ada di luar perulangan, jadi hanya dicetak sekali."}
    ]}
 ]},
@@ -1010,7 +1010,7 @@ print(ada)`,
    prompt:"Program membuat list baru berisi nilai yang minimal 60, lalu menampilkannya. Ada 2 baris yang salah.",
    lines:[`nilai = [75, 40, 88, 59, 60]`,`lulus = []`,`for n in nilai:`,`    if n >= 60:`,`        lulus.append(n)`,`print(lulus)`],
    distractors:[
-    {code:`        lulus = n`, why:"Baris ini <b>mengganti</b> isi <code>lulus</code> dengan satu angka. Untuk menambah isi list, pakai <code>append</code>."},
+    {code:`        lulus = n`, why:"Baris ini <b>mengganti</b> isi <code>lulus</code> dengan satu angka. Untuk menambah isi list, gunakan <code>append</code>."},
     {code:`    lulus = []`, why:"Jika <code>lulus = []</code> ada di dalam perulangan, list-nya dikosongkan lagi di setiap putaran."}
    ],
    check:{input:"", out:"[75, 88, 60]"}}
@@ -1020,18 +1020,18 @@ print(ada)`,
   {type:"fill", prompt:"Program memeriksa apakah nama yang dimasukkan ada di daftar. Isi bagian yang kosong.",
    code:`nama = ["Ani", "Budi", "Citra"]
 dicari = input()
-ketemu = {{0}}
+ditemukan = {{0}}
 for n in nama:
     if n == {{1}}:
-        ketemu = {{2}}
-if ketemu:
+        ditemukan = {{2}}
+if ditemukan:
     print("ada")
 else:
     print("tidak ada")`,
    blanks:[
-    {accept:["False"], hint:"Sebelum mencari, anggap dulu namanya <b>belum</b> ketemu."},
+    {accept:["False"], hint:"Sebelum mencari, anggap dulu namanya <b>belum</b> ditemukan."},
     {accept:["dicari"], hint:"Setiap nama di list dibandingkan dengan nama yang dimasukkan pengguna."},
-    {accept:["True"], hint:"Jika sama, tandai bahwa nama itu sudah ketemu."}
+    {accept:["True"], hint:"Jika sama, tandai bahwa nama itu sudah ditemukan."}
    ],
    check:{input:"Budi", out:"ada"},
    explain:"Untuk list, Python juga punya cara singkat: <code>dicari in nama</code>. Tetapi pola ini tetap perlu dikuasai, karena syaratnya sering lebih rumit dari sekadar \"sama dengan\"."}
@@ -1075,7 +1075,7 @@ for h in teks:
     else:
         hasil = hasil + h     # huruf aslinya
 print(hasil)</pre>
-    <p style="font-size:14px;margin-top:8px">Cara memeriksa huruf vokal: <code>h in "aiueo"</code>. Supaya huruf besar juga terhitung, pakai <code>h.lower() in "aiueo"</code>.</p>
+    <p style="font-size:14px;margin-top:8px">Cara memeriksa huruf vokal: <code>h in "aiueo"</code>. Supaya huruf besar juga terhitung, gunakan <code>h.lower() in "aiueo"</code>.</p>
     <p style="font-size:14px">Method seperti <code>.upper()</code> dan <code>.lower()</code> menghasilkan teks <b>baru</b>. Simpan hasilnya: <code>nama = nama.upper()</code>.</p>
    </div>
   </div>` + skemaLinks(["D11","D10","A4"])}
@@ -1124,7 +1124,7 @@ print(kata)`, runErr:true,
    options:[
     {t:"Kucing", why:"Cara ini berlaku untuk <b>list</b>, tetapi tidak untuk string. Isi string tidak bisa diubah langsung."},
     {t:"K", why:"Kalaupun berhasil, yang diganti hanya huruf pertama, bukan seluruh kata. Tetapi baris ini sebenarnya error."},
-    {t:"Error", ok:true, why:"Benar. Muncul <code>TypeError</code> karena isi string tidak bisa diubah. Buat teks baru saja: <code>kata = \"K\" + kata[1:]</code>, atau pakai <code>kata.capitalize()</code>."}
+    {t:"Error", ok:true, why:"Benar. Muncul <code>TypeError</code> karena isi string tidak bisa diubah. Buat teks baru saja: <code>kata = \"K\" + kata[1:]</code>, atau gunakan <code>kata.capitalize()</code>."}
    ]}
 ]},
 
@@ -1148,7 +1148,7 @@ print(nama)`,
    prompt:"Program membaca satu kalimat, lalu menampilkan berapa banyak huruf vokalnya (huruf besar juga dihitung). Ada 2 baris yang salah.",
    lines:[`kalimat = input().lower()`,`vokal = 0`,`for h in kalimat:`,`    if h in "aiueo":`,`        vokal = vokal + 1`,`print(vokal)`],
    distractors:[
-    {code:`    if h == "aiueo":`, why:"<code>h</code> hanya berisi <b>satu</b> huruf, jadi tidak mungkin sama dengan teks \"aiueo\". Pakai <code>in</code> untuk memeriksa apakah huruf itu ada di dalam \"aiueo\"."},
+    {code:`    if h == "aiueo":`, why:"<code>h</code> hanya berisi <b>satu</b> huruf, jadi tidak mungkin sama dengan teks \"aiueo\". Gunakan <code>in</code> untuk memeriksa apakah huruf itu ada di dalam \"aiueo\"."},
     {code:`for h in range(kalimat):`, why:"<code>range</code> butuh angka, bukan teks. Untuk memeriksa huruf satu per satu, cukup <code>for h in kalimat</code>."}
    ],
    check:{input:"Informatika", out:"5"}}
@@ -1175,7 +1175,7 @@ print(hasil)`,
   {type:"write",
    prompt:`Program membaca satu kata. Tampilkan kata itu dengan setiap huruf vokal (a, i, u, e, o, besar maupun kecil) diganti <code>*</code>.
    Contoh: <code>Algoritma</code> menjadi <code>*lg*r*tm*</code>.
-   <br><span style="color:var(--muted);font-size:14px">Pakai kerangka membuat teks baru. Ingat <code>h.lower()</code> supaya huruf besar juga terdeteksi.</span>`,
+   <br><span style="color:var(--muted);font-size:14px">Gunakan kerangka membuat teks baru. Ingat <code>h.lower()</code> supaya huruf besar juga terdeteksi.</span>`,
    starter:`kata = input()
 `,
    tests:[{input:"python",out:"pyth*n"},{input:"Algoritma",out:"*lg*r*tm*"},{input:"xyz",out:"xyz"},{input:"AIUEO",out:"*****"}],
@@ -1191,7 +1191,7 @@ print(hasil)`,
 ]},
 
 /* ================= POLA 6: FUNGSI ================= */
-{ chapter:"Pola 6", step:"Konsep", title:"Pola 6: Fungsi, pakai return atau print?", blocks:[
+{ chapter:"Pola 6", step:"Konsep", title:"Pola 6: Fungsi, return atau print?", blocks:[
   {type:"html", html:`
   <div class="grid2">
    <div>
@@ -1326,7 +1326,7 @@ print(jumlah)`,
 { chapter:"Pola 6", step:"Tulis", title:"Tulis sendiri: fungsi hitung vokal", blocks:[
   {type:"write",
    prompt:`Buat fungsi <code>hitung_vokal(teks)</code> yang <b>mengembalikan</b> banyaknya huruf vokal di dalam teks (huruf besar juga dihitung).
-   <br><span style="color:var(--muted);font-size:14px">Tes ini memanggil fungsimu langsung, misalnya <code>hitung_vokal("Informatika")</code>, lalu memeriksa nilai yang dikembalikan. Jadi pakai <code>return</code>, bukan <code>print</code>. Isinya gabungan Pola 5 dan Pola 2.</span>`,
+   <br><span style="color:var(--muted);font-size:14px">Tes ini memanggil fungsimu langsung, misalnya <code>hitung_vokal("Informatika")</code>, lalu memeriksa nilai yang dikembalikan. Jadi gunakan <code>return</code>, bukan <code>print</code>. Isinya gabungan Pola 5 dan Pola 2.</span>`,
    starter:`def hitung_vokal(teks):
     `,
    tests:[{call:`hitung_vokal("Informatika")`,out:"5"},{call:`hitung_vokal("xyz")`,out:"0"},{call:`hitung_vokal("AIUEO")`,out:"5"},{call:`hitung_vokal("")`,out:"0"}],
@@ -1370,7 +1370,7 @@ for k, v in d.items():   # kunci dan nilainya</pre>
   {type:"keywords",
    prompt:"Ada daftar pesanan minuman. Klik kata yang menunjukkan pola-polanya. Ada 3.",
    sentence:"Tampilkan [[berapa kali]] [[masing-masing]] minuman dipesan, lalu tampilkan minuman yang [[paling banyak]] dipesan.",
-   meanings:{"berapa kali":"“berapa kali” → menghitung (Pola 2)","masing-masing":"“masing-masing minuman” → satu penghitung untuk setiap minuman, jadi pakai dictionary","paling banyak":"“paling banyak” → pola terbesar (Pola 4), dicari dari nilai-nilai di dictionary"}},
+   meanings:{"berapa kali":"“berapa kali” → menghitung (Pola 2)","masing-masing":"“masing-masing minuman” → satu penghitung untuk setiap minuman, jadi gunakan dictionary","paling banyak":"“paling banyak” → pola terbesar (Pola 4), dicari dari nilai-nilai di dictionary"}},
   {type:"mcq", prompt:"Kenapa soal ini lebih cocok memakai dictionary daripada beberapa variabel penghitung biasa?",
    options:[
     {t:"Karena dictionary lebih cepat", why:"Kecepatan bukan alasan utamanya di sini."},
@@ -1416,7 +1416,7 @@ for p in ["teh", "kopi", "teh"]:
 print(jumlah)`, runErr:true,
    options:[
     {t:"{'teh': 2, 'kopi': 1}", why:"Itu yang diharapkan. Tetapi di putaran pertama, <code>jumlah['teh']</code> belum ada, jadi tidak bisa ditambah 1."},
-    {t:"Error (KeyError)", ok:true, why:"Benar. Python tidak bisa membaca <code>jumlah['teh']</code> karena kuncinya belum ada. Periksa dulu dengan <code>if p in jumlah</code>, atau pakai <code>jumlah[p] = jumlah.get(p, 0) + 1</code>."},
+    {t:"Error (KeyError)", ok:true, why:"Benar. Python tidak bisa membaca <code>jumlah['teh']</code> karena kuncinya belum ada. Periksa dulu dengan <code>if p in jumlah</code>, atau gunakan <code>jumlah[p] = jumlah.get(p, 0) + 1</code>."},
     {t:"{}", why:"Program berhenti karena error sebelum sampai ke <code>print</code>."}
    ]}
 ]},
@@ -1429,8 +1429,8 @@ for x in harga:
 for x in harga:
     print(x)`,
    options:[
-    {t:"teh\nkopi", pre:true, ok:true, why:"Benar. <code>for x in dictionary</code> menelusuri <b>kuncinya</b>. Untuk mendapat harganya, pakai <code>harga[x]</code>, atau <code>for x, h in harga.items()</code>."},
-    {t:"5000\n8000", pre:true, why:"Itu isi <b>nilainya</b>. Untuk menelusuri nilai saja, pakai <code>harga.values()</code>."},
+    {t:"teh\nkopi", pre:true, ok:true, why:"Benar. <code>for x in dictionary</code> menelusuri <b>kuncinya</b>. Untuk mendapat harganya, gunakan <code>harga[x]</code>, atau <code>for x, h in harga.items()</code>."},
+    {t:"5000\n8000", pre:true, why:"Itu isi <b>nilainya</b>. Untuk menelusuri nilai saja, gunakan <code>harga.values()</code>."},
     {t:"teh 5000\nkopi 8000", pre:true, why:"Hasil ini perlu <code>for k, v in harga.items(): print(k, v)</code>."}
    ]}
 ]},
@@ -1755,8 +1755,8 @@ const RENDER = {
       if (w.dataset.key){
         w.classList.add("hit"); found++;
         const d = document.createElement("div"); d.innerHTML = b.meanings[w.dataset.key] || w.dataset.key; mean.appendChild(d);
-        if (found === keys.length){ show("ok", "✓ Semua ketemu. Begitulah cara membaca soal: setiap kata kunci menunjuk ke satu bagian kode."); markDone(id); }
-        else show("info", `${found} dari ${keys.length} sudah ketemu.`);
+        if (found === keys.length){ show("ok", "✓ Semua ditemukan. Begitulah cara membaca soal: setiap kata kunci menunjuk ke satu bagian kode."); markDone(id); }
+        else show("info", `${found} dari ${keys.length} sudah ditemukan.`);
       } else {
         wrong(id);
         w.classList.remove("miss"); void w.offsetWidth; w.classList.add("miss");
@@ -1839,7 +1839,7 @@ const RENDER = {
         const firstWrong = ans.findIndex((o,k)=>o.code!==b.lines[k]);
         if (firstWrong === -1){
           rows.forEach(r=>r.classList.add("goodline"));
-          show("ok", "✓ Benar! Kerangka ini bisa kamu pakai lagi di soal lain."); markDone(id);
+          show("ok", "✓ Benar! Kerangka ini bisa kamu gunakan lagi di soal lain."); markDone(id);
         } else {
           wrong(id); rows[firstWrong].classList.add("badline");
           show("bad", `Urutannya mulai salah di baris ${firstWrong+1}. Coba pikirkan: baris mana yang harus ada lebih dulu supaya baris ini bisa jalan?`);
