@@ -2868,6 +2868,7 @@ const UI = {
     itsAllGood:"Semua pola yang sudah kamu coba berstatus kuat. Hebat!",
     itsAllEmpty:"Belum ada soal yang dicoba. Ringkasan akan muncul di sini setelah kamu mengerjakan soal di setiap pola.",
     itsSeeEnd:c=>`Ringkasan ${c} ada di slide terakhir pola ini.`,
+    itsJump:c=>`Lihat ringkasan ${c} ▼`,
     firstTry:" · benar di percobaan pertama!", chDone:c=>`🎉 ${c} tuntas!`, allDone:"🏆 Semua pola tuntas!",
     cvLegend:'<span><i style="background:#E8DEF8;border-color:#6750A4"></i>sedang diperiksa</span><span><i style="background:#D4F4DA;border-color:#146C2E"></i>baru ditambahkan</span><span><i style="background:#FFE6A8;border-color:#7A5900"></i>berubah</span><span>angka kecil = indeks</span>',
     flowAria:"Flowchart program", back:"◀ Mundur", step:"Langkah ▶", reset:"Ulang", vars:"Variabel",
@@ -2922,6 +2923,7 @@ const UI = {
     itsAllGood:"Every pattern you have tried is marked strong. Great work!",
     itsAllEmpty:"You have not tried any questions yet. The summary will appear here once you work on the questions in each pattern.",
     itsSeeEnd:c=>`The ${c} summary is on the last slide of this pattern.`,
+    itsJump:c=>`See the ${c} summary ▼`,
     firstTry:" · right on the first try!", chDone:c=>`🎉 ${c} complete!`, allDone:"🏆 All patterns complete!",
     cvLegend:'<span><i style="background:#E8DEF8;border-color:#6750A4"></i>being checked</span><span><i style="background:#D4F4DA;border-color:#146C2E"></i>just added</span><span><i style="background:#FFE6A8;border-color:#7A5900"></i>changed</span><span>small number = index</span>',
     flowAria:"Program flowchart", back:"◀ Back", step:"Step ▶", reset:"Reset", vars:"Variables",
@@ -3112,7 +3114,7 @@ function render(){
   main.querySelectorAll("pre[data-hl]").forEach(p => p.innerHTML = hl(p.textContent));
   refreshChrome();
   if (s.blocks.some(b=>b.type==="write")) Py.warm();
-  if (itsHost()){ const d = document.createElement("div"); d.id = "its"; main.appendChild(d); refreshITS(); }
+  refreshITS(true);
 }
 
 function fbox(el){ const d = document.createElement("div"); d.className="fb"; el.appendChild(d);
@@ -3267,13 +3269,30 @@ function itsAllCard(){
 
 function itsHost(){
   const s = SLIDES[state.cur], cs = chapterSlides(s.chapter);
-  if (PATTERNS.some(p => p.ch === s.chapter) && cs.at(-1) === state.cur) return () => itsCard(s.chapter);
+  if (PATTERNS.some(p => p.ch === s.chapter) && cs.at(-1) === state.cur){
+    // Ringkasan baru muncul setelah soal terakhir pola ini dicoba.
+    const lastQ = itsItems(s.chapter).at(-1);
+    if (!lastQ || !(lastQ.f || lastQ.legacy)) return null;
+    return () => itsCard(s.chapter);
+  }
   if (s.chapter === chapters().at(-1)) return itsAllCard;
   return null;
 }
-function refreshITS(){
-  const el = $("#its"), f = itsHost();
-  if (el && f) el.innerHTML = f();
+function refreshITS(fromRender){
+  let el = $("#its"); const f = itsHost();
+  if (!f) return;
+  if (!el){
+    el = document.createElement("div"); el.id = "its"; $("#main").appendChild(el);
+    const isPola = PATTERNS.some(p => p.ch === SLIDES[state.cur].chapter);
+    const run = isPola && $('#main [data-a="run"]');
+    if (run){
+      const j = document.createElement("button"); j.className = "btn its-jump"; j.textContent = t("itsJump", SLIDES[state.cur].chapter);
+      j.onclick = () => el.scrollIntoView({behavior:"smooth", block:"start"});
+      run.parentElement.appendChild(j);
+      if (!fromRender) setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"start"}), 1200);
+    }
+  }
+  el.innerHTML = f();
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".its-go"); if (b) go(+b.dataset.go);
