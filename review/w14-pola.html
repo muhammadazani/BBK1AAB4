@@ -2862,6 +2862,7 @@ const UI = {
     itsPlans:"Pelajari polanya di Skema Pemrograman:",
     itsNote:"Ringkasan ini hanya tersimpan di browser ini dan tidak dikirim ke mana pun. Mengerjakan ulang soal tidak mengubah ringkasan, karena yang dicatat adalah jawaban pertamamu.",
     itsHinted:"dengan petunjuk",
+    itsNoteLms:"Jawaban pertamamu tercatat di Moodle agar dosen bisa memberi umpan balik. Catatan ini tidak dipakai untuk nilai. Mengerjakan ulang soal tidak mengubah ringkasan.",
     itsAllTitle:"Ringkasan semua pola",
     itsAllHead:["Pola","Benar pertama kali","Status"],
     itsAllFocus:list=>`Pola yang paling perlu diulang: <b>${list}</b>.`,
@@ -2917,6 +2918,7 @@ const UI = {
     itsPlans:"Study the pattern on the Programming Plans site:",
     itsNote:"This summary is only stored in this browser and is not sent anywhere. Redoing a question does not change the summary, because it records your first answer.",
     itsHinted:"with a hint",
+    itsNoteLms:"Your first answers are recorded in Moodle so your lecturer can give feedback. They are not used for grades. Redoing a question does not change the summary.",
     itsAllTitle:"Summary of all patterns",
     itsAllHead:["Pattern","Right first time","Status"],
     itsAllFocus:list=>`The patterns that most need review: <b>${list}</b>.`,
@@ -2983,7 +2985,91 @@ function setLang(l){
 const STORE = "alpro-review-pola-w14-v3";
 let state = {cur:0, done:{}, xp:0, streak:0, best:0, first:{}};
 try { state = Object.assign(state, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch(e){}
-function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+function save(){ if (LMS.on){ LMS.save(); return; } try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+
+/* =====================================================================
+   SCORM 1.2: aktif hanya jika halaman dibuka sebagai paket SCORM di Moodle.
+   Di GitHub Pages API tidak ditemukan, jadi semua tetap di localStorage.
+   ===================================================================== */
+const LMS = (() => {
+  const off = {on:false, save(){}, resp(){}};
+  const look = w => { let n = 0; try { while (w && n++ < 12){ if (w.API && w.API.LMSInitialize) return w.API; if (w.parent === w) break; w = w.parent; } } catch(e){} return null; };
+  let api = look(window.parent !== window ? window.parent : null); if (!api) try { api = look(window.opener); } catch(e){}
+  if (!api) return off;
+  try { if (String(api.LMSInitialize("")) !== "true") return off; } catch(e){ return off; }
+  const g = k => { try { return String(api.LMSGetValue(k) ?? ""); } catch(e){ return ""; } };
+  const sv = (k, v) => { try { api.LMSSetValue(k, String(v)); } catch(e){} };
+  const sid = g("cmi.core.student_id") || "anon";
+  const CODEKEY = STORE + "-lms-code-" + sid;
+  // Progres diambil dari akun Moodle, bukan dari browser: komputer lab dipakai bergantian.
+  let sd = {}; try { sd = JSON.parse(g("cmi.suspend_data") || "{}"); } catch(e){}
+  let code = {}; try { code = JSON.parse(localStorage.getItem(CODEKEY) || "{}"); } catch(e){}
+  state = Object.assign({cur:0, done:{}, xp:0, streak:0, best:0, first:{}}, sd, code);
+  if (["", "not attempted"].includes(g("cmi.core.lesson_status"))) sv("cmi.core.lesson_status", "incomplete");
+  let nInt = parseInt(g("cmi.interactions._count"), 10) || 0;
+  const t0 = Date.now();
+  let timer = null, last = "", finished = false;
+
+  function compact(){
+    const o = {cur: state.cur, xp: state.xp, streak: state.streak, best: state.best, done: {}, first: {}};
+    Object.keys(state.done || {}).forEach(k => { if (state.done[k]) o.done[k] = 1; });
+    Object.entries(state.first || {}).forEach(([k, f]) => {
+      const r = {ok: f.ok ? 1 : 0};
+      if (f.hint) r.hint = 1; if (f.opt !== undefined) r.opt = f.opt; if (f.blanks) r.blanks = f.blanks;
+      o.first[k] = r;
+    });
+    let x = JSON.stringify(o);
+    if (x.length > 4000){ Object.values(o.first).forEach(r => delete r.blanks); x = JSON.stringify(o); }
+    return x;
+  }
+  function commit(){
+    if (finished) return;
+    clearTimeout(timer);
+    last = compact(); sv("cmi.suspend_data", last);
+    const all = PATTERNS.flatMap(P => itsItems(P.ch));
+    const sc = all.reduce((a, x) => a + (x.score || 0), 0);
+    sv("cmi.core.score.min", 0); sv("cmi.core.score.max", 100);
+    sv("cmi.core.score.raw", Math.round(100 * sc / Math.max(1, all.length)));
+    sv("cmi.core.lesson_status", SLIDES.every((_, k) => slideDone(k)) ? "completed" : "incomplete");
+    try { api.LMSCommit(""); } catch(e){}
+  }
+  function save(){
+    const c = {}; Object.keys(state).forEach(k => { if (k.startsWith("code-")) c[k] = state[k]; });
+    try { localStorage.setItem(CODEKEY, JSON.stringify(c)); } catch(e){}
+    if (compact() !== last){ clearTimeout(timer); timer = setTimeout(commit, 2500); }
+  }
+  function resp(id, f){
+    const [k, j] = id.split("-").map(Number), b = SLIDES[k].blocks[j], ch = SLIDES[k].chapter;
+    const pi = PATTERNS.findIndex(P => P.ch === ch);
+    const ids = chapterSlides(ch).flatMap(interactiveIds).filter(x => {
+      const [a, c] = x.split("-").map(Number); return !["trace", "flowtrace"].includes(SLIDES[a].blocks[c].type); });
+    const iid = (pi >= 0 ? "P" + (pi + 1) : "Start") + "_q" + (ids.indexOf(id) + 1) + "_" + (SLIDES_EN[k].step || "Start") + "_" + b.type;
+    let r;
+    if (b.type === "mcq") r = "abcde"[f.ok ? b.options.findIndex(o => o.ok) : f.opt] || "";
+    else r = (f.ok ? "benar" : "salah") + (f.blanks ? "_kotak" + f.blanks.map(n => n + 1).join("-") : "");
+    if (f.hint) r += "_petunjuk";
+    const n = "cmi.interactions." + (nInt++) + ".";
+    sv(n + "id", iid);
+    sv(n + "type", {mcq:"choice", parsons:"sequencing", fill:"fill-in"}[b.type] || "performance");
+    sv(n + "student_response", r);
+    sv(n + "result", f.ok ? "correct" : "wrong");
+    sv(n + "time", new Date().toTimeString().slice(0, 8));
+    commit();
+  }
+  function finish(){
+    if (finished) return;
+    commit(); finished = true;
+    const sec = Math.round((Date.now() - t0) / 1000), p2 = v => String(v).padStart(2, "0");
+    sv("cmi.core.session_time", `${p2(Math.floor(sec / 3600))}:${p2(Math.floor(sec / 60) % 60)}:${p2(sec % 60)}`);
+    sv("cmi.core.exit", "suspend");
+    try { api.LMSCommit(""); } catch(e){}
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) commit(); });
+  addEventListener("pagehide", finish);
+  addEventListener("beforeunload", finish);
+  return {on:true, save, resp, commit, finish};
+})();
 const attempts = {};   // salah berapa kali per latihan (tidak disimpan)
 const hinted = {};     // petunjuk dibuka sebelum jawaban pertama
 if (!state.first) state.first = {};
@@ -2991,6 +3077,7 @@ if (!state.first) state.first = {};
 function firstResp(id, ok, extra={}){
   if (state.first[id] || state.done[id]) return;
   state.first[id] = Object.assign({ok, at: Date.now()}, hinted[id] ? {hint:true} : {}, extra);
+  LMS.resp(id, state.first[id]);
   save();
 }
 
@@ -3250,7 +3337,7 @@ function itsCard(ch){
   const url = LANG === "en" ? PLAN_URL_EN : PLAN_URL, nm = LANG === "en" ? SKEMA_EN : SKEMA_ID;
   h += `<p class="its-plans">${t("itsPlans")} ${P.skema.map(c => `<a href="${url}${SLUG[c]}.html" target="_blank" rel="noopener">${c} · ${nm[c]}</a>`).join(" ")}</p>`;
   if (st.legacy.length) h += `<p class="its-small">${t("itsLegacy", st.legacy.length)}</p>`;
-  h += `<p class="its-small">${t("itsNote")}</p></div>`;
+  h += `<p class="its-small">${t(LMS.on ? "itsNoteLms" : "itsNote")}</p></div>`;
   return h;
 }
 
@@ -3264,7 +3351,7 @@ function itsAllCard(){
       `<td><button class="its-go" data-go="${chapterSlides(P.ch).at(-1)}">${t("itsGo")}</button></td></tr>`).join("") + `</table>`;
   const weak = rows.filter(r => r.st.got.length && r.st.ratio < 0.8).sort((a, b) => a.st.ratio - b.st.ratio).slice(0, 3);
   h += `<p>${weak.length ? t("itsAllFocus", weak.map(r => esc(r.P.ch)).join(", ")) : t("itsAllGood")}</p>`;
-  return h + `<p class="its-small">${t("itsNote")}</p></div>`;
+  return h + `<p class="its-small">${t(LMS.on ? "itsNoteLms" : "itsNote")}</p></div>`;
 }
 
 function itsHost(){
