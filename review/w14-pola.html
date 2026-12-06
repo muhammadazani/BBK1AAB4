@@ -219,6 +219,38 @@ svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 405px));backgr
 main > .block > p, main > .block > .prompt, .grid2 > div > p{max-width:80ch}
 main > .block > .opts, main > .block > .sent, main > .block > .meanings, main > .block > .fb, main > .block > .note, main > .block > .plans-link, main > .block > .steps4, main > .block > .fillcode, main > .block > .pz{max-width:960px}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation-duration:.01ms !important}}
+
+/* ---------- ringkasan tutor ---------- */
+.its{max-width:960px;margin:28px 0 8px;padding:20px 22px;border-radius:20px;background:var(--surface-2,#F3EDF7);border:1px solid #E8DEF8}
+.its h3{margin:0 0 8px;font-size:20px}
+.its h4{margin:18px 0 8px;font-size:15px;color:#4F378B}
+.its p{margin:6px 0}
+.its-score{font-size:16px}
+.its-part{font-size:14px;color:#49454F}
+.its-verdict{margin:12px 0 4px;padding:10px 14px;border-radius:12px;font-size:15px}
+.its-verdict.strong{background:#D4F4DA;color:#146C2E}
+.its-verdict.almost{background:#FFE6A8;color:#5C4300}
+.its-verdict.weak{background:#F9DEDC;color:#8C1D18}
+.its-skills{display:grid;gap:6px}
+.its-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;background:#fff;border-radius:12px;font-size:15px}
+.its-chip{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.its-chip.strong{background:#D4F4DA;color:#146C2E}
+.its-chip.almost{background:#FFE6A8;color:#7A5900}
+.its-chip.weak{background:#F9DEDC;color:#B3261E}
+.its-chip.none{background:#ECE6F0;color:#625B71}
+.its-hint{font-size:13px;color:#7A5900}
+.its-todo,.its-notes{margin:0;padding-left:20px;display:grid;gap:10px;font-size:15px;line-height:1.5}
+.its-notes{font-size:14px}
+.its-btns{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.its-go{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #6750A4;background:#fff;color:#6750A4;cursor:pointer}
+.its-go:hover{background:#6750A4;color:#fff}
+.its-plans{font-size:14px;margin-top:16px!important}
+.its-plans a{display:inline-block;margin:2px 6px 2px 0;color:#6750A4}
+.its-small{font-size:12.5px;color:#625B71}
+.its-table{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:12px;overflow:hidden}
+.its-table th,.its-table td{padding:8px 10px;text-align:left;border-bottom:1px solid #ECE6F0}
+.its-table th{font-size:13px;color:#625B71;font-weight:600}
+@media (max-width:600px){.its{padding:16px}.its-table td:nth-child(4){display:none}.its-table th:nth-child(4){display:none}}
 </style>
 </head>
 <body>
@@ -2814,6 +2846,28 @@ const UI = {
     streakTip:"Berapa kali berturut-turut kamu benar di percobaan pertama",
     prev:"◀ Sebelumnya", next:"Berikutnya ▶",
     count:(i,n)=>`Slide ${i} dari ${n}`, pct:p=>`${p}% selesai`, doneBadge:"✓ selesai",
+    itsTitle:c=>`Ringkasan ${c}`,
+    itsScore:(a,n)=>`Benar pada percobaan pertama: <b>${a} dari ${n}</b> soal`,
+    itsPartial:(n)=>`Masih ada <b>${n} soal</b> yang belum dicoba. Ringkasan ini akan lengkap setelah semua soal dicoba.`,
+    itsUntried:"Belum dicoba:",
+    itsLegacy:n=>`${n} soal dikerjakan sebelum pencatatan ini aktif, jadi tidak ikut dihitung.`,
+    itsSkills:"Bagian pola ini",
+    itsStrong:"Sudah kuat", itsAlmost:"Hampir", itsWeak:"Perlu diulang", itsNone:"Belum dicoba",
+    itsVerdict:["Sebaiknya ulangi pola ini dulu. Mulai lagi dari slide <b>Lihat</b>, lalu coba lagi soal yang berlabel merah.",
+                "Cukup. Sebelum lanjut, ulangi bagian yang berlabel kuning atau merah.",
+                "Bagus! Kamu siap lanjut ke pola berikutnya."],
+    itsTodo:"Yang perlu dilakukan",
+    itsMistakes:"Kesalahan yang perlu diingat",
+    itsGo:"Buka slide ▶", itsWatch:"Ulangi slide Lihat ▶",
+    itsPlans:"Pelajari polanya di Skema Pemrograman:",
+    itsNote:"Ringkasan ini hanya tersimpan di browser ini dan tidak dikirim ke mana pun. Mengerjakan ulang soal tidak mengubah ringkasan, karena yang dicatat adalah jawaban pertamamu.",
+    itsHinted:"dengan petunjuk",
+    itsAllTitle:"Ringkasan semua pola",
+    itsAllHead:["Pola","Benar pertama kali","Status"],
+    itsAllFocus:list=>`Pola yang paling perlu diulang: <b>${list}</b>.`,
+    itsAllGood:"Semua pola yang sudah kamu coba berstatus kuat. Hebat!",
+    itsAllEmpty:"Belum ada soal yang dicoba. Ringkasan akan muncul di sini setelah kamu mengerjakan soal di setiap pola.",
+    itsSeeEnd:c=>`Ringkasan ${c} ada di slide terakhir pola ini.`,
     firstTry:" · benar di percobaan pertama!", chDone:c=>`🎉 ${c} tuntas!`, allDone:"🏆 Semua pola tuntas!",
     cvLegend:'<span><i style="background:#E8DEF8;border-color:#6750A4"></i>sedang diperiksa</span><span><i style="background:#D4F4DA;border-color:#146C2E"></i>baru ditambahkan</span><span><i style="background:#FFE6A8;border-color:#7A5900"></i>berubah</span><span>angka kecil = indeks</span>',
     flowAria:"Flowchart program", back:"◀ Mundur", step:"Langkah ▶", reset:"Ulang", vars:"Variabel",
@@ -2846,6 +2900,28 @@ const UI = {
     streakTip:"How many times in a row you got it right on the first try",
     prev:"◀ Previous", next:"Next ▶",
     count:(i,n)=>`Slide ${i} of ${n}`, pct:p=>`${p}% done`, doneBadge:"✓ done",
+    itsTitle:c=>`${c} summary`,
+    itsScore:(a,n)=>`Right on the first try: <b>${a} of ${n}</b> questions`,
+    itsPartial:(n)=>`There are still <b>${n} questions</b> you have not tried. This summary will be complete once you have tried them all.`,
+    itsUntried:"Not tried yet:",
+    itsLegacy:n=>`${n} questions were done before this tracking was switched on, so they are not counted.`,
+    itsSkills:"Parts of this pattern",
+    itsStrong:"Strong", itsAlmost:"Almost", itsWeak:"Needs review", itsNone:"Not tried",
+    itsVerdict:["It is best to go over this pattern again. Start again from the <b>Watch</b> slide, then try the red questions again.",
+                "Fair. Before moving on, go over the parts marked yellow or red.",
+                "Well done! You are ready for the next pattern."],
+    itsTodo:"What to do next",
+    itsMistakes:"Mistakes to remember",
+    itsGo:"Open slide ▶", itsWatch:"Replay the Watch slide ▶",
+    itsPlans:"Study the pattern on the Programming Plans site:",
+    itsNote:"This summary is only stored in this browser and is not sent anywhere. Redoing a question does not change the summary, because it records your first answer.",
+    itsHinted:"with a hint",
+    itsAllTitle:"Summary of all patterns",
+    itsAllHead:["Pattern","Right first time","Status"],
+    itsAllFocus:list=>`The patterns that most need review: <b>${list}</b>.`,
+    itsAllGood:"Every pattern you have tried is marked strong. Great work!",
+    itsAllEmpty:"You have not tried any questions yet. The summary will appear here once you work on the questions in each pattern.",
+    itsSeeEnd:c=>`The ${c} summary is on the last slide of this pattern.`,
     firstTry:" · right on the first try!", chDone:c=>`🎉 ${c} complete!`, allDone:"🏆 All patterns complete!",
     cvLegend:'<span><i style="background:#E8DEF8;border-color:#6750A4"></i>being checked</span><span><i style="background:#D4F4DA;border-color:#146C2E"></i>just added</span><span><i style="background:#FFE6A8;border-color:#7A5900"></i>changed</span><span>small number = index</span>',
     flowAria:"Program flowchart", back:"◀ Back", step:"Step ▶", reset:"Reset", vars:"Variables",
@@ -2903,10 +2979,18 @@ function setLang(l){
    MESIN SLIDE
    ===================================================================== */
 const STORE = "alpro-review-pola-w14-v3";
-let state = {cur:0, done:{}, xp:0, streak:0, best:0};
+let state = {cur:0, done:{}, xp:0, streak:0, best:0, first:{}};
 try { state = Object.assign(state, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch(e){}
 function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
 const attempts = {};   // salah berapa kali per latihan (tidak disimpan)
+const hinted = {};     // petunjuk dibuka sebelum jawaban pertama
+if (!state.first) state.first = {};
+/* Respons pertama per soal: {ok, hint?, opt?, blanks?, at}. Hanya dicatat sekali. */
+function firstResp(id, ok, extra={}){
+  if (state.first[id] || state.done[id]) return;
+  state.first[id] = Object.assign({ok, at: Date.now()}, hinted[id] ? {hint:true} : {}, extra);
+  save();
+}
 
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -2931,8 +3015,9 @@ function chapterDone(c){ return chapterSlides(c).every(slideDone); }
 const chapters = () => [...new Set(SLIDES.map(s=>s.chapter))];
 
 /* ---------- gamifikasi ---------- */
-function wrong(id){ attempts[id] = (attempts[id]||0) + 1; if (state.streak){ state.streak = 0; save(); refreshStats(); } }
+function wrong(id, extra){ firstResp(id, false, extra); attempts[id] = (attempts[id]||0) + 1; if (state.streak){ state.streak = 0; save(); refreshStats(); } }
 function markDone(id, opts={}){
+  if (!opts.noBonus) firstResp(id, true);
   const first = !state.done[id];
   const clean = !attempts[id];
   const ch = SLIDES[+id.split("-")[0]].chapter;
@@ -2945,9 +3030,11 @@ function markDone(id, opts={}){
     bump("#xp"); if (clean && !opts.noBonus) bump("#streak");
   }
   confetti(first ? 90 : 40);
-  refreshChrome();
+  refreshChrome(); refreshITS();
   if (first && !chWasDone && chapterDone(ch) && PATTERNS.some(p=>p.ch===ch)){
     setTimeout(()=>{ confetti(260, true); toast(t("chDone", ch), true); }, 650);
+    const last = chapterSlides(ch).at(-1);
+    if (state.cur !== last) setTimeout(()=>toast(t("itsSeeEnd", ch)), 2700);
   }
   if (first && SLIDES.every((_,k)=>slideDone(k))) setTimeout(()=>{ confetti(400, true); toast(t("allDone"), true); }, 1400);
 }
@@ -3025,6 +3112,7 @@ function render(){
   main.querySelectorAll("pre[data-hl]").forEach(p => p.innerHTML = hl(p.textContent));
   refreshChrome();
   if (s.blocks.some(b=>b.type==="write")) Py.warm();
+  if (itsHost()){ const d = document.createElement("div"); d.id = "its"; main.appendChild(d); refreshITS(); }
 }
 
 function fbox(el){ const d = document.createElement("div"); d.className="fb"; el.appendChild(d);
@@ -3060,6 +3148,136 @@ function varsHTML(vars, prev, first){
     return `<div class="cv-row ${chg ? "chg" : ""} ${simple ? "" : "cv-big"}"><div class="cv-n">${esc(n)}</div><div class="cv-val">${cvVal(v)}</div></div>`;
   }).join("");
 }
+
+
+/* =====================================================================
+   TUTOR: ringkasan per pola dari respons pertama (berbasis aturan, lokal)
+   ===================================================================== */
+const SKILL_OF = {Spot:"spot", Predict:"predict", Arrange:"build", Complete:"build", Write:"write"};
+const SKILLS = {
+  id: {
+    spot:   {name:"Mengenali pola di soal",
+             tip:"Baca lagi slide <b>Konsep</b>. Lalu cari kata di soal yang menunjukkan pola ini, dan tanyakan: apa input, proses, dan outputnya?"},
+    predict:{name:"Membaca kode dan menebak hasilnya",
+             tip:"Jalankan lagi slide <b>Lihat</b> langkah demi langkah. Sebelum menekan Langkah, tebak dulu isi setiap variabel, lalu cocokkan."},
+    build:  {name:"Menyusun dan melengkapi kode",
+             tip:"Ingat urutan bagian pola: apa yang disiapkan <b>sebelum</b>, apa yang terjadi <b>di dalam</b> kondisi atau perulangan, dan apa yang ditampilkan <b>sesudahnya</b>. Perhatikan juga indentasinya."},
+    write:  {name:"Menulis program sendiri",
+             tip:"Mulai dari kerangka di slide <b>Lengkapi</b>, lalu ubah sesuai soal. Bandingkan baris <i>Diharapkan</i> dan <i>Hasilmu</i> di tabel untuk menemukan bedanya."}
+  },
+  en: {
+    spot:   {name:"Spotting the pattern in a problem",
+             tip:"Read the <b>Concept</b> slide again. Then look for the words in the problem that point to this pattern, and ask: what are the input, the process and the output?"},
+    predict:{name:"Reading code and predicting the result",
+             tip:"Replay the <b>Watch</b> slide step by step. Before pressing Step, guess the value of each variable, then check."},
+    build:  {name:"Arranging and completing code",
+             tip:"Remember the order of the pattern's parts: what is set up <b>before</b>, what happens <b>inside</b> the condition or loop, and what is displayed <b>after</b>. Watch the indentation too."},
+    write:  {name:"Writing the program yourself",
+             tip:"Start from the template on the <b>Complete</b> slide, then change it to fit the problem. Compare the <i>Expected</i> and <i>Your output</i> rows in the table to find the difference."}
+  }
+};
+const strip = h => String(h).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+function itsItems(ch){
+  const out = [];
+  chapterSlides(ch).forEach(k => {
+    const sk = SKILL_OF[SLIDES_EN[k].step]; if (!sk) return;
+    SLIDES[k].blocks.forEach((b, j) => {
+      if (["html","map","trace","flowtrace"].includes(b.type)) return;
+      const id = `${k}-${j}`, f = state.first[id];
+      out.push({id, k, b, sk, f, legacy: !f && !!state.done[id],
+                score: f ? (f.ok ? (f.hint ? 0.5 : 1) : 0) : null});
+    });
+  });
+  return out;
+}
+function itsStats(ch){
+  const items = itsItems(ch), got = items.filter(x => x.f);
+  const sum = got.reduce((a, x) => a + x.score, 0);
+  return {items, got, ratio: got.length ? sum / got.length : null,
+          right: got.filter(x => x.f.ok).length,
+          untried: items.filter(x => !x.f && !x.legacy), legacy: items.filter(x => x.legacy)};
+}
+const level = r => r === null ? "none" : r >= 0.99 ? "strong" : r >= 0.5 ? "almost" : "weak";
+const chip = lv => `<span class="its-chip ${lv}">${t({strong:"itsStrong", almost:"itsAlmost", weak:"itsWeak", none:"itsNone"}[lv])}</span>`;
+
+function itsCard(ch){
+  const P = PATTERNS.find(p => p.ch === ch); if (!P) return "";
+  const S = SKILLS[LANG] || SKILLS.id, st = itsStats(ch);
+  const watch = chapterSlides(ch).find(k => SLIDES_EN[k].step === "Watch");
+  let h = `<div class="its"><h3>${t("itsTitle", esc(ch))}</h3>`;
+  if (st.got.length) h += `<p class="its-score">${t("itsScore", st.right, st.got.length)}</p>`;
+  if (st.untried.length){
+    h += `<p class="its-part">${t("itsPartial", st.untried.length)} ${t("itsUntried")} ` +
+         [...new Set(st.untried.map(x => x.k))].map(k => `<button class="its-go" data-go="${k}">${esc(SLIDES[k].title)}</button>`).join(" ") + `</p>`;
+  }
+  if (st.got.length){
+    h += `<div class="its-verdict ${level(st.ratio)}">${t("itsVerdict")[st.ratio >= 0.8 ? 2 : st.ratio >= 0.5 ? 1 : 0]}</div>`;
+    // per bagian
+    h += `<h4>${t("itsSkills")}</h4><div class="its-skills">`;
+    const todo = [];
+    ["spot","predict","build","write"].forEach(sk => {
+      const xs = st.items.filter(x => x.sk === sk), g = xs.filter(x => x.f);
+      const r = g.length ? g.reduce((a, x) => a + x.score, 0) / g.length : null, lv = level(r);
+      const hint = g.some(x => x.f.ok && x.f.hint) ? ` <span class="its-hint">(${t("itsHinted")})</span>` : "";
+      h += `<div class="its-row"><span>${S[sk].name}${hint}</span>${chip(lv)}</div>`;
+      if (lv === "weak" || lv === "almost"){
+        const miss = g.find(x => x.score < 1);
+        let btns = `<button class="its-go" data-go="${miss.k}">${t("itsGo")}</button>`;
+        if (sk === "predict" && watch !== undefined) btns = `<button class="its-go" data-go="${watch}">${t("itsWatch")}</button> ` + btns;
+        todo.push({lv, html: `<li>${chip(lv)} <b>${S[sk].name}.</b> ${S[sk].tip}<div class="its-btns">${btns}</div></li>`});
+      }
+    });
+    h += `</div>`;
+    if (todo.length){
+      todo.sort((a, b) => (a.lv === "weak" ? 0 : 1) - (b.lv === "weak" ? 0 : 1));
+      h += `<h4>${t("itsTodo")}</h4><ul class="its-todo">${todo.map(x => x.html).join("")}</ul>`;
+    }
+    // kesalahan spesifik dari jawaban pertama
+    const notes = [];
+    st.got.filter(x => !x.f.ok).forEach(x => {
+      const ttl = `<b>${esc(SLIDES[x.k].title)}:</b> `;
+      if (x.b.type === "mcq" && x.f.opt !== undefined && x.b.options[x.f.opt])
+        notes.push(ttl + `<i>${esc(strip(x.b.options[x.f.opt].t))}</i> · ${x.b.options[x.f.opt].why}`);
+      else if (x.b.type === "fill" && x.f.blanks && x.f.blanks.length)
+        notes.push(ttl + x.f.blanks.map(n => x.b.blanks[n] && x.b.blanks[n].hint).filter(Boolean).join(" "));
+      else if (x.b.tip) notes.push(ttl + x.b.tip);
+    });
+    if (notes.length) h += `<h4>${t("itsMistakes")}</h4><ul class="its-notes">${notes.slice(0, 3).map(n => `<li>${n}</li>`).join("")}</ul>`;
+  }
+  const url = LANG === "en" ? PLAN_URL_EN : PLAN_URL, nm = LANG === "en" ? SKEMA_EN : SKEMA_ID;
+  h += `<p class="its-plans">${t("itsPlans")} ${P.skema.map(c => `<a href="${url}${SLUG[c]}.html" target="_blank" rel="noopener">${c} · ${nm[c]}</a>`).join(" ")}</p>`;
+  if (st.legacy.length) h += `<p class="its-small">${t("itsLegacy", st.legacy.length)}</p>`;
+  h += `<p class="its-small">${t("itsNote")}</p></div>`;
+  return h;
+}
+
+function itsAllCard(){
+  const rows = PATTERNS.map(P => ({P, st: itsStats(P.ch)}));
+  let h = `<div class="its"><h3>${t("itsAllTitle")}</h3>`;
+  if (!rows.some(r => r.st.got.length)) return h + `<p>${t("itsAllEmpty")}</p></div>`;
+  const H = t("itsAllHead");
+  h += `<table class="its-table"><tr><th>${H[0]}</th><th>${H[1]}</th><th>${H[2]}</th><th></th></tr>` +
+    rows.map(({P, st}) => `<tr><td><b>${esc(P.ch)}</b> · ${esc(P.name)}</td><td>${st.got.length ? `${st.right}/${st.got.length}` : "–"}</td><td>${chip(level(st.ratio))}</td>` +
+      `<td><button class="its-go" data-go="${chapterSlides(P.ch).at(-1)}">${t("itsGo")}</button></td></tr>`).join("") + `</table>`;
+  const weak = rows.filter(r => r.st.got.length && r.st.ratio < 0.8).sort((a, b) => a.st.ratio - b.st.ratio).slice(0, 3);
+  h += `<p>${weak.length ? t("itsAllFocus", weak.map(r => esc(r.P.ch)).join(", ")) : t("itsAllGood")}</p>`;
+  return h + `<p class="its-small">${t("itsNote")}</p></div>`;
+}
+
+function itsHost(){
+  const s = SLIDES[state.cur], cs = chapterSlides(s.chapter);
+  if (PATTERNS.some(p => p.ch === s.chapter) && cs.at(-1) === state.cur) return () => itsCard(s.chapter);
+  if (s.chapter === chapters().at(-1)) return itsAllCard;
+  return null;
+}
+function refreshITS(){
+  const el = $("#its"), f = itsHost();
+  if (el && f) el.innerHTML = f();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".its-go"); if (b) go(+b.dataset.go);
+});
 
 const RENDER = {
   html(el, b){ el.innerHTML = b.html; },
@@ -3159,7 +3377,7 @@ const RENDER = {
           btn.classList.remove("dim"); btn.classList.add("ok");
           show("ok", "✓ " + o.why); markDone(id);
         } else {
-          btn.classList.add("bad"); wrong(id);
+          btn.classList.add("bad"); wrong(id, {opt:k}); refreshITS();
           show("bad", "✗ " + o.why + ` <i>${t("tryOther")}</i>`);
         }
       };
@@ -3188,7 +3406,7 @@ const RENDER = {
         if (found === keys.length){ show("ok", t("kwAll")); markDone(id); }
         else show("info", t("kwSome", found, keys.length));
       } else {
-        wrong(id);
+        wrong(id); refreshITS();
         w.classList.remove("miss"); void w.offsetWidth; w.classList.add("miss");
         setTimeout(()=>w.classList.remove("miss"), 500);
         show("bad", t("kwWrong", esc(w.textContent)));
@@ -3262,7 +3480,7 @@ const RENDER = {
         const rows = el.querySelectorAll('[data-c="ans"] .pl');
         const bad = ans.find(o=>o.why);
         if (bad){
-          wrong(id); rows[ans.indexOf(bad)].classList.add("badline");
+          wrong(id); refreshITS(); rows[ans.indexOf(bad)].classList.add("badline");
           show("bad", t("lineWrong", ans.indexOf(bad)+1, bad.why)); return;
         }
         if (ans.length < b.lines.length){ show("bad", t("tooShort", ans.length)); return; }
@@ -3271,7 +3489,7 @@ const RENDER = {
           rows.forEach(r=>r.classList.add("goodline"));
           show("ok", t("pzOk")); markDone(id);
         } else {
-          wrong(id); rows[firstWrong].classList.add("badline");
+          wrong(id); refreshITS(); rows[firstWrong].classList.add("badline");
           show("bad", t("orderWrong", firstWrong+1));
         }
       }
@@ -3291,6 +3509,7 @@ const RENDER = {
       const a = e.target.dataset.a; if(!a) return;
       const ins = [...el.querySelectorAll("input")];
       if (a==="hint"){
+        hinted[id] = true;
         const wrongIn = ins.find(x => !b.blanks[x.dataset.b].accept.some(acc=>norm(acc)===norm(x.value)));
         const tg = wrongIn || ins[hintIdx++ % ins.length];
         show("info", t("hintFor", (+tg.dataset.b)+1, b.blanks[tg.dataset.b].hint)); tg.focus(); return;
@@ -3301,7 +3520,7 @@ const RENDER = {
         x.classList.toggle("ok", good); x.classList.toggle("bad", !good); if(!good) okAll = false;
       });
       if (okAll){ show("ok", t("fillOk") + (b.explain||"")); markDone(id); }
-      else { wrong(id); show("bad", t("fillBad")); }
+      else { wrong(id, {blanks: ins.filter(x=>x.classList.contains("bad")).map(x=>+x.dataset.b)}); show("bad", t("fillBad")); refreshITS(); }
     });
     el.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.tagName==="INPUT"){ el.querySelector('[data-a="check"]').click(); }});
   },
@@ -3338,7 +3557,7 @@ const RENDER = {
         $(".resbox", el).innerHTML = `<table class="res"><tr><th>${isCall?t("thCall"):"Input"}</th><th>${t("thExp")}</th><th>${t("thGot")}</th><th></th></tr>${
           res.map(r=>`<tr class="${r.pass?'pass':'fail'}"><td><pre>${esc(r.input)}</pre></td><td><pre>${esc(r.exp)}</pre></td><td><pre>${esc(r.got)}${r.err?`<span style="color:var(--bad)">${r.got?"\n":""}${esc(r.err)}</span>`:""}</pre></td><td>${r.pass?"✓":"✗"}</td></tr>`).join("")}</table>`;
         if (pass === res.length){ show("ok", t("allPass", res.length)); markDone(id); }
-        else { wrong(id); show("bad", t("somePass", pass, res.length) + (b.tip||"")); }
+        else { wrong(id); refreshITS(); show("bad", t("somePass", pass, res.length) + (b.tip||"")); }
         el.querySelector('[data-a="sol"]').style.display = "";
       } catch(err){
         show("bad", esc(err.message || String(err)));
