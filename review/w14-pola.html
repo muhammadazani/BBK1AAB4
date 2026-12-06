@@ -187,6 +187,34 @@ svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 405px));backgr
 .langsw{display:inline-flex;border:1px solid var(--line-s);border-radius:999px;padding:2px;background:#fff}
 .langsw button{border:0;background:transparent;color:var(--muted);font:600 12.5px var(--font);border-radius:999px;padding:3px 11px;cursor:pointer}
 .langsw button[aria-pressed="true"]{background:#E8DEF8;color:#1D192B}
+.cvars{margin-top:4px;font-family:var(--mono);font-size:13.5px}
+.cv-row{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:5px 6px;min-width:0}
+.cv-row:first-child{border-top:0}
+.cv-row.chg{background:#FFE6A8;border-radius:8px}
+.cv-n{color:#4F378B;flex:0 0 32%;min-width:0;word-break:break-word;padding-top:1px}
+.cv-big .cv-n{padding-top:6px}
+.cv-val{flex:1;min-width:0;color:#7D2950;word-break:break-all}
+.cv-seq{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.cv-c{display:flex;flex-direction:column;align-items:center}
+.cv-cell{min-width:38px;height:30px;line-height:27px;padding:0 6px;border:1.5px solid #CAC4D0;background:#fff;border-radius:8px;text-align:center;white-space:nowrap;color:var(--ink);transition:background .2s,border-color .2s}
+.cv-str .cv-cell{min-width:28px}
+.cv-cell.cur{background:#E8DEF8;border-color:#6750A4;color:#21005D;font-weight:600}
+.cv-cell.new{background:#D4F4DA;border-color:#146C2E;color:#0B3D1A;font-weight:600}
+.cv-cell.hl{background:#FFE6A8;border-color:#7A5900}
+.cv-idx{font-size:10.5px;color:#79747E;line-height:1.5}
+.cv-tuple .cv-cell{border-style:dashed;border-color:#79747E;background:#F7F2FA}
+.cv-par{font-size:22px;line-height:28px;color:#79747E}
+.cv-empty{color:#79747E}
+.cv-dict{display:flex;flex-direction:column;gap:4px}
+.cv-pair{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1.5px solid #CAC4D0;background:#fff;border-radius:8px;padding:3px 10px;transition:background .2s,border-color .2s}
+.cv-pair.new{background:#D4F4DA;border-color:#146C2E}
+.cv-pair.hl{background:#FFE6A8;border-color:#7A5900}
+.cv-k{color:#4F378B;font-weight:600}.cv-v{color:#7D2950;font-weight:600}.cv-arr{color:#6750A4}
+.cv-probe{display:inline-block;font-size:12px;background:#EADDFF;border-radius:999px;padding:2px 10px;margin:0 0 6px;color:#21005D}
+.cv-probe.hit{background:#D4F4DA;color:#0B3D1A}.cv-probe.miss{background:#F9DEDC;color:#410E0B}
+.cv-none{color:#A59FAD;padding:4px 6px}
+.cvlegend{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cvlegend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid;vertical-align:-2px;margin-right:4px}
 /* lebar: area konten 1280px, tetapi teks dan latihan satu kolom tetap nyaman dibaca */
 main > .block > p, main > .block > .prompt, .grid2 > div > p{max-width:80ch}
 main > .block > .opts, main > .block > .sent, main > .block > .meanings, main > .block > .fb, main > .block > .note, main > .block > .plans-link, main > .block > .steps4, main > .block > .fillcode, main > .block > .pz{max-width:960px}
@@ -894,7 +922,7 @@ for x in data:
 ]},
 
 { chapter:"Pola 4", step:"Lihat", title:"Jalankan pelan-pelan: mencari nilai terbesar", blocks:[
-  {type:"trace", prompt:"Perhatikan <code>terbesar</code> hanya berubah jika ada data yang <b>lebih besar</b> dari isinya sekarang.",
+  {type:"trace", prompt:"Kotak <b>ungu</b> adalah data yang sedang diperiksa. Perhatikan <code>terbesar</code> hanya berubah jika ada data yang <b>lebih besar</b> dari isinya sekarang.",
    code:`data = [4, 9, 2, 11, 7]
 terbesar = data[0]
 for x in data:
@@ -902,68 +930,46 @@ for x in data:
         terbesar = x
 print(terbesar)`,
    steps:[
-    {line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"Ada lima data."},
-    {line:2, vars:{data:"[4, 9, 2, 11, 7]", terbesar:"4"}, note:"Anggap data pertama sebagai yang terbesar <b>sementara</b>."},
-    {line:3, vars:{terbesar:"4", x:"4"}, note:"Putaran 1: <code>x = 4</code>."},
-    {line:4, vars:{terbesar:"4", x:"4"}, note:"<code>4 > 4</code>? Tidak. <code>terbesar</code> tetap."},
-    {line:3, vars:{terbesar:"4", x:"9"}, note:"Putaran 2: <code>x = 9</code>."},
-    {line:4, vars:{terbesar:"4", x:"9"}, note:"<code>9 > 4</code>? Ya."},
-    {line:5, vars:{terbesar:"9", x:"9"}, note:"Juara baru: <code>terbesar</code> menjadi 9."},
-    {line:3, vars:{terbesar:"9", x:"2"}, note:"Putaran 3: <code>x = 2</code>."},
-    {line:4, vars:{terbesar:"9", x:"2"}, note:"<code>2 > 9</code>? Tidak."},
-    {line:3, vars:{terbesar:"9", x:"11"}, note:"Putaran 4: <code>x = 11</code>."},
-    {line:4, vars:{terbesar:"9", x:"11"}, note:"<code>11 > 9</code>? Ya."},
-    {line:5, vars:{terbesar:"11", x:"11"}, note:"Juara baru: <code>terbesar</code> menjadi 11."},
-    {line:3, vars:{terbesar:"11", x:"7"}, note:"Putaran 5: <code>x = 7</code>."},
-    {line:4, vars:{terbesar:"11", x:"7"}, note:"<code>7 > 11</code>? Tidak."},
-    {line:6, vars:{terbesar:"11", x:"7"}, out:"11", note:"Semua data sudah dibandingkan. Yang tersisa di <code>terbesar</code> adalah nilai terbesar."}
+    {line:1, vars:{data:{list:[4, 9, 2, 11, 7]}}, note:"Ada lima data. Angka kecil di bawah kotak adalah <b>indeksnya</b>, dimulai dari 0."},
+    {line:2, vars:{data:{list:[4, 9, 2, 11, 7], hl:[0]}, terbesar:"4"}, note:"Anggap data pertama (indeks 0) sebagai yang terbesar <b>sementara</b>."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:0}, terbesar:"4", x:"4"}, note:"Putaran 1: <code>x</code> berisi data indeks 0, yaitu 4."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:0}, terbesar:"4", x:"4"}, note:"<code>4 > 4</code>? Tidak. <code>terbesar</code> tetap."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:1}, terbesar:"4", x:"9"}, note:"Putaran 2: kotak ungu pindah ke indeks 1. <code>x = 9</code>."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:1}, terbesar:"4", x:"9"}, note:"<code>9 > 4</code>? Ya."},
+    {line:5, vars:{data:{list:[4, 9, 2, 11, 7], cur:1}, terbesar:"9", x:"9"}, note:"Juara baru: <code>terbesar</code> menjadi 9."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:2}, terbesar:"9", x:"2"}, note:"Putaran 3: <code>x = 2</code>."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:2}, terbesar:"9", x:"2"}, note:"<code>2 > 9</code>? Tidak."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:3}, terbesar:"9", x:"11"}, note:"Putaran 4: <code>x = 11</code>."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:3}, terbesar:"9", x:"11"}, note:"<code>11 > 9</code>? Ya."},
+    {line:5, vars:{data:{list:[4, 9, 2, 11, 7], cur:3}, terbesar:"11", x:"11"}, note:"Juara baru: <code>terbesar</code> menjadi 11."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:4}, terbesar:"11", x:"7"}, note:"Putaran 5: <code>x = 7</code>, data terakhir."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:4}, terbesar:"11", x:"7"}, note:"<code>7 > 11</code>? Tidak."},
+    {line:6, vars:{data:{list:[4, 9, 2, 11, 7], hl:[3]}, terbesar:"11", x:"7"}, out:"11", note:"Semua kotak sudah diperiksa. Yang tersisa di <code>terbesar</code> adalah 11, yaitu data di indeks 3. List <code>data</code> sendiri tidak berubah."}
    ]}
 ]},
 
-{ chapter:"Pola 4", step:"Flowchart", title:"Lihat di flowchart: if di dalam perulangan", blocks:[
-  {type:"flowtrace", prompt:`Kode di kiri, flowchart di kanan, keduanya untuk program yang sama. Tekan <b>Langkah ▶</b>. Kotak <b>kuning</b> adalah langkah yang sedang dijalankan, panah yang bergerak adalah jalan yang sedang dilewati, dan jalur <b>ungu</b> adalah jalan yang sudah dilewati.`,
-   code:`data = [4, 9, 2, 11, 7]
-terbesar = data[0]
-for x in data:
-    if x > terbesar:
-        terbesar = x
-print(terbesar)`,
-   flow:{w:480, h:625, nodes:[
-     {id:"start", t:"term", x:220, y:30, label:"Mulai"},
-     {id:"p1", t:"proc", x:220, y:90, w:210, label:"data = [4, 9, 2, 11, 7]"},
-     {id:"p2", t:"proc", x:220, y:150, label:"terbesar = data[0]"},
-     {id:"d1", t:"dec", x:220, y:245, h:84, label:"masih ada x\nberikutnya?"},
-     {id:"d2", t:"dec", x:220, y:360, label:"x > terbesar?"},
-     {id:"p3", t:"proc", x:220, y:455, label:"terbesar = x"},
-     {id:"out", t:"io", x:220, y:535, label:"print(terbesar)"},
-     {id:"end", t:"term", x:220, y:595, label:"Selesai"}],
-    edges:[
-     {from:"start", to:"p1"}, {from:"p1", to:"p2"}, {from:"p2", to:"d1"},
-     {from:"d1", to:"d2", label:"True"},
-     {from:"d2", to:"p3", label:"True"},
-     {from:"d2", to:"d1", fa:"left", ta:"left", via:[[50,360],[50,245]], label:"False"},
-     {from:"p3", to:"d1", fa:"left", ta:"left", via:[[50,455],[50,245]]},
-     {from:"d1", to:"out", fa:"right", ta:"right", via:[[425,245],[425,535]], label:"False"},
-     {from:"out", to:"end"}]},
+{ chapter:"Pola 4", step:"Visualisasi", title:"Lihat isi list: menyaring ke list baru", blocks:[
+  {type:"trace", prompt:"Tekan <b>Langkah ▶</b>. Di kanan, setiap list digambar sebagai deretan kotak. Kotak <b>ungu</b> adalah data yang sedang diperiksa, kotak <b>hijau</b> adalah data yang baru masuk ke list baru.",
+   code:`suhu = [31, 25, 33, 28]
+panas = []
+for s in suhu:
+    if s > 30:
+        panas.append(s)
+print(panas)`,
    steps:[
-    {node:"start", line:null, vars:{}, note:"Mulai."},
-    {node:"p1", line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"Ada lima data."},
-    {node:"p2", line:2, vars:{terbesar:"4"}, note:"Data pertama dianggap terbesar <b>sementara</b>."},
-    {node:"d1", line:3, vars:{terbesar:"4", x:"4"}, note:"Pertanyaan perulangan: masih ada x? Ada, <code>x = 4</code>."},
-    {node:"d2", line:4, vars:{terbesar:"4", x:"4"}, note:"Pertanyaan kedua ada <b>di dalam</b> lingkaran: <code>4 > 4</code>? <b>False</b>."},
-    {node:"d1", line:3, vars:{terbesar:"4", x:"9"}, note:"Jalan False langsung kembali ke atas tanpa mengubah apa pun. <code>x = 9</code>."},
-    {node:"d2", line:4, vars:{terbesar:"4", x:"9"}, note:"<code>9 > 4</code>? <b>True</b>."},
-    {node:"p3", line:5, vars:{terbesar:"9", x:"9"}, note:"Juara baru: <code>terbesar</code> menjadi 9."},
-    {node:"d1", line:3, vars:{terbesar:"9", x:"2"}, note:"Kembali ke atas. <code>x = 2</code>."},
-    {node:"d2", line:4, vars:{terbesar:"9", x:"2"}, note:"<code>2 > 9</code>? <b>False</b>."},
-    {node:"d1", line:3, vars:{terbesar:"9", x:"11"}, note:"<code>x = 11</code>."},
-    {node:"d2", line:4, vars:{terbesar:"9", x:"11"}, note:"<code>11 > 9</code>? <b>True</b>."},
-    {node:"p3", line:5, vars:{terbesar:"11", x:"11"}, note:"Juara baru: 11."},
-    {node:"d1", line:3, vars:{terbesar:"11", x:"7"}, note:"<code>x = 7</code>, data terakhir."},
-    {node:"d2", line:4, vars:{terbesar:"11", x:"7"}, note:"<code>7 > 11</code>? <b>False</b>."},
-    {node:"d1", line:3, vars:{terbesar:"11", x:"7"}, note:"Masih ada x? <b>Tidak</b>. Keluar lewat jalan False."},
-    {node:"out", line:6, vars:{terbesar:"11", x:"7"}, out:"11", note:"Cetak hasilnya sekali."},
-    {node:"end", line:null, vars:{terbesar:"11", x:"7"}, note:"Selesai. Lingkaran besar adalah perulangan <code>for</code>, dan belah ketupat kedua adalah <code>if</code> di dalamnya. Kedua jalan dari if (True dan False) sama-sama kembali ke atas."}
+    {line:1, vars:{suhu:{list:[31, 25, 33, 28]}}, note:"Ada empat data suhu, dengan indeks 0 sampai 3."},
+    {line:2, vars:{suhu:{list:[31, 25, 33, 28]}, panas:{list:[]}}, note:"List baru <code>panas</code> dimulai <b>kosong</b>. Hasil saringan akan masuk ke sini."},
+    {line:3, vars:{suhu:{list:[31, 25, 33, 28], cur:0}, panas:{list:[]}, s:"31"}, note:"Putaran 1: kotak ungu menunjuk indeks 0, jadi <code>s = 31</code>."},
+    {line:4, vars:{suhu:{list:[31, 25, 33, 28], cur:0}, panas:{list:[]}, s:"31"}, note:"<code>31 > 30</code>? Ya."},
+    {line:5, vars:{suhu:{list:[31, 25, 33, 28], cur:0}, panas:{list:[31], new:[0]}, s:"31"}, note:"<code>append</code> menambahkan 31 di <b>ujung</b> list <code>panas</code>. Kotak hijau berarti baru ditambahkan."},
+    {line:3, vars:{suhu:{list:[31, 25, 33, 28], cur:1}, panas:{list:[31]}, s:"25"}, note:"Putaran 2: <code>s = 25</code>."},
+    {line:4, vars:{suhu:{list:[31, 25, 33, 28], cur:1}, panas:{list:[31]}, s:"25"}, note:"<code>25 > 30</code>? Tidak. Baris append dilompati, <code>panas</code> tidak berubah."},
+    {line:3, vars:{suhu:{list:[31, 25, 33, 28], cur:2}, panas:{list:[31]}, s:"33"}, note:"Putaran 3: <code>s = 33</code>."},
+    {line:4, vars:{suhu:{list:[31, 25, 33, 28], cur:2}, panas:{list:[31]}, s:"33"}, note:"<code>33 > 30</code>? Ya."},
+    {line:5, vars:{suhu:{list:[31, 25, 33, 28], cur:2}, panas:{list:[31, 33], new:[1]}, s:"33"}, note:"33 masuk di ujung list, sesudah 31. Indeksnya 1."},
+    {line:3, vars:{suhu:{list:[31, 25, 33, 28], cur:3}, panas:{list:[31, 33]}, s:"28"}, note:"Putaran 4: <code>s = 28</code>, data terakhir."},
+    {line:4, vars:{suhu:{list:[31, 25, 33, 28], cur:3}, panas:{list:[31, 33]}, s:"28"}, note:"<code>28 > 30</code>? Tidak."},
+    {line:6, vars:{suhu:{list:[31, 25, 33, 28]}, panas:{list:[31, 33]}, s:"28"}, out:"[31, 33]", note:"Selesai. List <code>suhu</code> tetap utuh, dan hasil saringan ada di list baru <code>panas</code>."}
    ]}
 ]},
 
@@ -1109,15 +1115,15 @@ for h in kata:
     hasil = h + hasil
 print(hasil)`,
    steps:[
-    {line:1, vars:{kata:'"abc"'}, note:"Kata yang akan dibalik."},
-    {line:2, vars:{kata:'"abc"', hasil:'""'}, note:"Mulai dari teks kosong."},
-    {line:3, vars:{hasil:'""', h:'"a"'}, note:"Putaran 1: <code>h = \"a\"</code>."},
-    {line:4, vars:{hasil:'"a"', h:'"a"'}, note:"<code>\"a\" + \"\"</code> menjadi \"a\"."},
-    {line:3, vars:{hasil:'"a"', h:'"b"'}, note:"Putaran 2: <code>h = \"b\"</code>."},
-    {line:4, vars:{hasil:'"ba"', h:'"b"'}, note:"<code>\"b\" + \"a\"</code> menjadi \"ba\". Huruf baru masuk di <b>depan</b>."},
-    {line:3, vars:{hasil:'"ba"', h:'"c"'}, note:"Putaran 3: <code>h = \"c\"</code>."},
-    {line:4, vars:{hasil:'"cba"', h:'"c"'}, note:"<code>\"c\" + \"ba\"</code> menjadi \"cba\"."},
-    {line:5, vars:{hasil:'"cba"', h:'"c"'}, out:"cba", note:"Jika baris 4 ditulis <code>hasil = hasil + h</code>, hasilnya kembali \"abc\". Urutan penjumlahan teks menentukan hasilnya."}
+    {line:1, vars:{kata:{str:"abc"}}, note:"Kata yang akan dibalik. String juga berupa deretan kotak berindeks, satu huruf per kotak."},
+    {line:2, vars:{kata:{str:"abc"}, hasil:{str:""}}, note:"Mulai dari teks kosong."},
+    {line:3, vars:{kata:{str:"abc", cur:0}, hasil:{str:""}, h:'"a"'}, note:"Putaran 1: <code>h</code> berisi huruf indeks 0, yaitu \"a\"."},
+    {line:4, vars:{kata:{str:"abc", cur:0}, hasil:{str:"a", new:[0]}, h:'"a"'}, note:"<code>\"a\" + \"\"</code> menjadi \"a\"."},
+    {line:3, vars:{kata:{str:"abc", cur:1}, hasil:{str:"a"}, h:'"b"'}, note:"Putaran 2: <code>h = \"b\"</code>."},
+    {line:4, vars:{kata:{str:"abc", cur:1}, hasil:{str:"ba", new:[0]}, h:'"b"'}, note:"<code>\"b\" + \"a\"</code> menjadi \"ba\". Huruf baru (hijau) masuk di <b>depan</b>, di indeks 0."},
+    {line:3, vars:{kata:{str:"abc", cur:2}, hasil:{str:"ba"}, h:'"c"'}, note:"Putaran 3: <code>h = \"c\"</code>."},
+    {line:4, vars:{kata:{str:"abc", cur:2}, hasil:{str:"cba", new:[0]}, h:'"c"'}, note:"<code>\"c\" + \"ba\"</code> menjadi \"cba\"."},
+    {line:5, vars:{kata:{str:"abc"}, hasil:{str:"cba"}, h:'"c"'}, out:"cba", note:"Jika baris 4 ditulis <code>hasil = hasil + h</code>, huruf baru masuk di belakang dan hasilnya kembali \"abc\". Urutan penjumlahan teks menentukan hasilnya."}
    ]}
 ]},
 
@@ -1236,22 +1242,35 @@ print(x)</pre>
    ]}
 ]},
 
-{ chapter:"Pola 6", step:"Lihat", title:"Jalankan pelan-pelan: memanggil fungsi", blocks:[
-  {type:"trace", prompt:"Perhatikan ke mana Python melompat saat fungsi dipanggil, dan apa yang terjadi saat <code>return</code>.",
-   code:`def luas(p, l):
-    hasil = p * l
-    return hasil
+{ chapter:"Pola 6", step:"Lihat", title:"Jalankan pelan-pelan: fungsi yang menerima list", blocks:[
+  {type:"trace", prompt:"Perhatikan ke mana Python melompat saat fungsi dipanggil, list mana yang dipakai di dalam fungsi, dan apa yang terjadi saat <code>return</code>.",
+   code:`def hitung_lulus(data):
+    banyak = 0
+    for x in data:
+        if x >= 60:
+            banyak = banyak + 1
+    return banyak
 
-a = luas(3, 4)
-print(a + 1)`,
+nilai = [75, 40, 88]
+n = hitung_lulus(nilai)
+print(n)`,
    steps:[
-    {line:1, vars:{}, note:"Python mencatat fungsi <code>luas</code>, tetapi <b>belum menjalankannya</b>. Baris 2–3 dilompati dulu."},
-    {line:5, vars:{}, note:"Fungsi dipanggil: <code>luas(3, 4)</code>. Python melompat ke dalam fungsi."},
-    {line:1, vars:{"p (di luas)":"3", "l (di luas)":"4"}, note:"Parameter diisi oleh argumen: <code>p = 3</code>, <code>l = 4</code>."},
-    {line:2, vars:{"p (di luas)":"3", "l (di luas)":"4", "hasil (di luas)":"12"}, note:"<code>hasil = 3 * 4</code>, jadi hasilnya 12."},
-    {line:3, vars:{"p (di luas)":"3", "l (di luas)":"4", "hasil (di luas)":"12"}, note:"<code>return hasil</code>: nilai 12 diserahkan kepada pemanggil, lalu fungsi selesai."},
-    {line:5, vars:{a:"12"}, note:"Kembali ke baris 5: <code>a</code> diisi 12. Variabel <code>p</code>, <code>l</code>, dan <code>hasil</code> sudah hilang, karena hanya ada di dalam fungsi."},
-    {line:6, vars:{a:"12"}, out:"13", note:"Karena dikembalikan dengan return, nilai 12 bisa dipakai untuk dihitung lagi: 12 + 1 = 13."}
+    {line:1, vars:{}, note:"Python mencatat fungsi <code>hitung_lulus</code>, tetapi <b>belum menjalankannya</b>. Baris 2–6 dilompati dulu."},
+    {line:8, vars:{nilai:{list:[75, 40, 88]}}, note:"List <code>nilai</code> dibuat."},
+    {line:9, vars:{nilai:{list:[75, 40, 88]}}, note:"Fungsi dipanggil dengan argumen <code>nilai</code>. Python melompat ke dalam fungsi."},
+    {line:1, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88]}}, note:"Parameter <code>data</code> menerima list <b>yang sama</b> dengan <code>nilai</code>. List itu tidak disalin, jadi <code>data</code> dan <code>nilai</code> adalah dua nama untuk satu list."},
+    {line:2, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88]}, "banyak (di hitung_lulus)":"0"}, note:"Penghitung <code>banyak</code> mulai dari 0. Variabel ini hanya ada di dalam fungsi."},
+    {line:3, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:0}, "banyak (di hitung_lulus)":"0", "x (di hitung_lulus)":"75"}, note:"Putaran 1: <code>x</code> berisi data indeks 0, yaitu 75."},
+    {line:4, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:0}, "banyak (di hitung_lulus)":"0", "x (di hitung_lulus)":"75"}, note:"<code>75 >= 60</code>? Ya."},
+    {line:5, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:0}, "banyak (di hitung_lulus)":"1", "x (di hitung_lulus)":"75"}, note:"<code>banyak</code> menjadi 1."},
+    {line:3, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:1}, "banyak (di hitung_lulus)":"1", "x (di hitung_lulus)":"40"}, note:"Putaran 2: <code>x = 40</code>."},
+    {line:4, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:1}, "banyak (di hitung_lulus)":"1", "x (di hitung_lulus)":"40"}, note:"<code>40 >= 60</code>? Tidak."},
+    {line:3, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:2}, "banyak (di hitung_lulus)":"1", "x (di hitung_lulus)":"88"}, note:"Putaran 3: <code>x = 88</code>."},
+    {line:4, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:2}, "banyak (di hitung_lulus)":"1", "x (di hitung_lulus)":"88"}, note:"<code>88 >= 60</code>? Ya."},
+    {line:5, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88], cur:2}, "banyak (di hitung_lulus)":"2", "x (di hitung_lulus)":"88"}, note:"<code>banyak</code> menjadi 2."},
+    {line:6, vars:{nilai:{list:[75, 40, 88]}, "data (di hitung_lulus)":{list:[75, 40, 88]}, "banyak (di hitung_lulus)":"2", "x (di hitung_lulus)":"88"}, note:"<code>return banyak</code>: nilai 2 diserahkan kepada pemanggil, lalu fungsi selesai."},
+    {line:9, vars:{nilai:{list:[75, 40, 88]}, n:"2"}, note:"Kembali ke baris 9: <code>n</code> diisi 2. Variabel <code>data</code>, <code>banyak</code>, dan <code>x</code> sudah hilang, karena hanya ada di dalam fungsi. List <code>nilai</code> tetap ada dan tidak berubah."},
+    {line:10, vars:{nilai:{list:[75, 40, 88]}, n:"2"}, out:"2", note:"Karena dikembalikan dengan return, nilai 2 bisa disimpan dan dicetak di luar fungsi."}
    ]}
 ]},
 
@@ -1387,7 +1406,7 @@ for k, v in d.items():   # kunci dan nilainya</pre>
 ]},
 
 { chapter:"Pola 7", step:"Lihat", title:"Jalankan pelan-pelan: menghitung pesanan", blocks:[
-  {type:"trace", prompt:"Perhatikan dictionary <code>jumlah</code> bertambah kunci baru, atau bertambah nilainya.",
+  {type:"trace", prompt:"Perhatikan dictionary <code>jumlah</code>: kadang bertambah <b>kunci baru</b> (hijau), kadang hanya <b>nilainya</b> yang bertambah (kuning). Label kecil di atasnya menunjukkan hasil pemeriksaan <code>in</code>.",
    code:`pesanan = ["teh", "kopi", "teh"]
 jumlah = {}
 for p in pesanan:
@@ -1397,18 +1416,18 @@ for p in pesanan:
         jumlah[p] = 1
 print(jumlah)`,
    steps:[
-    {line:1, vars:{pesanan:"['teh', 'kopi', 'teh']"}, note:"Ada tiga pesanan."},
-    {line:2, vars:{jumlah:"{}"}, note:"Dictionary kosong untuk menyimpan hitungan."},
-    {line:3, vars:{jumlah:"{}", p:"'teh'"}, note:"Putaran 1: <code>p = 'teh'</code>."},
-    {line:4, vars:{jumlah:"{}", p:"'teh'"}, note:"Apakah 'teh' sudah ada di <code>jumlah</code>? Belum."},
-    {line:7, vars:{jumlah:"{'teh': 1}", p:"'teh'"}, note:"Buat kunci baru: 'teh' dengan nilai 1."},
-    {line:3, vars:{jumlah:"{'teh': 1}", p:"'kopi'"}, note:"Putaran 2: <code>p = 'kopi'</code>."},
-    {line:4, vars:{jumlah:"{'teh': 1}", p:"'kopi'"}, note:"Apakah 'kopi' sudah ada? Belum."},
-    {line:7, vars:{jumlah:"{'teh': 1, 'kopi': 1}", p:"'kopi'"}, note:"Buat kunci baru: 'kopi' dengan nilai 1."},
-    {line:3, vars:{jumlah:"{'teh': 1, 'kopi': 1}", p:"'teh'"}, note:"Putaran 3: <code>p = 'teh'</code>."},
-    {line:4, vars:{jumlah:"{'teh': 1, 'kopi': 1}", p:"'teh'"}, note:"Apakah 'teh' sudah ada? <b>Sudah.</b>"},
-    {line:5, vars:{jumlah:"{'teh': 2, 'kopi': 1}", p:"'teh'"}, note:"Tambah hitungan 'teh' menjadi 2."},
-    {line:8, vars:{jumlah:"{'teh': 2, 'kopi': 1}"}, out:"{'teh': 2, 'kopi': 1}", note:"Polanya sama dengan Pola 2, hanya saja penghitungnya banyak, satu untuk setiap minuman."}
+    {line:1, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"]}}, note:"Ada tiga pesanan di list."},
+    {line:2, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"]}, jumlah:{dict:[]}}, note:"Dictionary kosong untuk menyimpan hitungan. Isinya nanti berupa pasangan <b>kunci → nilai</b>: nama minuman → banyaknya."},
+    {line:3, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:0}, jumlah:{dict:[]}, p:"'teh'"}, note:"Putaran 1: <code>p = 'teh'</code>."},
+    {line:4, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:0}, jumlah:{dict:[], probe:{text:"'teh' in jumlah", hit:false}}, p:"'teh'"}, note:"Apakah 'teh' sudah menjadi kunci di <code>jumlah</code>? <b>Belum</b> (merah), jadi masuk ke else."},
+    {line:7, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:0}, jumlah:{dict:[["'teh'", 1]], new:["'teh'"]}, p:"'teh'"}, note:"Buat kunci baru: 'teh' dengan nilai 1. Pasangan hijau berarti baru ditambahkan."},
+    {line:3, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:1}, jumlah:{dict:[["'teh'", 1]]}, p:"'kopi'"}, note:"Putaran 2: <code>p = 'kopi'</code>."},
+    {line:4, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:1}, jumlah:{dict:[["'teh'", 1]], probe:{text:"'kopi' in jumlah", hit:false}}, p:"'kopi'"}, note:"Apakah 'kopi' sudah ada? <b>Belum</b>."},
+    {line:7, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:1}, jumlah:{dict:[["'teh'", 1], ["'kopi'", 1]], new:["'kopi'"]}, p:"'kopi'"}, note:"Buat kunci baru: 'kopi' dengan nilai 1."},
+    {line:3, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:2}, jumlah:{dict:[["'teh'", 1], ["'kopi'", 1]]}, p:"'teh'"}, note:"Putaran 3: <code>p = 'teh'</code> lagi."},
+    {line:4, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:2}, jumlah:{dict:[["'teh'", 1], ["'kopi'", 1]], probe:{text:"'teh' in jumlah", hit:true}}, p:"'teh'"}, note:"Apakah 'teh' sudah ada? <b>Sudah</b> (hijau), jadi masuk ke cabang if."},
+    {line:5, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"], cur:2}, jumlah:{dict:[["'teh'", 2], ["'kopi'", 1]], chg:["'teh'"]}, p:"'teh'"}, note:"Nilai untuk kunci 'teh' ditambah 1 menjadi 2. Pasangan kuning berarti nilainya berubah. Tidak ada kunci baru."},
+    {line:8, vars:{pesanan:{list:["'teh'", "'kopi'", "'teh'"]}, jumlah:{dict:[["'teh'", 2], ["'kopi'", 1]]}}, out:"{'teh': 2, 'kopi': 1}", note:"Polanya sama dengan Pola 2, hanya saja penghitungnya banyak: satu kunci untuk setiap minuman."}
    ]}
 ]},
 
@@ -2181,7 +2200,7 @@ for x in data:
 ]},
 
 { chapter:"Pattern 4", step:"Watch", title:"Run it slowly: finding the largest value", blocks:[
-  {type:"trace", prompt:"Notice that <code>largest</code> only changes when an item is <b>larger</b> than its current value.",
+  {type:"trace", prompt:"The <b>purple</b> box is the item being checked. Notice that <code>largest</code> only changes when an item is <b>larger</b> than its current value.",
    code:`data = [4, 9, 2, 11, 7]
 largest = data[0]
 for x in data:
@@ -2189,68 +2208,46 @@ for x in data:
         largest = x
 print(largest)`,
    steps:[
-    {line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"There are five items."},
-    {line:2, vars:{data:"[4, 9, 2, 11, 7]", largest:"4"}, note:"Treat the first item as the largest <b>for now</b>."},
-    {line:3, vars:{largest:"4", x:"4"}, note:"Round 1: <code>x = 4</code>."},
-    {line:4, vars:{largest:"4", x:"4"}, note:"<code>4 > 4</code>? No. <code>largest</code> stays the same."},
-    {line:3, vars:{largest:"4", x:"9"}, note:"Round 2: <code>x = 9</code>."},
-    {line:4, vars:{largest:"4", x:"9"}, note:"<code>9 > 4</code>? Yes."},
-    {line:5, vars:{largest:"9", x:"9"}, note:"New champion: <code>largest</code> becomes 9."},
-    {line:3, vars:{largest:"9", x:"2"}, note:"Round 3: <code>x = 2</code>."},
-    {line:4, vars:{largest:"9", x:"2"}, note:"<code>2 > 9</code>? No."},
-    {line:3, vars:{largest:"9", x:"11"}, note:"Round 4: <code>x = 11</code>."},
-    {line:4, vars:{largest:"9", x:"11"}, note:"<code>11 > 9</code>? Yes."},
-    {line:5, vars:{largest:"11", x:"11"}, note:"New champion: <code>largest</code> becomes 11."},
-    {line:3, vars:{largest:"11", x:"7"}, note:"Round 5: <code>x = 7</code>."},
-    {line:4, vars:{largest:"11", x:"7"}, note:"<code>7 > 11</code>? No."},
-    {line:6, vars:{largest:"11", x:"7"}, out:"11", note:"Every item has been compared. What is left in <code>largest</code> is the largest value."}
+    {line:1, vars:{data:{list:[4, 9, 2, 11, 7]}}, note:"There are five items. The small number under each box is its <b>index</b>, starting from 0."},
+    {line:2, vars:{data:{list:[4, 9, 2, 11, 7], hl:[0]}, largest:"4"}, note:"Treat the first item (index 0) as the largest <b>for now</b>."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:0}, largest:"4", x:"4"}, note:"Round 1: <code>x</code> holds the item at index 0, which is 4."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:0}, largest:"4", x:"4"}, note:"<code>4 > 4</code>? No. <code>largest</code> stays the same."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:1}, largest:"4", x:"9"}, note:"Round 2: the purple box moves to index 1. <code>x = 9</code>."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:1}, largest:"4", x:"9"}, note:"<code>9 > 4</code>? Yes."},
+    {line:5, vars:{data:{list:[4, 9, 2, 11, 7], cur:1}, largest:"9", x:"9"}, note:"New champion: <code>largest</code> becomes 9."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:2}, largest:"9", x:"2"}, note:"Round 3: <code>x = 2</code>."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:2}, largest:"9", x:"2"}, note:"<code>2 > 9</code>? No."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:3}, largest:"9", x:"11"}, note:"Round 4: <code>x = 11</code>."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:3}, largest:"9", x:"11"}, note:"<code>11 > 9</code>? Yes."},
+    {line:5, vars:{data:{list:[4, 9, 2, 11, 7], cur:3}, largest:"11", x:"11"}, note:"New champion: <code>largest</code> becomes 11."},
+    {line:3, vars:{data:{list:[4, 9, 2, 11, 7], cur:4}, largest:"11", x:"7"}, note:"Round 5: <code>x = 7</code>, the last item."},
+    {line:4, vars:{data:{list:[4, 9, 2, 11, 7], cur:4}, largest:"11", x:"7"}, note:"<code>7 > 11</code>? No."},
+    {line:6, vars:{data:{list:[4, 9, 2, 11, 7], hl:[3]}, largest:"11", x:"7"}, out:"11", note:"Every box has been checked. What is left in <code>largest</code> is 11, the item at index 3. The list <code>data</code> itself has not changed."}
    ]}
 ]},
 
-{ chapter:"Pattern 4", step:"Flowchart", title:"See it in the flowchart: an if inside a loop", blocks:[
-  {type:"flowtrace", prompt:`Code on the left, flowchart on the right, both for the same program. Press <b>Step ▶</b>. The <b>yellow</b> box is the step being run, the moving arrow is the path being taken, and the <b>purple</b> path is the way already taken.`,
-   code:`data = [4, 9, 2, 11, 7]
-largest = data[0]
-for x in data:
-    if x > largest:
-        largest = x
-print(largest)`,
-   flow:{w:480, h:625, nodes:[
-     {id:"start", t:"term", x:220, y:30, label:"Start"},
-     {id:"p1", t:"proc", x:220, y:90, w:210, label:"data = [4, 9, 2, 11, 7]"},
-     {id:"p2", t:"proc", x:220, y:150, label:"largest = data[0]"},
-     {id:"d1", t:"dec", x:220, y:245, h:84, label:"another x\nleft?"},
-     {id:"d2", t:"dec", x:220, y:360, label:"x > largest?"},
-     {id:"p3", t:"proc", x:220, y:455, label:"largest = x"},
-     {id:"out", t:"io", x:220, y:535, label:"print(largest)"},
-     {id:"end", t:"term", x:220, y:595, label:"End"}],
-    edges:[
-     {from:"start", to:"p1"}, {from:"p1", to:"p2"}, {from:"p2", to:"d1"},
-     {from:"d1", to:"d2", label:"True"},
-     {from:"d2", to:"p3", label:"True"},
-     {from:"d2", to:"d1", fa:"left", ta:"left", via:[[50,360],[50,245]], label:"False"},
-     {from:"p3", to:"d1", fa:"left", ta:"left", via:[[50,455],[50,245]]},
-     {from:"d1", to:"out", fa:"right", ta:"right", via:[[425,245],[425,535]], label:"False"},
-     {from:"out", to:"end"}]},
+{ chapter:"Pattern 4", step:"Visualise", title:"Look inside the lists: filtering into a new list", blocks:[
+  {type:"trace", prompt:"Press <b>Step ▶</b>. On the right, each list is drawn as a row of boxes. The <b>purple</b> box is the item being checked, and a <b>green</b> box is an item that just went into the new list.",
+   code:`temps = [31, 25, 33, 28]
+hot = []
+for t in temps:
+    if t > 30:
+        hot.append(t)
+print(hot)`,
    steps:[
-    {node:"start", line:null, vars:{}, note:"Start."},
-    {node:"p1", line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"There are five items."},
-    {node:"p2", line:2, vars:{largest:"4"}, note:"The first item is treated as the largest <b>for now</b>."},
-    {node:"d1", line:3, vars:{largest:"4", x:"4"}, note:"The loop question: another x? Yes, <code>x = 4</code>."},
-    {node:"d2", line:4, vars:{largest:"4", x:"4"}, note:"The second question is <b>inside</b> the circle: <code>4 > 4</code>? <b>False</b>."},
-    {node:"d1", line:3, vars:{largest:"4", x:"9"}, note:"The False path goes straight back up without changing anything. <code>x = 9</code>."},
-    {node:"d2", line:4, vars:{largest:"4", x:"9"}, note:"<code>9 > 4</code>? <b>True</b>."},
-    {node:"p3", line:5, vars:{largest:"9", x:"9"}, note:"New champion: <code>largest</code> becomes 9."},
-    {node:"d1", line:3, vars:{largest:"9", x:"2"}, note:"Back to the top. <code>x = 2</code>."},
-    {node:"d2", line:4, vars:{largest:"9", x:"2"}, note:"<code>2 > 9</code>? <b>False</b>."},
-    {node:"d1", line:3, vars:{largest:"9", x:"11"}, note:"<code>x = 11</code>."},
-    {node:"d2", line:4, vars:{largest:"9", x:"11"}, note:"<code>11 > 9</code>? <b>True</b>."},
-    {node:"p3", line:5, vars:{largest:"11", x:"11"}, note:"New champion: 11."},
-    {node:"d1", line:3, vars:{largest:"11", x:"7"}, note:"<code>x = 7</code>, the last item."},
-    {node:"d2", line:4, vars:{largest:"11", x:"7"}, note:"<code>7 > 11</code>? <b>False</b>."},
-    {node:"d1", line:3, vars:{largest:"11", x:"7"}, note:"Another x? <b>No</b>. Leave by the False path."},
-    {node:"out", line:6, vars:{largest:"11", x:"7"}, out:"11", note:"Print the result once."},
-    {node:"end", line:null, vars:{largest:"11", x:"7"}, note:"Done. The big circle is the <code>for</code> loop, and the second diamond is the <code>if</code> inside it. Both paths out of the if (True and False) go back to the top."}
+    {line:1, vars:{temps:{list:[31, 25, 33, 28]}}, note:"There are four temperatures, with indices 0 to 3."},
+    {line:2, vars:{temps:{list:[31, 25, 33, 28]}, hot:{list:[]}}, note:"The new list <code>hot</code> starts <b>empty</b>. The filtered items will go here."},
+    {line:3, vars:{temps:{list:[31, 25, 33, 28], cur:0}, hot:{list:[]}, t:"31"}, note:"Round 1: the purple box points to index 0, so <code>t = 31</code>."},
+    {line:4, vars:{temps:{list:[31, 25, 33, 28], cur:0}, hot:{list:[]}, t:"31"}, note:"<code>31 > 30</code>? Yes."},
+    {line:5, vars:{temps:{list:[31, 25, 33, 28], cur:0}, hot:{list:[31], new:[0]}, t:"31"}, note:"<code>append</code> adds 31 to the <b>end</b> of the list <code>hot</code>. A green box means it was just added."},
+    {line:3, vars:{temps:{list:[31, 25, 33, 28], cur:1}, hot:{list:[31]}, t:"25"}, note:"Round 2: <code>t = 25</code>."},
+    {line:4, vars:{temps:{list:[31, 25, 33, 28], cur:1}, hot:{list:[31]}, t:"25"}, note:"<code>25 > 30</code>? No. The append line is skipped, and <code>hot</code> does not change."},
+    {line:3, vars:{temps:{list:[31, 25, 33, 28], cur:2}, hot:{list:[31]}, t:"33"}, note:"Round 3: <code>t = 33</code>."},
+    {line:4, vars:{temps:{list:[31, 25, 33, 28], cur:2}, hot:{list:[31]}, t:"33"}, note:"<code>33 > 30</code>? Yes."},
+    {line:5, vars:{temps:{list:[31, 25, 33, 28], cur:2}, hot:{list:[31, 33], new:[1]}, t:"33"}, note:"33 goes to the end of the list, after 31. Its index is 1."},
+    {line:3, vars:{temps:{list:[31, 25, 33, 28], cur:3}, hot:{list:[31, 33]}, t:"28"}, note:"Round 4: <code>t = 28</code>, the last item."},
+    {line:4, vars:{temps:{list:[31, 25, 33, 28], cur:3}, hot:{list:[31, 33]}, t:"28"}, note:"<code>28 > 30</code>? No."},
+    {line:6, vars:{temps:{list:[31, 25, 33, 28]}, hot:{list:[31, 33]}, t:"28"}, out:"[31, 33]", note:"Done. The list <code>temps</code> is unchanged, and the filtered result is in the new list <code>hot</code>."}
    ]}
 ]},
 
@@ -2396,15 +2393,15 @@ for ch in word:
     result = ch + result
 print(result)`,
    steps:[
-    {line:1, vars:{word:'"abc"'}, note:"The word to reverse."},
-    {line:2, vars:{word:'"abc"', result:'""'}, note:"Start from empty text."},
-    {line:3, vars:{result:'""', ch:'"a"'}, note:"Round 1: <code>ch = \"a\"</code>."},
-    {line:4, vars:{result:'"a"', ch:'"a"'}, note:"<code>\"a\" + \"\"</code> becomes \"a\"."},
-    {line:3, vars:{result:'"a"', ch:'"b"'}, note:"Round 2: <code>ch = \"b\"</code>."},
-    {line:4, vars:{result:'"ba"', ch:'"b"'}, note:"<code>\"b\" + \"a\"</code> becomes \"ba\". The new letter goes at the <b>front</b>."},
-    {line:3, vars:{result:'"ba"', ch:'"c"'}, note:"Round 3: <code>ch = \"c\"</code>."},
-    {line:4, vars:{result:'"cba"', ch:'"c"'}, note:"<code>\"c\" + \"ba\"</code> becomes \"cba\"."},
-    {line:5, vars:{result:'"cba"', ch:'"c"'}, out:"cba", note:"If line 4 were <code>result = result + ch</code>, the result would be \"abc\" again. The order of joining text decides the result."}
+    {line:1, vars:{word:{str:"abc"}}, note:"The word to reverse. A string is also a row of indexed boxes, one letter per box."},
+    {line:2, vars:{word:{str:"abc"}, result:{str:""}}, note:"Start from empty text."},
+    {line:3, vars:{word:{str:"abc", cur:0}, result:{str:""}, ch:'"a"'}, note:"Round 1: <code>ch</code> holds the letter at index 0, which is \"a\"."},
+    {line:4, vars:{word:{str:"abc", cur:0}, result:{str:"a", new:[0]}, ch:'"a"'}, note:"<code>\"a\" + \"\"</code> becomes \"a\"."},
+    {line:3, vars:{word:{str:"abc", cur:1}, result:{str:"a"}, ch:'"b"'}, note:"Round 2: <code>ch = \"b\"</code>."},
+    {line:4, vars:{word:{str:"abc", cur:1}, result:{str:"ba", new:[0]}, ch:'"b"'}, note:"<code>\"b\" + \"a\"</code> becomes \"ba\". The new letter (green) goes at the <b>front</b>, at index 0."},
+    {line:3, vars:{word:{str:"abc", cur:2}, result:{str:"ba"}, ch:'"c"'}, note:"Round 3: <code>ch = \"c\"</code>."},
+    {line:4, vars:{word:{str:"abc", cur:2}, result:{str:"cba", new:[0]}, ch:'"c"'}, note:"<code>\"c\" + \"ba\"</code> becomes \"cba\"."},
+    {line:5, vars:{word:{str:"abc"}, result:{str:"cba"}, ch:'"c"'}, out:"cba", note:"If line 4 were <code>result = result + ch</code>, the new letter would go at the back and the result would be \"abc\" again. The order of joining text decides the result."}
    ]}
 ]},
 
@@ -2523,22 +2520,35 @@ print(x)</pre>
    ]}
 ]},
 
-{ chapter:"Pattern 6", step:"Watch", title:"Run it slowly: calling a function", blocks:[
-  {type:"trace", prompt:"Watch where Python jumps when the function is called, and what happens at <code>return</code>.",
-   code:`def area(l, w):
-    result = l * w
-    return result
+{ chapter:"Pattern 6", step:"Watch", title:"Run it slowly: a function that takes a list", blocks:[
+  {type:"trace", prompt:"Watch where Python jumps when the function is called, which list is used inside the function, and what happens at <code>return</code>.",
+   code:`def count_passed(data):
+    count = 0
+    for x in data:
+        if x >= 60:
+            count = count + 1
+    return count
 
-a = area(3, 4)
-print(a + 1)`,
+scores = [75, 40, 88]
+n = count_passed(scores)
+print(n)`,
    steps:[
-    {line:1, vars:{}, note:"Python records the function <code>area</code> but <b>does not run it yet</b>. Lines 2–3 are skipped for now."},
-    {line:5, vars:{}, note:"The function is called: <code>area(3, 4)</code>. Python jumps into the function."},
-    {line:1, vars:{"l (in area)":"3", "w (in area)":"4"}, note:"The parameters get the arguments: <code>l = 3</code>, <code>w = 4</code>."},
-    {line:2, vars:{"l (in area)":"3", "w (in area)":"4", "result (in area)":"12"}, note:"<code>result = 3 * 4</code>, so the result is 12."},
-    {line:3, vars:{"l (in area)":"3", "w (in area)":"4", "result (in area)":"12"}, note:"<code>return result</code>: the value 12 is handed back to the caller, and the function ends."},
-    {line:5, vars:{a:"12"}, note:"Back on line 5: <code>a</code> is set to 12. The variables <code>l</code>, <code>w</code> and <code>result</code> are gone, because they only exist inside the function."},
-    {line:6, vars:{a:"12"}, out:"13", note:"Because it was returned with return, the value 12 can be used in another calculation: 12 + 1 = 13."}
+    {line:1, vars:{}, note:"Python records the function <code>count_passed</code> but <b>does not run it yet</b>. Lines 2–6 are skipped for now."},
+    {line:8, vars:{scores:{list:[75, 40, 88]}}, note:"The list <code>scores</code> is created."},
+    {line:9, vars:{scores:{list:[75, 40, 88]}}, note:"The function is called with the argument <code>scores</code>. Python jumps into the function."},
+    {line:1, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88]}}, note:"The parameter <code>data</code> receives <b>the same</b> list as <code>scores</code>. The list is not copied, so <code>data</code> and <code>scores</code> are two names for one list."},
+    {line:2, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88]}, "count (in count_passed)":"0"}, note:"The counter <code>count</code> starts at 0. This variable only exists inside the function."},
+    {line:3, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:0}, "count (in count_passed)":"0", "x (in count_passed)":"75"}, note:"Round 1: <code>x</code> holds the item at index 0, which is 75."},
+    {line:4, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:0}, "count (in count_passed)":"0", "x (in count_passed)":"75"}, note:"<code>75 >= 60</code>? Yes."},
+    {line:5, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:0}, "count (in count_passed)":"1", "x (in count_passed)":"75"}, note:"<code>count</code> becomes 1."},
+    {line:3, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:1}, "count (in count_passed)":"1", "x (in count_passed)":"40"}, note:"Round 2: <code>x = 40</code>."},
+    {line:4, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:1}, "count (in count_passed)":"1", "x (in count_passed)":"40"}, note:"<code>40 >= 60</code>? No."},
+    {line:3, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:2}, "count (in count_passed)":"1", "x (in count_passed)":"88"}, note:"Round 3: <code>x = 88</code>."},
+    {line:4, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:2}, "count (in count_passed)":"1", "x (in count_passed)":"88"}, note:"<code>88 >= 60</code>? Yes."},
+    {line:5, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88], cur:2}, "count (in count_passed)":"2", "x (in count_passed)":"88"}, note:"<code>count</code> becomes 2."},
+    {line:6, vars:{scores:{list:[75, 40, 88]}, "data (in count_passed)":{list:[75, 40, 88]}, "count (in count_passed)":"2", "x (in count_passed)":"88"}, note:"<code>return count</code>: the value 2 is handed back to the caller, and the function ends."},
+    {line:9, vars:{scores:{list:[75, 40, 88]}, n:"2"}, note:"Back on line 9: <code>n</code> is set to 2. The variables <code>data</code>, <code>count</code> and <code>x</code> are gone, because they only exist inside the function. The list <code>scores</code> is still there, unchanged."},
+    {line:10, vars:{scores:{list:[75, 40, 88]}, n:"2"}, out:"2", note:"Because it was returned with return, the value 2 can be stored and printed outside the function."}
    ]}
 ]},
 
@@ -2674,7 +2684,7 @@ for k, v in d.items():   # the key and its value</pre>
 ]},
 
 { chapter:"Pattern 7", step:"Watch", title:"Run it slowly: counting orders", blocks:[
-  {type:"trace", prompt:"Watch the dictionary <code>counts</code> get a new key, or a bigger value.",
+  {type:"trace", prompt:"Watch the dictionary <code>counts</code>: sometimes it gets a <b>new key</b> (green), sometimes only its <b>value</b> goes up (yellow). The small label above it shows the result of the <code>in</code> check.",
    code:`orders = ["tea", "coffee", "tea"]
 counts = {}
 for o in orders:
@@ -2684,18 +2694,18 @@ for o in orders:
         counts[o] = 1
 print(counts)`,
    steps:[
-    {line:1, vars:{orders:"['tea', 'coffee', 'tea']"}, note:"There are three orders."},
-    {line:2, vars:{counts:"{}"}, note:"An empty dictionary to keep the counts."},
-    {line:3, vars:{counts:"{}", o:"'tea'"}, note:"Round 1: <code>o = 'tea'</code>."},
-    {line:4, vars:{counts:"{}", o:"'tea'"}, note:"Is 'tea' already in <code>counts</code>? Not yet."},
-    {line:7, vars:{counts:"{'tea': 1}", o:"'tea'"}, note:"Make a new key: 'tea' with the value 1."},
-    {line:3, vars:{counts:"{'tea': 1}", o:"'coffee'"}, note:"Round 2: <code>o = 'coffee'</code>."},
-    {line:4, vars:{counts:"{'tea': 1}", o:"'coffee'"}, note:"Is 'coffee' already there? Not yet."},
-    {line:7, vars:{counts:"{'tea': 1, 'coffee': 1}", o:"'coffee'"}, note:"Make a new key: 'coffee' with the value 1."},
-    {line:3, vars:{counts:"{'tea': 1, 'coffee': 1}", o:"'tea'"}, note:"Round 3: <code>o = 'tea'</code>."},
-    {line:4, vars:{counts:"{'tea': 1, 'coffee': 1}", o:"'tea'"}, note:"Is 'tea' already there? <b>Yes.</b>"},
-    {line:5, vars:{counts:"{'tea': 2, 'coffee': 1}", o:"'tea'"}, note:"Add one to the 'tea' count, making it 2."},
-    {line:8, vars:{counts:"{'tea': 2, 'coffee': 1}"}, out:"{'tea': 2, 'coffee': 1}", note:"The pattern is the same as Pattern 2, except there are many counters, one for each drink."}
+    {line:1, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"]}}, note:"There are three orders in the list."},
+    {line:2, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"]}, counts:{dict:[]}}, note:"An empty dictionary to keep the counts. It will hold <b>key → value</b> pairs: drink name → how many."},
+    {line:3, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:0}, counts:{dict:[]}, o:"'tea'"}, note:"Round 1: <code>o = 'tea'</code>."},
+    {line:4, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:0}, counts:{dict:[], probe:{text:"'tea' in counts", hit:false}}, o:"'tea'"}, note:"Is 'tea' already a key in <code>counts</code>? <b>Not yet</b> (red), so go to the else."},
+    {line:7, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:0}, counts:{dict:[["'tea'", 1]], new:["'tea'"]}, o:"'tea'"}, note:"Make a new key: 'tea' with the value 1. A green pair means it was just added."},
+    {line:3, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:1}, counts:{dict:[["'tea'", 1]]}, o:"'coffee'"}, note:"Round 2: <code>o = 'coffee'</code>."},
+    {line:4, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:1}, counts:{dict:[["'tea'", 1]], probe:{text:"'coffee' in counts", hit:false}}, o:"'coffee'"}, note:"Is 'coffee' already there? <b>Not yet</b>."},
+    {line:7, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:1}, counts:{dict:[["'tea'", 1], ["'coffee'", 1]], new:["'coffee'"]}, o:"'coffee'"}, note:"Make a new key: 'coffee' with the value 1."},
+    {line:3, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:2}, counts:{dict:[["'tea'", 1], ["'coffee'", 1]]}, o:"'tea'"}, note:"Round 3: <code>o = 'tea'</code> again."},
+    {line:4, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:2}, counts:{dict:[["'tea'", 1], ["'coffee'", 1]], probe:{text:"'tea' in counts", hit:true}}, o:"'tea'"}, note:"Is 'tea' already there? <b>Yes</b> (green), so go to the if branch."},
+    {line:5, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"], cur:2}, counts:{dict:[["'tea'", 2], ["'coffee'", 1]], chg:["'tea'"]}, o:"'tea'"}, note:"The value for the key 'tea' goes up by 1 to 2. A yellow pair means its value changed. No new key is made."},
+    {line:8, vars:{orders:{list:["'tea'", "'coffee'", "'tea'"]}, counts:{dict:[["'tea'", 2], ["'coffee'", 1]]}}, out:"{'tea': 2, 'coffee': 1}", note:"The pattern is the same as Pattern 2, except there are many counters: one key for each drink."}
    ]}
 ]},
 
@@ -2805,6 +2815,7 @@ const UI = {
     prev:"◀ Sebelumnya", next:"Berikutnya ▶",
     count:(i,n)=>`Slide ${i} dari ${n}`, pct:p=>`${p}% selesai`, doneBadge:"✓ selesai",
     firstTry:" · benar di percobaan pertama!", chDone:c=>`🎉 ${c} tuntas!`, allDone:"🏆 Semua pola tuntas!",
+    cvLegend:'<span><i style="background:#E8DEF8;border-color:#6750A4"></i>sedang diperiksa</span><span><i style="background:#D4F4DA;border-color:#146C2E"></i>baru ditambahkan</span><span><i style="background:#FFE6A8;border-color:#7A5900"></i>berubah</span><span>angka kecil = indeks</span>',
     flowAria:"Flowchart program", back:"◀ Mundur", step:"Langkah ▶", reset:"Ulang", vars:"Variabel",
     legend:"<span>▭ proses</span><span>◇ pertanyaan (True / False)</span><span>▱ input / output</span><span>⬭ mulai / selesai</span>",
     loops:n=>`↺ kembali ke atas: ${n}×`, noVars:"(belum ada)",
@@ -2836,6 +2847,7 @@ const UI = {
     prev:"◀ Previous", next:"Next ▶",
     count:(i,n)=>`Slide ${i} of ${n}`, pct:p=>`${p}% done`, doneBadge:"✓ done",
     firstTry:" · right on the first try!", chDone:c=>`🎉 ${c} complete!`, allDone:"🏆 All patterns complete!",
+    cvLegend:'<span><i style="background:#E8DEF8;border-color:#6750A4"></i>being checked</span><span><i style="background:#D4F4DA;border-color:#146C2E"></i>just added</span><span><i style="background:#FFE6A8;border-color:#7A5900"></i>changed</span><span>small number = index</span>',
     flowAria:"Program flowchart", back:"◀ Back", step:"Step ▶", reset:"Reset", vars:"Variables",
     legend:"<span>▭ process</span><span>◇ question (True / False)</span><span>▱ input / output</span><span>⬭ start / end</span>",
     loops:n=>`↺ back to the top: ${n}×`, noVars:"(none yet)",
@@ -3018,6 +3030,37 @@ function render(){
 function fbox(el){ const d = document.createElement("div"); d.className="fb"; el.appendChild(d);
   return (cls, html) => { d.className = "fb show " + cls; d.innerHTML = html; }; }
 
+/* ---------- visualisasi koleksi (gaya W11/W12) ----------
+   Nilai variabel di langkah tracing boleh berupa teks biasa, atau:
+   {list:[...], cur:i, new:[i], hl:[i]}   list: kotak berindeks
+   {tuple:[...]}                          tuple: kotak dalam ( )
+   {str:"abc", cur:i, new:[i]}            string: satu huruf per kotak
+   {dict:[[k,v],...], new:[k], chg:[k], probe:{text, hit}}   dictionary: kunci → nilai
+   cur = sedang diperiksa (ungu), new = baru ditambah (hijau), hl/chg = berubah (kuning). */
+function cvVal(v){
+  if (v === null || typeof v !== "object") return `<span class="cv-s">${esc(String(v))}</span>`;
+  const on = (arr, k) => (arr || []).includes(k);
+  if (v.dict){
+    const probe = v.probe ? `<div class="cv-probe ${v.probe.hit === true ? "hit" : v.probe.hit === false ? "miss" : ""}">${esc(v.probe.text)}</div>` : "";
+    const rows = v.dict.map(([k, x]) => `<div class="cv-pair ${on(v.new,k)?"new":""} ${on(v.chg,k)?"hl":""}"><span class="cv-k">${esc(k)}</span><span class="cv-arr">→</span><span class="cv-v">${esc(String(x))}</span></div>`).join("");
+    return probe + `<div class="cv-dict">${rows || '<span class="cv-empty">{ }</span>'}</div>`;
+  }
+  const kind = v.list ? "list" : v.tuple ? "tuple" : "str";
+  const items = v.list || v.tuple || [...(v.str || "")];
+  const cells = items.map((x, k) => `<div class="cv-c"><div class="cv-cell ${k===v.cur?"cur":""} ${on(v.new,k)?"new":""} ${on(v.hl,k)?"hl":""}">${esc(String(x))}</div><div class="cv-idx">${k}</div></div>`).join("");
+  const empty = `<span class="cv-empty">${kind === "str" ? '""' : kind === "tuple" ? "( )" : "[ ]"}</span>`;
+  return `<div class="cv-seq cv-${kind}">${kind==="tuple" && cells ? '<span class="cv-par">(</span>' : ""}${cells || empty}${kind==="tuple" && cells ? '<span class="cv-par">)</span>' : ""}</div>`;
+}
+function varsHTML(vars, prev, first){
+  const ks = Object.keys(vars || {});
+  if (!ks.length) return `<div class="cv-none">${t("noVars")}</div>`;
+  return ks.map(n => {
+    const v = vars[n], simple = v === null || typeof v !== "object";
+    const chg = simple && (first || (prev && prev.vars && prev.vars[n] !== v));
+    return `<div class="cv-row ${chg ? "chg" : ""} ${simple ? "" : "cv-big"}"><div class="cv-n">${esc(n)}</div><div class="cv-val">${cvVal(v)}</div></div>`;
+  }).join("");
+}
+
 const RENDER = {
   html(el, b){ el.innerHTML = b.html; },
 
@@ -3051,7 +3094,7 @@ const RENDER = {
           <div class="tcode">${lines.map((l,k)=>`<div class="tl" data-n="${k+1}"><span class="n">${k+1}</span><span>${hl(l)||" "}</span></div>`).join("")}</div>
           <div class="row" style="margin:8px 0"><button class="btn ghost" data-a="back">${t("back")}</button><button class="btn" data-a="fwd">${t("step")}</button><button class="btn ghost" data-a="reset">${t("reset")}</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span><span class="loopc" style="display:none"></span></div>
           <div class="tnote" style="margin-bottom:8px"></div>
-          <div class="panel"><b>${t("vars")}</b><table class="vars"></table></div>
+          <div class="panel"><b>${t("vars")}</b><div class="vars cvars"></div></div>
           <div class="panel"><b>Output</b><div class="out"></div></div>
         </div>
         <div>${svg}
@@ -3078,8 +3121,7 @@ const RENDER = {
       el.querySelectorAll(".tl.cur").forEach(t=>t.classList.remove("was"));
       const lc = $(".loopc", el); lc.style.display = loops ? "" : "none"; lc.textContent = t("loops", loops);
       const vars = st ? st.vars : {};
-      $(".vars", el).innerHTML = Object.keys(vars).length ? Object.entries(vars).map(([n,v]) =>
-        `<tr class="${(prev && prev.vars[n]!==v) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">${t("noVars")}</td></tr>`;
+      $(".vars", el).innerHTML = varsHTML(vars, prev, false);
       $(".out", el).textContent = b.steps.slice(0,k+1).filter(s=>s.out!==undefined).map(s=>s.out).join("\n");
       $(".tnote", el).innerHTML = st ? st.note : t("flowStart");
       $(".cnt", el).textContent = t("stepCount", k+1, b.steps.length);
@@ -3160,9 +3202,10 @@ const RENDER = {
       <div class="trace">
         <div class="tcode">${lines.map((l,k)=>`<div class="tl" data-n="${k+1}"><span class="n">${k+1}</span><span>${hl(l)||" "}</span></div>`).join("")}</div>
         <div>
-          <div class="panel"><b>${t("vars")}</b><table class="vars"></table></div>
+          <div class="panel"><b>${t("vars")}</b><div class="vars cvars"></div></div>
           <div class="panel"><b>Output</b><div class="out"></div></div>
           <div class="tnote"></div>
+          ${b.steps.some(x => Object.values(x.vars||{}).some(v => v && typeof v === "object")) ? `<div class="cvlegend">${t("cvLegend")}</div>` : ""}
         </div>
       </div>
       <div class="row"><button class="btn ghost" data-a="back">${t("back")}</button><button class="btn" data-a="fwd">${t("step")}</button><button class="btn ghost" data-a="reset">${t("reset")}</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span></div>`;
@@ -3176,8 +3219,7 @@ const RENDER = {
         el.querySelector(`.tl[data-n="${st.line}"]`).classList.add("cur");
       }
       const vars = st ? st.vars : {};
-      $(".vars", el).innerHTML = Object.keys(vars).length ? Object.entries(vars).map(([n,v]) =>
-        `<tr class="${(prev && prev.vars[n]!==v) || (!prev && st) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">${t("noVars")}</td></tr>`;
+      $(".vars", el).innerHTML = varsHTML(vars, prev, !prev && !!st);
       $(".out", el).textContent = b.steps.slice(0,k+1).filter(s=>s.out!==undefined).map(s=>s.out).join("\n");
       $(".tnote", el).innerHTML = st ? st.note : t("traceStart");
       $(".cnt", el).textContent = t("stepCount", k+1, b.steps.length);
