@@ -184,6 +184,9 @@ svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 370px));backgr
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;background:#322F35;color:#F5EFF7;font-weight:500;border-radius:12px;padding:10px 20px;font-size:15px;box-shadow:0 6px 20px rgba(22,16,40,.25);animation:toast 1.8s forwards;pointer-events:none;white-space:nowrap}
 .toast.big{background:var(--brand-gradient);color:#fff;font-size:18px;padding:12px 24px}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.langsw{display:inline-flex;border:1px solid var(--line-s);border-radius:999px;padding:2px;background:#fff}
+.langsw button{border:0;background:transparent;color:var(--muted);font:600 12.5px var(--font);border-radius:999px;padding:3px 11px;cursor:pointer}
+.langsw button[aria-pressed="true"]{background:#E8DEF8;color:#1D192B}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation-duration:.01ms !important}}
 </style>
 </head>
@@ -192,9 +195,10 @@ svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 370px));backgr
 <div class="app">
   <header>
     <div class="top">
-      <h1>Review Pola Alpro · dari Soal ke Kode</h1>
-      <span class="stat" id="xp" title="Poin: +10 untuk setiap latihan yang selesai, +5 jika benar di percobaan pertama">⭐ 0 XP</span>
-      <span class="stat streak" id="streak" title="Berapa kali berturut-turut kamu benar di percobaan pertama">🔥 0</span>
+      <h1 id="apptitle">Review Pola Alpro · dari Soal ke Kode</h1>
+      <div class="langsw" role="group" aria-label="Bahasa / Language"><button data-lang="id" aria-pressed="true">ID</button><button data-lang="en" aria-pressed="false">EN</button></div>
+      <span class="stat" id="xp">⭐ 0 XP</span>
+      <span class="stat streak" id="streak">🔥 0</span>
     </div>
     <div class="prog"><div class="bar"><i id="bar"></i></div><span class="pct" id="pct">0% selesai</span></div>
     <div class="chips" id="chips"></div>
@@ -202,9 +206,9 @@ svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 370px));backgr
   </header>
   <main id="main"></main>
   <footer>
-    <button class="btn ghost" id="prev">◀ Sebelumnya</button>
+    <button class="btn ghost" id="prev"></button>
     <span class="count" id="count"></span>
-    <button class="btn" id="next">Berikutnya ▶</button>
+    <button class="btn" id="next"></button>
   </footer>
 </div>
 
@@ -217,7 +221,7 @@ svg.flow{width:100%;height:auto;max-height:max(360px,calc(100vh - 370px));backgr
 const SKEMA_URL = "https://muhammadazani.github.io/programming-plans/id/index.html";
 const PLAN_URL = "https://muhammadazani.github.io/programming-plans/id/plans/";
 const SLUG = {A1:"input-process-output", A4:"tidy-and-extract-text", B1:"guard", B2:"choose-one-of-two", B3:"multi-way-classification", B4:"two-factor-decision", B5:"lookup-table", C1:"repeat-n-times", C2:"read-until-stop-value", C3:"ask-again-until-valid", C4:"repeat-until-target", D1:"counting", D2:"accumulate", D3:"average", D4:"largest-smallest", D6:"find-the-first", D7:"is-there-any", D8:"are-all", D9:"filter", D10:"transform-each-item", D11:"build-a-string", D14:"count-per-category", D15:"count-occurrences", G1:"predicate-function"};
-const SKEMA = {
+const SKEMA_ID = {
   A1:"Baca–Proses–Hasilkan", A4:"Rapikan dan ambil bagian",
   B1:"Penjaga", B2:"Pilih salah satu", B3:"Klasifikasi bertingkat", B4:"Keputusan bersarang", B5:"Tabel rujukan",
   C1:"Ulangi n kali", C2:"Baca sampai tanda berhenti", C3:"Minta ulang sampai benar", C4:"Ulangi sampai tercapai",
@@ -226,9 +230,9 @@ const SKEMA = {
   D14:"Hitung per kategori", D15:"Hitung kemunculan", G1:"Fungsi penguji"
 };
 const skemaLinks = ids => `<div class="skema">Kartu terkait di situs Skema Pemrograman: ${ids.map(id =>
-  `<a href="${PLAN_URL}${SLUG[id]}.html" target="_blank" rel="noopener">${id} · ${SKEMA[id]}</a>`).join("")}</div>`;
+  `<a href="${PLAN_URL}${SLUG[id]}.html" target="_blank" rel="noopener">${id} · ${SKEMA_ID[id]}</a>`).join("")}</div>`;
 
-const PATTERNS = [
+const PATTERNS_ID = [
   {ch:"Pola 1", name:"Memutuskan", topic:"if / elif / else", skema:["B1","B2","B3","B4"]},
   {ch:"Pola 2", name:"Menghitung dan menjumlah", topic:"for, penghitung, total", skema:["C1","D1","D2","D3"]},
   {ch:"Pola 3", name:"Mengulang sampai", topic:"while, validasi input", skema:["C2","C3","C4"]},
@@ -238,7 +242,7 @@ const PATTERNS = [
   {ch:"Pola 7", name:"Gabungan di list dan dictionary", topic:"gaya soal UAS", skema:["B5","D14","D15"]}
 ];
 
-const SLIDES = [
+const SLIDES_ID = [
 
 /* ================= MULAI ================= */
 { chapter:"Mulai", title:"Kenapa kita belajar lewat pola?", blocks:[
@@ -1500,6 +1504,1387 @@ print(terbaik, tertinggi)`,
 ];
 
 /* =====================================================================
+   ENGLISH CONTENT (same structure as SLIDES_ID, slide for slide)
+   ===================================================================== */
+const SKEMA_URL_EN = "https://muhammadazani.github.io/programming-plans/index.html";
+const PLAN_URL_EN = "https://muhammadazani.github.io/programming-plans/plans/";
+const SKEMA_EN = {
+  A1:"Input → process → output", A4:"Tidy and extract text",
+  B1:"Guard", B2:"Choose one of two", B3:"Multi-way classification", B4:"Two-factor decision", B5:"Lookup table",
+  C1:"Repeat n times", C2:"Read until a stop value", C3:"Ask again until valid", C4:"Repeat until a target",
+  D1:"Counting", D2:"Accumulate", D3:"Average", D4:"Largest / smallest", D6:"Find the first",
+  D7:"Is there any?", D8:"Are all?", D9:"Filter", D10:"Transform each item", D11:"Build a string",
+  D14:"Count per category", D15:"Count occurrences", G1:"Predicate function"
+};
+const skemaLinksEn = ids => `<div class="skema">Related cards on the Programming Plans site: ${ids.map(id =>
+  `<a href="${PLAN_URL_EN}${SLUG[id]}.html" target="_blank" rel="noopener">${id} · ${SKEMA_EN[id]}</a>`).join("")}</div>`;
+
+const PATTERNS_EN = [
+  {ch:"Pattern 1", name:"Deciding", topic:"if / elif / else", skema:["B1","B2","B3","B4"]},
+  {ch:"Pattern 2", name:"Counting and summing", topic:"for, counter, total", skema:["C1","D1","D2","D3"]},
+  {ch:"Pattern 3", name:"Repeating until", topic:"while, input validation", skema:["C2","C3","C4"]},
+  {ch:"Pattern 4", name:"Searching and filtering", topic:"largest, is there any, filter", skema:["D4","D6","D7","D9"]},
+  {ch:"Pattern 5", name:"Processing text", topic:"letter by letter, new text", skema:["D11","D10","A4"]},
+  {ch:"Pattern 6", name:"Functions: return or print", topic:"def, return, None", skema:["A1","G1"]},
+  {ch:"Pattern 7", name:"Combined with lists and dictionaries", topic:"final-exam style", skema:["B5","D14","D15"]}
+];
+
+const SLIDES_EN = [
+
+/* ================= START ================= */
+{ chapter:"Start", title:"Why learn through patterns?", blocks:[
+  {type:"html", html:`
+  <p>Almost every Alpro problem can be solved with <b>a few recurring patterns</b>. When experienced programmers read
+  <i>"count how many students passed"</i>, they know the steps right away:
+  <span class="tag">repeat for each item</span> <span class="tag">check the condition</span> <span class="tag">add to a counter</span>.
+  They do not memorise thousands of programs. They know the patterns.</p>
+  <p>On this page you practise seven patterns, one at a time. The exercises for each pattern follow the same order:</p>
+  <div class="steps4">
+    <div><b>Spot</b>: find the words in the problem that tell you which pattern to use.</div>
+    <div><b>Watch</b>: run an example line by line and see how the variables change.</div>
+    <div><b>Predict</b>: predict the output of code that often trips people up.</div>
+    <div><b>Arrange, complete, write</b>: start by putting shuffled lines in order, then fill in the gaps, and finally write the code yourself.</div>
+  </div>
+  <div class="plans-link"><span>The details of each pattern (code outline, examples, common mistakes) are on the Programming Plans site.</span>
+    <a class="btn ghost" href="${SKEMA_URL_EN}" target="_blank" rel="noopener">Open Programming Plans ↗</a></div>
+  <div class="note">This page is not graded. If you get something wrong, read the explanation and try again. You earn ⭐ XP for every
+  exercise you complete, plus a bonus when you get it right on the first try. Your progress is saved in this browser, so you can stop and continue later.</div>`}
+]},
+
+{ chapter:"Start", title:"Four questions before you write code", blocks:[
+  {type:"html", html:`
+  <p>If you are not sure where to start, <b>do not start writing code yet</b>. First answer these four questions on paper:</p>
+  <div class="steps4">
+    <div><b>What is the input?</b> What data does the program receive, and how much?</div>
+    <div><b>What is the output?</b> What must be displayed or returned?</div>
+    <div><b>Which keywords are in the problem?</b> "if" means a decision. "how many" or "total" means counting. "until" means repeating until something happens.</div>
+    <div><b>Which pattern fits?</b> Write the pattern's outline first, then fill in the details.</div>
+  </div>
+  <p style="font-size:14px">These are the same steps as on the <a href="${SKEMA_URL_EN}" target="_blank" rel="noopener">Programming Plans</a> site. Each pattern on this page links to the matching plan cards on that site.</p>`},
+  {type:"mcq", prompt:`Problem: "Enter the length and width of a rectangle, then display its area." What is the <u>input</u> of this program?`,
+   options:[
+    {t:"The area of the rectangle", why:"The area is the <b>output</b>: the result that is displayed."},
+    {t:"The length and the width", ok:true, why:"Correct. The user enters those two numbers. The area is the output: length × width."},
+    {t:"The formula length × width", why:"The formula is the <b>process</b>. Input is the data that comes from outside the program."}
+   ]}
+]},
+
+{ chapter:"Start", title:"Pattern map", blocks:[
+  {type:"html", html:`<p>These are the seven patterns we will practise, from the most basic one. Click one to go straight to it. A green box means you have completed that pattern.</p>`},
+  {type:"map"}
+]},
+
+/* ================= PATTERN 1: DECIDING ================= */
+{ chapter:"Pattern 1", step:"Concept", title:"Pattern 1: Deciding (if / elif / else)", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Use this pattern when the program has to <b>choose</b> one of several actions.</p>
+    <p><b>Keywords in the problem:</b> <span class="tag">if</span><span class="tag">when</span>
+    <span class="tag">category</span><span class="tag">pass / fail</span><span class="tag">even / odd</span><span class="tag">at least</span><span class="tag">more than</span></p>
+    <div class="card"><h4>Remember</h4>
+    Python checks the conditions <b>from top to bottom</b>. The first condition that is true runs,
+    and Python <b>skips the rest</b>. So in one <code>if / elif / else</code> chain, only <b>one</b> branch runs.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Outline</div>
+    <pre class="code" data-hl>if condition_1:
+    # runs if condition_1 is true
+elif condition_2:
+    # runs if condition_1 is false
+    # and condition_2 is true
+else:
+    # runs if all conditions above are false</pre>
+    <p style="font-size:14px;margin-top:8px">The number of branches equals the number of possible results.
+    Two results (pass or fail) need only <code>if</code> and <code>else</code>. Four results (A, B, C, D) need <code>if</code>, two <code>elif</code>, and <code>else</code>.</p>
+   </div>
+  </div>` + skemaLinksEn(["B1","B2","B3","B4"])}
+]},
+
+{ chapter:"Pattern 1", step:"Spot", title:"Find the decision signals in the problem", blocks:[
+  {type:"keywords",
+   prompt:"Click the words that show the program has to choose. There are 3.",
+   sentence:"A shop gives a 10% discount [[if]] the total purchase is [[at least]] 100000. [[Below that]] there is no discount. Display the total to be paid.",
+   meanings:{"if":"“if” → there is a condition, so use if","at least":"“at least 100000” → the condition is total >= 100000 (use >=, not >)","Below that":"“Below that” → the other possibility, so else"}},
+  {type:"mcq", prompt:"How many branches does this program need?",
+   options:[
+    {t:"1 branch: only if", why:"That works, but the problem mentions two possibilities: a discount and no discount. It is clearer to write both."},
+    {t:"2 branches: if and else", ok:true, why:"Correct. There are two possibilities: discount or no discount. So write <code>if total >= 100000:</code> and then <code>else:</code>."},
+    {t:"3 branches: if, elif, else", why:"The problem does not mention a third possibility. First count how many different results there are."}
+   ]}
+]},
+
+{ chapter:"Pattern 1", step:"Watch", title:"Run it slowly: a number score becomes a letter", blocks:[
+  {type:"trace", prompt:"Press <b>Step ▶</b>. Watch which lines are checked and which lines are skipped.",
+   code:`score = 72
+if score >= 80:
+    grade = "A"
+elif score >= 70:
+    grade = "B"
+elif score >= 60:
+    grade = "C"
+else:
+    grade = "D"
+print(grade)`,
+   steps:[
+    {line:1, vars:{score:"72"}, note:"The variable <code>score</code> is set to 72."},
+    {line:2, vars:{score:"72"}, note:"Check <code>72 >= 80</code>. The result is <b>False</b>, so line 3 is skipped."},
+    {line:4, vars:{score:"72"}, note:"The first condition is false, so Python checks the <code>elif</code>: <code>72 >= 70</code>. The result is <b>True</b>."},
+    {line:5, vars:{score:"72", grade:'"B"'}, note:"This line runs, and <code>grade</code> is set to \"B\"."},
+    {line:10, vars:{score:"72", grade:'"B"'}, out:"B", note:"Lines 6 to 9 are <b>all skipped</b>, even though <code>score >= 60</code> is also true. Once one branch runs, the if chain is finished."}
+   ]}
+]},
+
+{ chapter:"Pattern 1", step:"Flowchart", title:"See it in the flowchart: only one path is taken", blocks:[
+  {type:"flowtrace", prompt:`Code on the left, flowchart on the right, both for the same program. Press <b>Step ▶</b>. The <b>yellow</b> box is the step being run, the moving arrow is the path being taken, and the <b>purple</b> path is the way already taken.`,
+   code:`score = 72
+if score >= 80:
+    grade = "A"
+elif score >= 70:
+    grade = "B"
+elif score >= 60:
+    grade = "C"
+else:
+    grade = "D"
+print(grade)`,
+   flow:{w:480, h:625, nodes:[
+     {id:"start", t:"term", x:140, y:30, label:"Start"},
+     {id:"p1", t:"proc", x:140, y:90, label:"score = 72"},
+     {id:"d1", t:"dec", x:140, y:175, label:"score >= 80?"},
+     {id:"a", t:"proc", x:370, y:175, w:150, label:'grade = "A"'},
+     {id:"d2", t:"dec", x:140, y:275, label:"score >= 70?"},
+     {id:"b", t:"proc", x:370, y:275, w:150, label:'grade = "B"'},
+     {id:"d3", t:"dec", x:140, y:375, label:"score >= 60?"},
+     {id:"c", t:"proc", x:370, y:375, w:150, label:'grade = "C"'},
+     {id:"dd", t:"proc", x:140, y:465, label:'grade = "D"'},
+     {id:"out", t:"io", x:140, y:535, label:"print(grade)"},
+     {id:"end", t:"term", x:140, y:595, label:"End"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"d1"},
+     {from:"d1", to:"a", fa:"right", ta:"left", label:"True"}, {from:"d1", to:"d2", label:"False"},
+     {from:"d2", to:"b", fa:"right", ta:"left", label:"True"}, {from:"d2", to:"d3", label:"False"},
+     {from:"d3", to:"c", fa:"right", ta:"left", label:"True"}, {from:"d3", to:"dd", label:"False"},
+     {from:"a", to:"out", fa:"right", ta:"right", via:[[465,175],[465,535]]},
+     {from:"b", to:"out", fa:"right", ta:"right", via:[[465,275],[465,535]]},
+     {from:"c", to:"out", fa:"right", ta:"right", via:[[465,375],[465,535]]},
+     {from:"dd", to:"out"}, {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"The program begins at the <b>Start</b> symbol. Follow the arrow down."},
+    {node:"p1", line:1, vars:{score:"72"}, note:"A rectangle means <b>one processing step</b>. In the code, this is line 1: <code>score</code> is set to 72."},
+    {node:"d1", line:2, vars:{score:"72"}, note:"A diamond means a <b>question</b>. It has two exits: True and False. <code>72 >= 80</code>? The answer is <b>False</b>."},
+    {node:"d2", line:4, vars:{score:"72"}, note:"The False path leads to the next question. In the code, this is the <code>elif</code> line. <code>72 >= 70</code>? The answer is <b>True</b>."},
+    {node:"b", line:5, vars:{score:"72", grade:'"B"'}, note:"The True path leads to the box <code>grade = \"B\"</code>."},
+    {node:"out", line:10, vars:{score:"72", grade:'"B"'}, out:"B", note:"From box B, the arrow goes straight to <code>print</code>. The question <code>score >= 60?</code> is never asked. Boxes A, C and D are never visited either, so they stay white."},
+    {node:"end", line:null, vars:{score:"72", grade:'"B"'}, note:"Done. Look at the purple path: out of four possibilities, <b>only one path</b> is used. That is what if / elif / else means."}
+   ]}
+]},
+
+{ chapter:"Pattern 1", step:"Predict", title:"The order of conditions decides the result", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>score = 85
+if score >= 60:
+    print("C")
+elif score >= 70:
+    print("B")
+elif score >= 80:
+    print("A")</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`score = 85
+if score >= 60:
+    print("C")
+elif score >= 70:
+    print("B")
+elif score >= 80:
+    print("A")`,
+   options:[
+    {t:"A", why:"A score of 85 should be an A. But Python does not look for the best-matching condition. It uses the <b>first</b> condition that is true, which is <code>85 >= 60</code>."},
+    {t:"C", ok:true, why:"Correct. <code>85 >= 60</code> is already true on the second line, so \"C\" is printed and the elifs below it are skipped. To fix it, check the <b>largest</b> threshold first (>= 80, then >= 70, then >= 60)."},
+    {t:"C\nB\nA", pre:true, why:"You would get this if all three were written as separate <code>if</code> statements. With <code>elif</code>, only <b>one</b> branch runs."},
+    {t:"(no output)", why:"One condition is true (<code>85 >= 60</code>), so something is definitely printed."}
+   ]}
+]},
+
+{ chapter:"Pattern 1", step:"Predict", title:"Separate if or elif?", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>x = 15
+if x % 3 == 0:
+    print("Fizz")
+if x % 5 == 0:
+    print("Buzz")</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`x = 15
+if x % 3 == 0:
+    print("Fizz")
+if x % 5 == 0:
+    print("Buzz")`,
+   options:[
+    {t:"Fizz", why:"You would get this if the fourth line used <code>elif</code>. Here there are <b>two separate ifs</b>, so both are checked."},
+    {t:"Buzz", why:"The first condition (<code>15 % 3 == 0</code>) is also true, so \"Fizz\" is printed too."},
+    {t:"Fizz\nBuzz", pre:true, ok:true, why:"Correct. Two separate <code>if</code> statements are two unrelated decisions, so both are checked. Use <code>elif</code> when only one may run. Use separate <code>if</code> statements when both may run."},
+    {t:"FizzBuzz", why:"Each <code>print</code> moves to a new line, so the result has two lines."}
+   ]}
+]},
+
+{ chapter:"Pattern 1", step:"Arrange", title:"Arrange a program for even or odd", blocks:[
+  {type:"parsons",
+   prompt:"The program reads one integer, then displays <code>even</code> or <code>odd</code>. Click a line on the left to move it to the right. Click a line on the right to send it back. Careful: 2 of the lines are wrong.",
+   lines:[`n = int(input())`,`if n % 2 == 0:`,`    print("even")`,`else:`,`    print("odd")`],
+   distractors:[
+    {code:`n = input()`, why:"<code>input()</code> always gives <b>text (a string)</b>. Without <code>int(...)</code>, <code>n % 2</code> causes an error."},
+    {code:`if n % 2 = 0:`, why:"The <code>=</code> sign is for <b>assigning</b> a value to a variable. To <b>compare</b>, use <code>==</code>."}
+   ],
+   check:{input:"7", out:"odd"}}
+]},
+
+{ chapter:"Pattern 1", step:"Complete", title:"Complete it: cinema ticket price", blocks:[
+  {type:"html", html:`<p>The rule: under 5 years old is <b>free</b>, under 17 years old is <b>25000</b>, and everyone else pays <b>40000</b>.</p>`},
+  {type:"fill", prompt:"Fill in the blanks.",
+   code:`age = int(input())
+if {{0}}:
+    price = 0
+{{1}} age < 17:
+    price = 25000
+{{2}}:
+    price = 40000
+print(price)`,
+   blanks:[
+    {accept:["age<5","5>age","age<=4"], hint:"The condition for being under 5 years old. It looks like <code>age < ...</code>"},
+    {accept:["elif"], hint:"This is the second condition in the same chain, and only one branch may run."},
+    {accept:["else"], hint:"The branch for \"everyone else\". This branch has no condition."}
+   ],
+   check:{input:"12", out:"25000"},
+   explain:"Why is <code>age < 17</code> enough, without <code>5 <= age < 17</code>? Because Python only reaches that elif when <code>age < 5</code> is already false. That is what the order is for."}
+]},
+
+{ chapter:"Pattern 1", step:"Write", title:"Write it yourself: temperature category", blocks:[
+  {type:"write",
+   prompt:`The program reads a temperature (an integer). Display <code>cold</code> if the temperature is below 20,
+   <code>comfortable</code> if it is from 20 up to 30, and <code>hot</code> if it is above 30.
+   <br><span style="color:var(--muted);font-size:14px">Four questions: the input is one number, the output is one word, the keywords are "if" and "up to", and there are 3 results, so use if, elif, else.</span>`,
+   starter:`temp = int(input())
+`,
+   tests:[{input:"15",out:"cold"},{input:"20",out:"comfortable"},{input:"30",out:"comfortable"},{input:"31",out:"hot"}],
+   solution:`temp = int(input())
+if temp < 20:
+    print("cold")
+elif temp <= 30:
+    print("comfortable")
+else:
+    print("hot")`,
+   tip:"The tests for 20 and 30 deliberately check the <b>boundary values</b>. If they fail, check again whether you need <code>&lt;</code> or <code>&lt;=</code>."}
+]},
+
+/* ================= PATTERN 2: COUNTING & SUMMING ================= */
+{ chapter:"Pattern 2", step:"Concept", title:"Pattern 2: Counting and summing", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Use this pattern when the problem asks for <b>one result from many data items</b>, for example a total, an average, or how many items meet a condition.</p>
+    <p><b>Keywords in the problem:</b> <span class="tag">how many</span><span class="tag">sum</span><span class="tag">total</span>
+    <span class="tag">average</span><span class="tag">each</span><span class="tag">n items</span><span class="tag">from 1 to n</span></p>
+    <div class="card"><h4>Remember these three parts</h4>
+    <b>Before the loop:</b> set a starting value (<code>total = 0</code>, <code>count = 0</code>).<br>
+    <b>Inside the loop:</b> add each item to that variable.<br>
+    <b>After the loop:</b> use the result, for example print it or divide it to get an average.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Outline</div>
+    <pre class="code" data-hl>total = 0          # before: starting value
+count = 0          # before: starting value
+for x in data:
+    total = total + x       # inside
+    if condition:
+        count = count + 1   # inside
+print(total, count)         # after</pre>
+    <p style="font-size:14px;margin-top:8px">The two most common mistakes: writing <code>total = 0</code> <b>inside</b> the loop, so it keeps going back to 0,
+    and writing <code>print</code> <b>inside</b> the loop, so it prints many times. Watch the indentation.</p>
+   </div>
+  </div>` + skemaLinksEn(["C1","D1","D2","D3"])}
+]},
+
+{ chapter:"Pattern 2", step:"Spot", title:"Find the counting signals in the problem", blocks:[
+  {type:"keywords",
+   prompt:"Click the words that signal a loop, a sum, a count, or a condition. There are 4.",
+   sentence:"Enter [[5 scores]] from an exam. Display the [[average]] score and [[how many]] scores are [[below 60]].",
+   meanings:{"5 scores":"“5 scores” → repeat 5 times: for i in range(5)","average":"“average” → needs total = 0, then total / 5 after the loop","how many":"“how many” → needs a counter count = 0 that goes up by 1","below 60":"“below 60” → a condition inside the loop: if score < 60"}},
+  {type:"mcq", prompt:"Which variables need a starting value BEFORE the loop?",
+   options:[
+    {t:"only total = 0", why:"The problem also asks <b>how many</b>, so you need a second counter."},
+    {t:"total = 0 and count = 0", ok:true, why:"Correct. One sums the scores (for the average), and the other counts the scores below 60."},
+    {t:"avg = 0", why:"The average is calculated <b>after</b> the loop, from the total. What you collect during the loop is the total."}
+   ]}
+]},
+
+{ chapter:"Pattern 2", step:"Watch", title:"Run it slowly: summing 1 to 4", blocks:[
+  {type:"trace", prompt:"Watch <code>total</code> grow in every round. Also notice the last value of <code>i</code>.",
+   code:`total = 0
+for i in range(1, 5):
+    total = total + i
+print(total)`,
+   steps:[
+    {line:1, vars:{total:"0"}, note:"Before the loop: <code>total</code> starts at 0."},
+    {line:2, vars:{total:"0", i:"1"}, note:"<code>range(1, 5)</code> gives 1, 2, 3, 4. <b>5 is not included.</b> Round 1: <code>i = 1</code>."},
+    {line:3, vars:{total:"1", i:"1"}, note:"<code>total = 0 + 1</code>, so total is now 1."},
+    {line:2, vars:{total:"1", i:"2"}, note:"Round 2: <code>i = 2</code>."},
+    {line:3, vars:{total:"3", i:"2"}, note:"<code>total = 1 + 2</code>, so total is now 3."},
+    {line:2, vars:{total:"3", i:"3"}, note:"Round 3: <code>i = 3</code>."},
+    {line:3, vars:{total:"6", i:"3"}, note:"<code>total = 3 + 3</code>, so total is now 6."},
+    {line:2, vars:{total:"6", i:"4"}, note:"Round 4: <code>i = 4</code>. This is the last round."},
+    {line:3, vars:{total:"10", i:"4"}, note:"<code>total = 6 + 4</code>, so total is now 10."},
+    {line:4, vars:{total:"10", i:"4"}, out:"10", note:"The loop is finished, then the result is printed <b>once</b>. This line is not indented, so it is outside the loop."}
+   ]}
+]},
+
+{ chapter:"Pattern 2", step:"Flowchart", title:"See it in the flowchart: the arrow that goes back up", blocks:[
+  {type:"flowtrace", prompt:`Code on the left, flowchart on the right, both for the same program. Press <b>Step ▶</b>. The <b>yellow</b> box is the step being run, the moving arrow is the path being taken, and the <b>purple</b> path is the way already taken.`,
+   code:`total = 0
+for i in range(1, 5):
+    total = total + i
+print(total)`,
+   flow:{w:480, h:490, nodes:[
+     {id:"start", t:"term", x:220, y:30, label:"Start"},
+     {id:"p1", t:"proc", x:220, y:95, label:"total = 0"},
+     {id:"d1", t:"dec", x:220, y:190, h:84, label:"another i in\nrange(1, 5)?"},
+     {id:"body", t:"proc", x:220, y:300, label:"total = total + i"},
+     {id:"out", t:"io", x:220, y:400, label:"print(total)"},
+     {id:"end", t:"term", x:220, y:460, label:"End"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"d1"},
+     {from:"d1", to:"body", label:"True"},
+     {from:"body", to:"d1", fa:"left", ta:"left", via:[[60,300],[60,190]]},
+     {from:"d1", to:"out", fa:"right", ta:"right", via:[[420,190],[420,400]], label:"False"},
+     {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"Start."},
+    {node:"p1", line:1, vars:{total:"0"}, note:"Before the loop: <code>total</code> starts at 0. This box is visited only <b>once</b>."},
+    {node:"d1", line:2, vars:{total:"0", i:"1"}, note:"The <code>for</code> line is the same as a question: is there another <code>i</code>? Yes, <code>i = 1</code>. Follow the <b>True</b> path."},
+    {node:"body", line:3, vars:{total:"1", i:"1"}, note:"The loop body: <code>total = 0 + 1</code>, so total is now 1."},
+    {node:"d1", line:2, vars:{total:"1", i:"2"}, note:"Look at the arrow that <b>goes back up</b>. This arrow is what makes the loop. Another i? Yes, <code>i = 2</code>."},
+    {node:"body", line:3, vars:{total:"3", i:"2"}, note:"<code>total = 1 + 2</code>, so total is now 3."},
+    {node:"d1", line:2, vars:{total:"3", i:"3"}, note:"Back to the question. <code>i = 3</code>."},
+    {node:"body", line:3, vars:{total:"6", i:"3"}, note:"<code>total = 3 + 3</code>, so total is now 6."},
+    {node:"d1", line:2, vars:{total:"6", i:"4"}, note:"Back to the question. <code>i = 4</code>."},
+    {node:"body", line:3, vars:{total:"10", i:"4"}, note:"<code>total = 6 + 4</code>, so total is now 10."},
+    {node:"d1", line:2, vars:{total:"10", i:"4"}, note:"Another i? <b>No</b>, range(1, 5) only goes up to 4. Now follow the <b>False</b> path."},
+    {node:"out", line:4, vars:{total:"10", i:"4"}, out:"10", note:"<code>print</code> is on the False path, outside the loop circle. That is why it prints <b>once</b>. In the code, this line is not indented."},
+    {node:"end", line:null, vars:{total:"10", i:"4"}, note:"Done. The box <code>total = 0</code> was visited once, while the loop body was visited 4 times. That is why <code>total = 0</code> must be outside the loop."}
+   ]}
+]},
+
+{ chapter:"Pattern 2", step:"Predict", title:"A total that keeps going back to 0", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>for x in [3, 5, 2]:
+    total = 0
+    total = total + x
+print(total)</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`for x in [3, 5, 2]:
+    total = 0
+    total = total + x
+print(total)`,
+   options:[
+    {t:"10", why:"That is what the author expected. But look at line 2: <code>total = 0</code> is <b>inside</b> the loop."},
+    {t:"2", ok:true, why:"Correct. In every round <code>total</code> is set to 0 again and then x is added, so only the last item is left: 0 + 2 = 2. To fix it, move <code>total = 0</code> <b>above</b> the <code>for</code> line."},
+    {t:"0", why:"After being set to 0, <code>total</code> still has x added on line 3, so the result is not 0."},
+    {t:"Error", why:"There is no error, because <code>total</code> always gets a value before it is used. Only the result is wrong."}
+   ]}
+]},
+
+{ chapter:"Pattern 2", step:"Predict", title:"print inside the loop", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>count = 0
+for x in [8, 3, 9, 1]:
+    if x > 5:
+        count = count + 1
+    print(count)</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`count = 0
+for x in [8, 3, 9, 1]:
+    if x > 5:
+        count = count + 1
+    print(count)`,
+   options:[
+    {t:"2", why:"You would get this if <code>print</code> came <b>after</b> the loop. Here <code>print</code> is indented 4 spaces, so it is still inside the loop."},
+    {t:"1\n1\n2\n2", pre:true, ok:true, why:"Correct. <code>print</code> is inside the loop (but outside the if), so it prints in <b>every</b> round: after 8 the result is 1, after 3 it stays 1, after 9 it becomes 2, after 1 it stays 2."},
+    {t:"1\n2", pre:true, why:"You would get this if <code>print</code> were indented 8 spaces (inside the if). Here <code>print</code> is level with <code>if</code>, so it prints in every round."},
+    {t:"0\n1\n1\n2", pre:true, why:"<code>print</code> runs <b>after</b> the if in the same round, so the first line is already 1."}
+   ]}
+]},
+
+{ chapter:"Pattern 2", step:"Arrange", title:"Arrange a program that sums n numbers", blocks:[
+  {type:"parsons",
+   prompt:"The program reads <code>n</code>, then reads <code>n</code> integers (one per line), then displays their sum. <b>Watch the indentation.</b> Some wrong lines have the same content but are in the wrong position.",
+   lines:[`n = int(input())`,`total = 0`,`for i in range(n):`,`    x = int(input())`,`    total = total + x`,`print(total)`],
+   distractors:[
+    {code:`    total = 0`, why:"If <code>total = 0</code> is indented, it is inside the loop, so total goes back to 0 in every round."},
+    {code:`    print(total)`, why:"If <code>print</code> is indented, the sum is printed in every round instead of once at the end."}
+   ],
+   check:{input:"3\n4\n5\n6", out:"15"}}
+]},
+
+{ chapter:"Pattern 2", step:"Complete", title:"Complete it: average and number of passes", blocks:[
+  {type:"fill", prompt:"The program calculates the average score and how many scores pass (at least 60). Fill in the blanks.",
+   code:`scores = [80, 55, 70, 40, 90]
+total = {{0}}
+passed = 0
+for s in scores:
+    total = total + {{1}}
+    if s >= 60:
+        passed = {{2}}
+avg = total / {{3}}
+print(avg, passed)`,
+   blanks:[
+    {accept:["0"], hint:"The starting value for a sum."},
+    {accept:["s"], hint:"What is added to the total in every round? The name of the loop variable."},
+    {accept:["passed+1","1+passed"], hint:"The counter goes up by one: <code>passed</code> plus ..."},
+    {accept:["len(scores)","5"], hint:"Divide by the number of items. There is a built-in function that gives the length of a list."}
+   ],
+   check:{input:"", out:"67.0 3"},
+   explain:"The output is <code>67.0 3</code>. It is better to use <code>len(scores)</code> than the number 5, so the program stays correct if the list changes."}
+]},
+
+{ chapter:"Pattern 2", step:"Write", title:"Write it yourself: sum of even numbers", blocks:[
+  {type:"write",
+   prompt:`The program reads an integer <code>n</code>, then displays <b>the sum of all even numbers from 1 to n</b>.
+   Example: if n = 10, the result is 2 + 4 + 6 + 8 + 10 = <code>30</code>.
+   <br><span style="color:var(--muted);font-size:14px">Remember the three parts: a starting value before the loop, check the condition and add inside the loop, print after the loop. Careful: <code>range(1, n)</code> does not include n.</span>`,
+   starter:`n = int(input())
+`,
+   tests:[{input:"10",out:"30"},{input:"7",out:"12"},{input:"1",out:"0"},{input:"2",out:"2"}],
+   solution:`n = int(input())
+total = 0
+for i in range(1, n + 1):
+    if i % 2 == 0:
+        total = total + i
+print(total)`,
+   tip:"If you get 20 for n = 10, the number 10 is not being added. Check the end value of <code>range</code>."}
+]},
+
+/* ================= PATTERN 3: REPEATING UNTIL ================= */
+{ chapter:"Pattern 3", step:"Concept", title:"Pattern 3: Repeating until something happens (while)", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Use <code>while</code> when <b>the number of rounds is not known</b> when the program starts. The program keeps repeating until something happens: the user types 0, the password is right, or the digits run out.</p>
+    <p><b>Keywords in the problem:</b> <span class="tag">until</span><span class="tag">as long as</span><span class="tag">while</span>
+    <span class="tag">keep asking</span><span class="tag">stop if</span><span class="tag">repeat if wrong</span></p>
+    <div class="card"><h4>Remember</h4>
+    The condition in <code>while</code> is the condition to <b>keep repeating</b>, not the condition to stop.
+    Does the problem say "stop if 0"? Write <code>while x != 0</code>, which means "repeat as long as x is not 0".</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Outline</div>
+    <pre class="code" data-hl>x = start_value          # 1. prepare a starting value
+while keep_going:        # 2. check before each round
+    process x
+    x = new_value        # 3. change x inside the loop</pre>
+    <p style="font-size:14px;margin-top:8px">If you forget step 3, <code>x</code> never changes. The condition stays true and the loop <b>never stops</b>.</p>
+    <p style="font-size:14px">The difference from <code>for</code>: <code>for</code> is used when the number of rounds is already clear (n times, or once per item in a list).</p>
+   </div>
+  </div>` + skemaLinksEn(["C2","C3","C4"])}
+]},
+
+{ chapter:"Pattern 3", step:"Spot", title:"Find the repeat-until signals", blocks:[
+  {type:"keywords",
+   prompt:"Click the words that signal a while loop, its stopping condition, and a counter. There are 3.",
+   sentence:"The program [[keeps asking]] for a PIN [[until the PIN is correct]]. Then it displays [[how many times]] the user tried.",
+   meanings:{"keeps asking":"“keeps asking” → the number of rounds is unknown, so while","until the PIN is correct":"“until the PIN is correct” → stop when it is correct, so the keep-going condition is: while pin != \"1234\"","how many times":"“how many times” → a counter from Pattern 2: tries = tries + 1 inside the loop"}},
+  {type:"mcq", prompt:"Problem: \"Keep reading numbers, and stop when the user enters 0.\" The correct while condition is …",
+   options:[
+    {t:"while x == 0:", why:"The while condition is the condition to <b>keep going</b>. With <code>x == 0</code>, the loop would only run when the user types 0."},
+    {t:"while x != 0:", ok:true, why:"Correct. It means \"repeat as long as x is not 0\". As soon as x is 0, the condition becomes false and the loop stops."},
+    {t:"while x > 0:", why:"Almost, but negative numbers would also stop the loop. The problem only says to stop at 0."}
+   ]}
+]},
+
+{ chapter:"Pattern 3", step:"Watch", title:"Run it slowly: counting digits", blocks:[
+  {type:"trace", prompt:"Notice that the condition <code>n > 0</code> is checked again <b>before every round</b>, until it finally becomes false.",
+   code:`n = 482
+digits = 0
+while n > 0:
+    n = n // 10
+    digits = digits + 1
+print(digits)`,
+   steps:[
+    {line:1, vars:{n:"482"}, note:"<code>n</code> is set to 482."},
+    {line:2, vars:{n:"482", digits:"0"}, note:"The counter <code>digits</code> starts at 0."},
+    {line:3, vars:{n:"482", digits:"0"}, note:"Check <code>482 > 0</code>: <b>True</b>, so enter the loop."},
+    {line:4, vars:{n:"48", digits:"0"}, note:"<code>482 // 10</code> = 48. The last digit (2) is dropped."},
+    {line:5, vars:{n:"48", digits:"1"}, note:"One digit has been counted."},
+    {line:3, vars:{n:"48", digits:"1"}, note:"Back to the top. Check <code>48 > 0</code>: <b>True</b>."},
+    {line:4, vars:{n:"4", digits:"1"}, note:"<code>48 // 10</code> = 4."},
+    {line:5, vars:{n:"4", digits:"2"}, note:"Two digits have been counted."},
+    {line:3, vars:{n:"4", digits:"2"}, note:"Check <code>4 > 0</code>: <b>True</b>."},
+    {line:4, vars:{n:"0", digits:"2"}, note:"<code>4 // 10</code> = 0."},
+    {line:5, vars:{n:"0", digits:"3"}, note:"Three digits have been counted."},
+    {line:3, vars:{n:"0", digits:"3"}, note:"Check <code>0 > 0</code>: <b>False</b>. The loop stops, and Python jumps to the line after the while block."},
+    {line:6, vars:{n:"0", digits:"3"}, out:"3", note:"482 has 3 digits. The loop stops because <code>n</code> keeps <b>changing</b> inside it until it reaches 0."}
+   ]}
+]},
+
+{ chapter:"Pattern 3", step:"Flowchart", title:"See it in the flowchart: when while stops", blocks:[
+  {type:"flowtrace", prompt:`Code on the left, flowchart on the right, both for the same program. Press <b>Step ▶</b>. The <b>yellow</b> box is the step being run, the moving arrow is the path being taken, and the <b>purple</b> path is the way already taken.`,
+   code:`n = 482
+digits = 0
+while n > 0:
+    n = n // 10
+    digits = digits + 1
+print(digits)`,
+   flow:{w:480, h:570, nodes:[
+     {id:"start", t:"term", x:220, y:30, label:"Start"},
+     {id:"p1", t:"proc", x:220, y:90, label:"n = 482"},
+     {id:"p2", t:"proc", x:220, y:150, label:"digits = 0"},
+     {id:"d", t:"dec", x:220, y:240, label:"n > 0?"},
+     {id:"p3", t:"proc", x:220, y:335, label:"n = n // 10"},
+     {id:"p4", t:"proc", x:220, y:400, label:"digits = digits + 1"},
+     {id:"out", t:"io", x:220, y:480, label:"print(digits)"},
+     {id:"end", t:"term", x:220, y:540, label:"End"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"p2"}, {from:"p2", to:"d"},
+     {from:"d", to:"p3", label:"True"}, {from:"p3", to:"p4"},
+     {from:"p4", to:"d", fa:"left", ta:"left", via:[[55,400],[55,240]]},
+     {from:"d", to:"out", fa:"right", ta:"right", via:[[420,240],[420,480]], label:"False"},
+     {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"Start."},
+    {node:"p1", line:1, vars:{n:"482"}, note:"<code>n</code> is set to 482."},
+    {node:"p2", line:2, vars:{n:"482", digits:"0"}, note:"The counter <code>digits</code> starts at 0."},
+    {node:"d", line:3, vars:{n:"482", digits:"0"}, note:"The while question: <code>482 > 0</code>? <b>True</b>, so enter the circle."},
+    {node:"p3", line:4, vars:{n:"48", digits:"0"}, note:"<code>482 // 10</code> = 48."},
+    {node:"p4", line:5, vars:{n:"48", digits:"1"}, note:"One digit has been counted."},
+    {node:"d", line:3, vars:{n:"48", digits:"1"}, note:"The arrow goes back to the question. <code>48 > 0</code>? <b>True</b>."},
+    {node:"p3", line:4, vars:{n:"4", digits:"1"}, note:"<code>48 // 10</code> = 4."},
+    {node:"p4", line:5, vars:{n:"4", digits:"2"}, note:"Two digits have been counted."},
+    {node:"d", line:3, vars:{n:"4", digits:"2"}, note:"<code>4 > 0</code>? <b>True</b>."},
+    {node:"p3", line:4, vars:{n:"0", digits:"2"}, note:"<code>4 // 10</code> = 0."},
+    {node:"p4", line:5, vars:{n:"0", digits:"3"}, note:"Three digits have been counted."},
+    {node:"d", line:3, vars:{n:"0", digits:"3"}, note:"<code>0 > 0</code>? <b>False</b>. Finally there is a way out of the circle."},
+    {node:"out", line:6, vars:{n:"0", digits:"3"}, out:"3", note:"Follow the False path to <code>print</code>."},
+    {node:"end", line:null, vars:{n:"0", digits:"3"}, note:"Done. Look at the box <code>n = n // 10</code>. If that box were removed, n would never change, the answer to the question would always be True, and the program would go round that circle forever."}
+   ]}
+]},
+
+{ chapter:"Pattern 3", step:"Predict", title:"A loop that never stops", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>i = 1
+while i <= 3:
+    print(i)
+i = i + 1</pre>`},
+  {type:"mcq", prompt:"What happens when this program runs?",
+   options:[
+    {t:"1\n2\n3", pre:true, why:"That is what the author expected. But look at line 4: <code>i = i + 1</code> is <b>not indented</b>, so it is outside the loop."},
+    {t:"It prints 1 over and over and never stops", ok:true, why:"Correct. The loop only contains <code>print(i)</code>. The value of <code>i</code> never changes, so <code>1 <= 3</code> is always true. To fix it, indent line 4 so it is inside the loop."},
+    {t:"1", why:"The condition <code>i <= 3</code> is checked again after every round, and it is still true. So the loop does not stop after one round."},
+    {t:"Error", why:"There is no typo in the code, so there is no error. The loop just has no way to stop."}
+   ]}
+]},
+
+{ chapter:"Pattern 3", step:"Predict", title:"The condition is checked before entering", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>x = 10
+while x < 5:
+    print(x)
+    x = x + 1
+print("done")</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`x = 10
+while x < 5:
+    print(x)
+    x = x + 1
+print("done")`,
+   options:[
+    {t:"10\ndone", pre:true, why:"<code>while</code> checks its condition <b>before</b> the first round. <code>10 < 5</code> is false from the start, so the loop body never runs."},
+    {t:"done", ok:true, why:"Correct. The condition <code>10 < 5</code> is false from the start, so Python jumps straight to <code>print(\"done\")</code>. A while body may not run at all."},
+    {t:"10\n11\n12 … forever", pre:true, why:"The loop is never entered, because the condition is false from the start."}
+   ]}
+]},
+
+{ chapter:"Pattern 3", step:"Arrange", title:"Arrange a program that asks again until valid", blocks:[
+  {type:"parsons",
+   prompt:"The program asks for a score from 0 to 100. If the score is outside that range, it displays <code>invalid</code> and asks again. Once it is valid, it displays the score. 2 of the lines are wrong.",
+   lines:[`score = int(input())`,`while score < 0 or score > 100:`,`    print("invalid")`,`    score = int(input())`,`print("score:", score)`],
+   distractors:[
+    {code:`if score < 0 or score > 100:`, why:"<code>if</code> checks only <b>once</b>. If the user gets it wrong twice, the wrong score is still accepted. To ask again many times, use <code>while</code>."},
+    {code:`while score >= 0 and score <= 100:`, why:"This is the condition for a <b>valid</b> score. The while condition must be the condition to <b>keep asking</b>, which is when the score is invalid."}
+   ],
+   check:{input:"150\n-3\n85", out:"invalid\ninvalid\nscore: 85"}}
+]},
+
+{ chapter:"Pattern 3", step:"Complete", title:"Complete it: add numbers until 0", blocks:[
+  {type:"fill", prompt:"The program reads one number per line and adds them up. It stops when the user enters 0. Fill in the blanks.",
+   code:`total = 0
+x = int(input())
+while x {{0}} 0:
+    total = total + x
+    x = {{1}}
+print({{2}})`,
+   blanks:[
+    {accept:["!="], hint:"Repeat <b>as long as</b> x is not 0. In Python, the \"not equal to\" operator is written ..."},
+    {accept:["int(input())"], hint:"At the end of every round, read the next number. Otherwise x never changes."},
+    {accept:["total"], hint:"What is displayed after the loop?"}
+   ],
+   check:{input:"5\n3\n-2\n0", out:"6"},
+   explain:"The first number is read <b>before</b> the while, so the condition can be checked. The next numbers are read at the <b>end</b> of every round."}
+]},
+
+{ chapter:"Pattern 3", step:"Write", title:"Write it yourself: guess the password", blocks:[
+  {type:"write",
+   prompt:`The program keeps asking for a password until the user types <code>python123</code>. Each time it is wrong, display <code>wrong</code>.
+   Once it is right, display <code>success after N attempts</code>, where N is the number of attempts.
+   <br><span style="color:var(--muted);font-size:14px">Example: the input <code>abc</code> then <code>python123</code> gives <code>wrong</code> then <code>success after 2 attempts</code>.
+   Hint: combine while (Pattern 3) with a counter (Pattern 2). <code>print("success after", n, "attempts")</code> already gives the right format.</span>`,
+   starter:`pw = input()
+`,
+   tests:[{input:"abc\npython123",out:"wrong\nsuccess after 2 attempts"},{input:"python123",out:"success after 1 attempts"},{input:"a\nb\nPython123\npython123",out:"wrong\nwrong\nwrong\nsuccess after 4 attempts"}],
+   solution:`pw = input()
+tries = 1
+while pw != "python123":
+    print("wrong")
+    pw = input()
+    tries = tries + 1
+print("success after", tries, "attempts")`,
+   tip:"If the number of attempts is one too small, check your counter's starting value. The first attempt happens <b>before</b> the while."}
+]},
+
+/* ================= PATTERN 4: SEARCHING & FILTERING ================= */
+{ chapter:"Pattern 4", step:"Concept", title:"Pattern 4: Searching and filtering", blocks:[
+  {type:"html", html:`
+  <p>These three patterns all check the data one item at a time. The difference is <b>what you keep</b> during the loop.</p>
+  <div class="grid3">
+   <div class="card"><h4>Largest / smallest</h4>
+   <span class="tag">largest</span><span class="tag">highest</span><span class="tag">cheapest</span>
+   <pre class="code" data-hl style="margin-top:8px">largest = data[0]
+for x in data:
+    if x > largest:
+        largest = x</pre>
+   <p style="font-size:13.5px">Start from the <b>first item</b>, not from 0.</p></div>
+   <div class="card"><h4>Is there any?</h4>
+   <span class="tag">is there any</span><span class="tag">check whether</span><span class="tag">found</span>
+   <pre class="code" data-hl style="margin-top:8px">found = False
+for x in data:
+    if condition:
+        found = True</pre>
+   <p style="font-size:13.5px">Once it is True, <b>do not change it back</b> to False.</p></div>
+   <div class="card"><h4>Filter</h4>
+   <span class="tag">all the … that</span><span class="tag">only the</span><span class="tag">a list of</span>
+   <pre class="code" data-hl style="margin-top:8px">result = []
+for x in data:
+    if condition:
+        result.append(x)</pre>
+   <p style="font-size:13.5px">The result is a <b>new list</b>.</p></div>
+  </div>` + skemaLinksEn(["D4","D6","D7","D9"])}
+]},
+
+{ chapter:"Pattern 4", step:"Spot", title:"Which pattern is being asked for?", blocks:[
+  {type:"keywords",
+   prompt:"From a list of daily temperatures, the problem asks for three things. Click the word that signals each pattern. There are 3.",
+   sentence:"Display the [[highest]] temperature, check [[whether there is any]] day below 0, then make a list of [[only the temperatures]] above 30.",
+   meanings:{"highest":"“highest” → the largest pattern: highest = data[0], then compare one by one","whether there is any":"“whether there is any” → the is-there-any pattern: found = False, becomes True when found","only the temperatures":"“only the temperatures …” → the filter pattern: result = [] then result.append(x)"}},
+  {type:"mcq", prompt:"Problem: \"Display the names of all students whose score is above 80.\" The best pattern is …",
+   options:[
+    {t:"Largest", why:"The problem does not ask for the one name with the highest score, but for <b>all</b> names that meet the condition."},
+    {t:"Is there any?", why:"The is-there-any pattern only answers yes or no. This problem asks for a <b>list of names</b>."},
+    {t:"Filter", ok:true, why:"Correct. The words \"all … whose\" tell us to take the items that meet the condition and keep them in a new list."}
+   ]}
+]},
+
+{ chapter:"Pattern 4", step:"Watch", title:"Run it slowly: finding the largest value", blocks:[
+  {type:"trace", prompt:"Notice that <code>largest</code> only changes when an item is <b>larger</b> than its current value.",
+   code:`data = [4, 9, 2, 11, 7]
+largest = data[0]
+for x in data:
+    if x > largest:
+        largest = x
+print(largest)`,
+   steps:[
+    {line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"There are five items."},
+    {line:2, vars:{data:"[4, 9, 2, 11, 7]", largest:"4"}, note:"Treat the first item as the largest <b>for now</b>."},
+    {line:3, vars:{largest:"4", x:"4"}, note:"Round 1: <code>x = 4</code>."},
+    {line:4, vars:{largest:"4", x:"4"}, note:"<code>4 > 4</code>? No. <code>largest</code> stays the same."},
+    {line:3, vars:{largest:"4", x:"9"}, note:"Round 2: <code>x = 9</code>."},
+    {line:4, vars:{largest:"4", x:"9"}, note:"<code>9 > 4</code>? Yes."},
+    {line:5, vars:{largest:"9", x:"9"}, note:"New champion: <code>largest</code> becomes 9."},
+    {line:3, vars:{largest:"9", x:"2"}, note:"Round 3: <code>x = 2</code>."},
+    {line:4, vars:{largest:"9", x:"2"}, note:"<code>2 > 9</code>? No."},
+    {line:3, vars:{largest:"9", x:"11"}, note:"Round 4: <code>x = 11</code>."},
+    {line:4, vars:{largest:"9", x:"11"}, note:"<code>11 > 9</code>? Yes."},
+    {line:5, vars:{largest:"11", x:"11"}, note:"New champion: <code>largest</code> becomes 11."},
+    {line:3, vars:{largest:"11", x:"7"}, note:"Round 5: <code>x = 7</code>."},
+    {line:4, vars:{largest:"11", x:"7"}, note:"<code>7 > 11</code>? No."},
+    {line:6, vars:{largest:"11", x:"7"}, out:"11", note:"Every item has been compared. What is left in <code>largest</code> is the largest value."}
+   ]}
+]},
+
+{ chapter:"Pattern 4", step:"Flowchart", title:"See it in the flowchart: an if inside a loop", blocks:[
+  {type:"flowtrace", prompt:`Code on the left, flowchart on the right, both for the same program. Press <b>Step ▶</b>. The <b>yellow</b> box is the step being run, the moving arrow is the path being taken, and the <b>purple</b> path is the way already taken.`,
+   code:`data = [4, 9, 2, 11, 7]
+largest = data[0]
+for x in data:
+    if x > largest:
+        largest = x
+print(largest)`,
+   flow:{w:480, h:625, nodes:[
+     {id:"start", t:"term", x:220, y:30, label:"Start"},
+     {id:"p1", t:"proc", x:220, y:90, w:210, label:"data = [4, 9, 2, 11, 7]"},
+     {id:"p2", t:"proc", x:220, y:150, label:"largest = data[0]"},
+     {id:"d1", t:"dec", x:220, y:245, h:84, label:"another x\nleft?"},
+     {id:"d2", t:"dec", x:220, y:360, label:"x > largest?"},
+     {id:"p3", t:"proc", x:220, y:455, label:"largest = x"},
+     {id:"out", t:"io", x:220, y:535, label:"print(largest)"},
+     {id:"end", t:"term", x:220, y:595, label:"End"}],
+    edges:[
+     {from:"start", to:"p1"}, {from:"p1", to:"p2"}, {from:"p2", to:"d1"},
+     {from:"d1", to:"d2", label:"True"},
+     {from:"d2", to:"p3", label:"True"},
+     {from:"d2", to:"d1", fa:"left", ta:"left", via:[[50,360],[50,245]], label:"False"},
+     {from:"p3", to:"d1", fa:"left", ta:"left", via:[[50,455],[50,245]]},
+     {from:"d1", to:"out", fa:"right", ta:"right", via:[[425,245],[425,535]], label:"False"},
+     {from:"out", to:"end"}]},
+   steps:[
+    {node:"start", line:null, vars:{}, note:"Start."},
+    {node:"p1", line:1, vars:{data:"[4, 9, 2, 11, 7]"}, note:"There are five items."},
+    {node:"p2", line:2, vars:{largest:"4"}, note:"The first item is treated as the largest <b>for now</b>."},
+    {node:"d1", line:3, vars:{largest:"4", x:"4"}, note:"The loop question: another x? Yes, <code>x = 4</code>."},
+    {node:"d2", line:4, vars:{largest:"4", x:"4"}, note:"The second question is <b>inside</b> the circle: <code>4 > 4</code>? <b>False</b>."},
+    {node:"d1", line:3, vars:{largest:"4", x:"9"}, note:"The False path goes straight back up without changing anything. <code>x = 9</code>."},
+    {node:"d2", line:4, vars:{largest:"4", x:"9"}, note:"<code>9 > 4</code>? <b>True</b>."},
+    {node:"p3", line:5, vars:{largest:"9", x:"9"}, note:"New champion: <code>largest</code> becomes 9."},
+    {node:"d1", line:3, vars:{largest:"9", x:"2"}, note:"Back to the top. <code>x = 2</code>."},
+    {node:"d2", line:4, vars:{largest:"9", x:"2"}, note:"<code>2 > 9</code>? <b>False</b>."},
+    {node:"d1", line:3, vars:{largest:"9", x:"11"}, note:"<code>x = 11</code>."},
+    {node:"d2", line:4, vars:{largest:"9", x:"11"}, note:"<code>11 > 9</code>? <b>True</b>."},
+    {node:"p3", line:5, vars:{largest:"11", x:"11"}, note:"New champion: 11."},
+    {node:"d1", line:3, vars:{largest:"11", x:"7"}, note:"<code>x = 7</code>, the last item."},
+    {node:"d2", line:4, vars:{largest:"11", x:"7"}, note:"<code>7 > 11</code>? <b>False</b>."},
+    {node:"d1", line:3, vars:{largest:"11", x:"7"}, note:"Another x? <b>No</b>. Leave by the False path."},
+    {node:"out", line:6, vars:{largest:"11", x:"7"}, out:"11", note:"Print the result once."},
+    {node:"end", line:null, vars:{largest:"11", x:"7"}, note:"Done. The big circle is the <code>for</code> loop, and the second diamond is the <code>if</code> inside it. Both paths out of the if (True and False) go back to the top."}
+   ]}
+]},
+
+{ chapter:"Pattern 4", step:"Predict", title:"Starting from 0 is risky", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>data = [-5, -2, -9]
+largest = 0
+for x in data:
+    if x > largest:
+        largest = x
+print(largest)</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`data = [-5, -2, -9]
+largest = 0
+for x in data:
+    if x > largest:
+        largest = x
+print(largest)`,
+   options:[
+    {t:"-2", why:"That is the right answer to the problem, but not the output of this program. Check: is any item larger than 0?"},
+    {t:"0", ok:true, why:"Correct. No item is larger than 0, so <code>largest</code> never changes. But 0 is not even in the data! That is why you should start from <code>data[0]</code>."},
+    {t:"-9", why:"-9 is the <b>smallest</b> value. Besides, <code>largest</code> never changes in this program."},
+    {t:"-5", why:"-5 never gets into <code>largest</code>, because <code>-5 > 0</code> is false."}
+   ]}
+]},
+
+{ chapter:"Pattern 4", step:"Predict", title:"A \"found\" flag that gets overwritten", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>data = [3, -1, 5]
+found = False
+for x in data:
+    if x < 0:
+        found = True
+    else:
+        found = False
+print(found)</pre>`},
+  {type:"mcq", prompt:"This program wants to check whether there is any negative number. What is the output?", run:`data = [3, -1, 5]
+found = False
+for x in data:
+    if x < 0:
+        found = True
+    else:
+        found = False
+print(found)`,
+   options:[
+    {t:"True", why:"In the second round <code>found</code> does become True. But in the third round (x = 5), the <code>else</code> part changes it back to False."},
+    {t:"False", ok:true, why:"Correct. The <code>else: found = False</code> part overwrites the result that was already found. Remove that else: the starting value False is enough, and once it is True, leave it True."},
+    {t:"True\nFalse", pre:true, why:"<code>print</code> is outside the loop, so it prints only once."}
+   ]}
+]},
+
+{ chapter:"Pattern 4", step:"Arrange", title:"Arrange a program that filters passing scores", blocks:[
+  {type:"parsons",
+   prompt:"The program makes a new list of the scores that are at least 60, then displays it. 2 of the lines are wrong.",
+   lines:[`scores = [75, 40, 88, 59, 60]`,`passed = []`,`for s in scores:`,`    if s >= 60:`,`        passed.append(s)`,`print(passed)`],
+   distractors:[
+    {code:`        passed = s`, why:"This line <b>replaces</b> the contents of <code>passed</code> with one number. To add to a list, use <code>append</code>."},
+    {code:`    passed = []`, why:"If <code>passed = []</code> is inside the loop, the list is emptied again in every round."}
+   ],
+   check:{input:"", out:"[75, 88, 60]"}}
+]},
+
+{ chapter:"Pattern 4", step:"Complete", title:"Complete it: is this name in the list?", blocks:[
+  {type:"fill", prompt:"The program checks whether the name entered is in the list. Fill in the blanks.",
+   code:`names = ["Ani", "Budi", "Citra"]
+target = input()
+found = {{0}}
+for n in names:
+    if n == {{1}}:
+        found = {{2}}
+if found:
+    print("yes")
+else:
+    print("no")`,
+   blanks:[
+    {accept:["False"], hint:"Before searching, assume the name has <b>not</b> been found yet."},
+    {accept:["target"], hint:"Each name in the list is compared with the name the user entered."},
+    {accept:["True"], hint:"If they are equal, mark that the name has been found."}
+   ],
+   check:{input:"Budi", out:"yes"},
+   explain:"For lists, Python also has a shortcut: <code>target in names</code>. But you still need this pattern, because the condition is often more complicated than just \"equal to\"."}
+]},
+
+{ chapter:"Pattern 4", step:"Write", title:"Write it yourself: the smallest number", blocks:[
+  {type:"write",
+   prompt:`The program reads <code>n</code>, then reads <code>n</code> integers (one per line). Display the <b>smallest number</b>.
+   <br><span style="color:var(--muted);font-size:14px">Remember: start with the <b>first</b> number, not 0. The second test contains negative numbers.</span>`,
+   starter:`n = int(input())
+`,
+   tests:[{input:"3\n5\n2\n8",out:"2"},{input:"4\n-1\n-7\n3\n-7",out:"-7"},{input:"1\n10",out:"10"},{input:"3\n4\n6\n9",out:"4"}],
+   solution:`n = int(input())
+smallest = int(input())
+for i in range(n - 1):
+    x = int(input())
+    if x < smallest:
+        smallest = x
+print(smallest)`,
+   tip:"If test 4 (4, 6, 9) gives 0, your starting value is 0. Start from the first number that is read."}
+]},
+
+/* ================= PATTERN 5: PROCESSING TEXT ================= */
+{ chapter:"Pattern 5", step:"Concept", title:"Pattern 5: Processing text letter by letter", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Text (a string) is a sequence of letters. With <code>for ch in text</code>, we can check the letters <b>one at a time</b>, just like checking the items of a list.</p>
+    <p><b>Keywords in the problem:</b> <span class="tag">letter</span><span class="tag">character</span><span class="tag">vowel</span>
+    <span class="tag">reverse</span><span class="tag">replace</span><span class="tag">censor</span><span class="tag">remove spaces</span></p>
+    <div class="card"><h4>Remember</h4>
+    A string <b>cannot be changed directly</b>. <code>text[0] = "X"</code> causes an error.
+    To change text, <b>build new text</b>: start from <code>""</code>, then add the letters one at a time.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Outline: building new text</div>
+    <pre class="code" data-hl>result = ""                 # empty text
+for ch in text:
+    if condition:
+        result = result + "*"   # replacement letter
+    else:
+        result = result + ch    # the original letter
+print(result)</pre>
+    <p style="font-size:14px;margin-top:8px">To check for a vowel: <code>ch in "aeiou"</code>. To count capital letters too, use <code>ch.lower() in "aeiou"</code>.</p>
+    <p style="font-size:14px">Methods such as <code>.upper()</code> and <code>.lower()</code> give <b>new</b> text. Keep the result: <code>name = name.upper()</code>.</p>
+   </div>
+  </div>` + skemaLinksEn(["D11","D10","A4"])}
+]},
+
+{ chapter:"Pattern 5", step:"Spot", title:"Find the text-processing signals", blocks:[
+  {type:"keywords",
+   prompt:"Click the words that show the parts of the pattern. There are 3.",
+   sentence:"Make a new sentence with [[every vowel]] [[replaced by *]]. Also display [[how many]] letters were replaced.",
+   meanings:{"every vowel":"“every vowel” → for ch in sentence, then if ch in \"aeiou\"","replaced by *":"“replaced” → build new text: result = \"\", then add \"*\" or the original letter","how many":"“how many” → a counter from Pattern 2, plus 1 for every vowel"}},
+  {type:"mcq", prompt:"To count the vowels in a text, the right loop is …",
+   options:[
+    {t:"for ch in text:", ok:true, why:"Correct. <code>ch</code> holds one letter in each round, from the first letter to the last."},
+    {t:"for ch in range(text):", why:"<code>range</code> needs a number. Given text, it causes an error."},
+    {t:"while text:", why:"<code>text</code> never changes, so this loop would never stop."}
+   ]}
+]},
+
+{ chapter:"Pattern 5", step:"Watch", title:"Run it slowly: reversing a word", blocks:[
+  {type:"trace", prompt:"Notice that each letter is placed at the <b>front</b> of <code>result</code>.",
+   code:`word = "abc"
+result = ""
+for ch in word:
+    result = ch + result
+print(result)`,
+   steps:[
+    {line:1, vars:{word:'"abc"'}, note:"The word to reverse."},
+    {line:2, vars:{word:'"abc"', result:'""'}, note:"Start from empty text."},
+    {line:3, vars:{result:'""', ch:'"a"'}, note:"Round 1: <code>ch = \"a\"</code>."},
+    {line:4, vars:{result:'"a"', ch:'"a"'}, note:"<code>\"a\" + \"\"</code> becomes \"a\"."},
+    {line:3, vars:{result:'"a"', ch:'"b"'}, note:"Round 2: <code>ch = \"b\"</code>."},
+    {line:4, vars:{result:'"ba"', ch:'"b"'}, note:"<code>\"b\" + \"a\"</code> becomes \"ba\". The new letter goes at the <b>front</b>."},
+    {line:3, vars:{result:'"ba"', ch:'"c"'}, note:"Round 3: <code>ch = \"c\"</code>."},
+    {line:4, vars:{result:'"cba"', ch:'"c"'}, note:"<code>\"c\" + \"ba\"</code> becomes \"cba\"."},
+    {line:5, vars:{result:'"cba"', ch:'"c"'}, out:"cba", note:"If line 4 were <code>result = result + ch</code>, the result would be \"abc\" again. The order of joining text decides the result."}
+   ]}
+]},
+
+{ chapter:"Pattern 5", step:"Predict", title:"Changing one letter", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>word = "kitten"
+word[0] = "K"
+print(word)</pre>`},
+  {type:"mcq", prompt:"What happens when this program runs?", run:`word = "kitten"
+word[0] = "K"
+print(word)`, runErr:true,
+   options:[
+    {t:"Kitten", why:"This works for a <b>list</b>, but not for a string. A string cannot be changed directly."},
+    {t:"K", why:"Even if it worked, only the first letter would be replaced, not the whole word. But this line actually causes an error."},
+    {t:"Error", ok:true, why:"Correct. You get a <code>TypeError</code> because a string cannot be changed. Build new text instead: <code>word = \"K\" + word[1:]</code>, or use <code>word.capitalize()</code>."}
+   ]}
+]},
+
+{ chapter:"Pattern 5", step:"Predict", title:"A method result that is not kept", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>name = "budi"
+name.upper()
+print(name)</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`name = "budi"
+name.upper()
+print(name)`,
+   options:[
+    {t:"BUDI", why:"<code>name.upper()</code> does give \"BUDI\", but that result is <b>not stored</b> anywhere."},
+    {t:"budi", ok:true, why:"Correct. <code>upper()</code> makes new text and does not change <code>name</code>. To change it, write <code>name = name.upper()</code>."},
+    {t:"Budi", why:"That is what <code>capitalize()</code> gives. Besides, <code>name</code> does not change."},
+    {t:"Error", why:"No error. You may call <code>upper()</code> even if you do not keep the result."}
+   ]}
+]},
+
+{ chapter:"Pattern 5", step:"Arrange", title:"Arrange a program that counts vowels", blocks:[
+  {type:"parsons",
+   prompt:"The program reads one sentence, then displays how many vowels it has (capital letters count too). 2 of the lines are wrong.",
+   lines:[`sentence = input().lower()`,`vowels = 0`,`for ch in sentence:`,`    if ch in "aeiou":`,`        vowels = vowels + 1`,`print(vowels)`],
+   distractors:[
+    {code:`    if ch == "aeiou":`, why:"<code>ch</code> holds only <b>one</b> letter, so it can never equal the text \"aeiou\". Use <code>in</code> to check whether the letter is inside \"aeiou\"."},
+    {code:`for ch in range(sentence):`, why:"<code>range</code> needs a number, not text. To check the letters one at a time, just write <code>for ch in sentence</code>."}
+   ],
+   check:{input:"Algorithm", out:"3"}}
+]},
+
+{ chapter:"Pattern 5", step:"Complete", title:"Complete it: remove all spaces", blocks:[
+  {type:"fill", prompt:"The program reads one sentence and displays it without spaces. Fill in the blanks.",
+   code:`text = input()
+result = {{0}}
+for ch {{1}} text:
+    if ch != " ":
+        result = {{2}}
+print(result)`,
+   blanks:[
+    {accept:['""',"''"], hint:"New text starts from <b>empty</b> text: two quote marks with nothing between them."},
+    {accept:["in"], hint:"<code>for ch ... text</code>: the word used in every for loop."},
+    {accept:["result+ch"], hint:"Add the letter <code>ch</code> to the end of <code>result</code>."}
+   ],
+   check:{input:"a b  c", out:"abc"},
+   explain:"Python also has a shortcut: <code>text.replace(\" \", \"\")</code>. But this build-new-text pattern works for any rule, not just spaces."}
+]},
+
+{ chapter:"Pattern 5", step:"Write", title:"Write it yourself: censor the vowels", blocks:[
+  {type:"write",
+   prompt:`The program reads one word. Display the word with every vowel (a, e, i, o, u, capital or small) replaced by <code>*</code>.
+   Example: <code>Algorithm</code> becomes <code>*lg*r*thm</code>.
+   <br><span style="color:var(--muted);font-size:14px">Use the build-new-text outline. Remember <code>ch.lower()</code> so capital letters are detected too.</span>`,
+   starter:`word = input()
+`,
+   tests:[{input:"python",out:"pyth*n"},{input:"Algorithm",out:"*lg*r*thm"},{input:"xyz",out:"xyz"},{input:"AEIOU",out:"*****"}],
+   solution:`word = input()
+result = ""
+for ch in word:
+    if ch.lower() in "aeiou":
+        result = result + "*"
+    else:
+        result = result + ch
+print(result)`,
+   tip:"If the \"Algorithm\" or \"AEIOU\" test fails, the capital letters are not being detected yet. Try <code>ch.lower() in \"aeiou\"</code>."}
+]},
+
+/* ================= PATTERN 6: FUNCTIONS ================= */
+{ chapter:"Pattern 6", step:"Concept", title:"Pattern 6: Functions, return or print?", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>A function wraps one pattern so it can be used many times. The key question: is the function's result <b>returned</b> or only <b>displayed</b>?</p>
+    <div class="card"><h4>return and print are different</h4>
+    <b><code>return</code></b> hands the result back to whoever called the function. The result can be stored in a variable, added up, or compared.<br><br>
+    <b><code>print</code></b> only shows text on the screen. A function with no <code>return</code> returns <code>None</code>.</div>
+    <p style="margin-top:10px"><b>Keywords in the problem:</b> <span class="tag">returns</span> means <code>return</code>.
+    <span class="tag">displays</span> <span class="tag">prints</span> means <code>print</code> inside the function.</p>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Outline</div>
+    <pre class="code" data-hl>def function_name(parameter):
+    # fill in with patterns 1–5
+    result = ...
+    return result
+
+x = function_name(value)   # the result is stored
+print(x)</pre>
+    <p style="font-size:14px;margin-top:8px">One more thing: <code>return</code> <b>stops the function</b> immediately. The lines below it do not run, including the rest of a loop.</p>
+   </div>
+  </div>` + skemaLinksEn(["A1","G1"])}
+]},
+
+{ chapter:"Pattern 6", step:"Spot", title:"Returned or displayed?", blocks:[
+  {type:"keywords",
+   prompt:"Click the words that signal a parameter, a return, and a print. There are 3.",
+   sentence:"Write a function area that [[takes]] the side length and [[returns]] the area of a square. Also write a function line that [[displays]] ten - signs.",
+   meanings:{"takes":"“takes the side length” → a parameter: def area(side):","returns":"“returns” → return side * side","displays":"“displays” → print inside the function, with no return"}},
+  {type:"mcq", prompt:"The function's results will be added up: <code>total = area(3) + area(4)</code>. The function <code>area</code> must use …",
+   options:[
+    {t:"return", ok:true, why:"Correct. Only a value that is <code>return</code>ed can be added up. The result is <code>9 + 16 = 25</code>."},
+    {t:"print", why:"If the function only prints, the value it returns is <code>None</code>, and <code>None + None</code> causes an error."},
+    {t:"Either one, the result is the same", why:"Not the same. <code>print</code> only writes on the screen, and its value cannot be used in a calculation."}
+   ]}
+]},
+
+{ chapter:"Pattern 6", step:"Watch", title:"Run it slowly: calling a function", blocks:[
+  {type:"trace", prompt:"Watch where Python jumps when the function is called, and what happens at <code>return</code>.",
+   code:`def area(l, w):
+    result = l * w
+    return result
+
+a = area(3, 4)
+print(a + 1)`,
+   steps:[
+    {line:1, vars:{}, note:"Python records the function <code>area</code> but <b>does not run it yet</b>. Lines 2–3 are skipped for now."},
+    {line:5, vars:{}, note:"The function is called: <code>area(3, 4)</code>. Python jumps into the function."},
+    {line:1, vars:{"l (in area)":"3", "w (in area)":"4"}, note:"The parameters get the arguments: <code>l = 3</code>, <code>w = 4</code>."},
+    {line:2, vars:{"l (in area)":"3", "w (in area)":"4", "result (in area)":"12"}, note:"<code>result = 3 * 4</code>, so the result is 12."},
+    {line:3, vars:{"l (in area)":"3", "w (in area)":"4", "result (in area)":"12"}, note:"<code>return result</code>: the value 12 is handed back to the caller, and the function ends."},
+    {line:5, vars:{a:"12"}, note:"Back on line 5: <code>a</code> is set to 12. The variables <code>l</code>, <code>w</code> and <code>result</code> are gone, because they only exist inside the function."},
+    {line:6, vars:{a:"12"}, out:"13", note:"Because it was returned with return, the value 12 can be used in another calculation: 12 + 1 = 13."}
+   ]}
+]},
+
+{ chapter:"Pattern 6", step:"Predict", title:"A function that only prints", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>def double(x):
+    print(x * 2)
+
+result = double(4)
+print(result)</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`def double(x):
+    print(x * 2)
+
+result = double(4)
+print(result)`,
+   options:[
+    {t:"8", why:"8 is printed, but from inside the function. The last line still prints the value of <code>result</code>."},
+    {t:"8\n8", pre:true, why:"This function has no <code>return</code>, so <code>result</code> does not hold 8."},
+    {t:"8\nNone", pre:true, ok:true, why:"Correct. <code>print(x * 2)</code> prints 8, but the function returns nothing, so <code>result</code> holds <code>None</code>. To keep the result, use <code>return x * 2</code> instead."},
+    {t:"None", why:"8 is still printed, because the <code>print</code> inside the function runs when the function is called."}
+   ]}
+]},
+
+{ chapter:"Pattern 6", step:"Predict", title:"return inside a loop", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>def has_negative(data):
+    for x in data:
+        if x < 0:
+            return True
+        else:
+            return False
+
+print(has_negative([3, -1, 5]))</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`def has_negative(data):
+    for x in data:
+        if x < 0:
+            return True
+        else:
+            return False
+
+print(has_negative([3, -1, 5]))`,
+   options:[
+    {t:"True", why:"-1 is in the list, but the function has already stopped before it reaches -1."},
+    {t:"False", ok:true, why:"Correct. In the first round (x = 3), the else part runs <code>return False</code> right away, and the function stops there. The fix: remove the else, then write <code>return False</code> <b>after</b> the loop, level with <code>for</code>."},
+    {t:"True\nFalse", pre:true, why:"<code>return</code> stops the function, so only one value is returned."}
+   ]}
+]},
+
+{ chapter:"Pattern 6", step:"Arrange", title:"Arrange an average function", blocks:[
+  {type:"parsons",
+   prompt:"Write a function <code>average(data)</code> that <b>returns</b> the average of a list, then print the result for <code>[70, 80, 90]</code>. 2 of the lines are wrong.",
+   lines:[`def average(data):`,`    total = 0`,`    for x in data:`,`        total = total + x`,`    return total / len(data)`,`print(average([70, 80, 90]))`],
+   distractors:[
+    {code:`    print(total / len(data))`, why:"The problem asks for a function that <b>returns</b> a value. With print, the function returns None, so the last line also prints None."},
+    {code:`        return total / len(data)`, why:"If <code>return</code> is inside the loop, the function stops in the first round, before all the items are added."}
+   ],
+   check:{input:"", out:"80.0"}}
+]},
+
+{ chapter:"Pattern 6", step:"Complete", title:"Complete it: an is-even predicate", blocks:[
+  {type:"fill", prompt:"The function <code>is_even(n)</code> returns True or False. It is then used to count the even numbers in a list. Fill in the blanks.",
+   code:`def is_even(n):
+    if n % 2 == 0:
+        {{0}} True
+    return {{1}}
+
+count = 0
+for x in [3, 8, 10, 7]:
+    if {{2}}:
+        count = count + 1
+print(count)`,
+   blanks:[
+    {accept:["return"], hint:"This function must <b>return</b> True."},
+    {accept:["False"], hint:"If Python reaches this line, n is not even."},
+    {accept:["is_even(x)","is_even(x)==True"], hint:"Call the function <code>is_even</code> with this round's number."}
+   ],
+   check:{input:"", out:"2"},
+   explain:"<code>return False</code> does not need an <code>else</code>. If n is even, the function has already stopped at <code>return True</code>."}
+]},
+
+{ chapter:"Pattern 6", step:"Write", title:"Write it yourself: a vowel-counting function", blocks:[
+  {type:"write",
+   prompt:`Write a function <code>count_vowels(text)</code> that <b>returns</b> the number of vowels in the text (capital letters count too).
+   <br><span style="color:var(--muted);font-size:14px">The tests call your function directly, for example <code>count_vowels("Programming")</code>, and check the value it returns. So use <code>return</code>, not <code>print</code>. It combines Pattern 5 and Pattern 2.</span>`,
+   starter:`def count_vowels(text):
+    `,
+   tests:[{call:`count_vowels("Programming")`,out:"3"},{call:`count_vowels("xyz")`,out:"0"},{call:`count_vowels("AEIOU")`,out:"5"},{call:`count_vowels("")`,out:"0"}],
+   solution:`def count_vowels(text):
+    count = 0
+    for ch in text:
+        if ch.lower() in "aeiou":
+            count = count + 1
+    return count`,
+   tip:"If the output column shows a number followed by <code>None</code>, your function still uses <code>print</code>. Replace it with <code>return</code>."}
+]},
+
+/* ================= PATTERN 7: COMBINED ================= */
+{ chapter:"Pattern 7", step:"Concept", title:"Pattern 7: Combined with lists and dictionaries", blocks:[
+  {type:"html", html:`
+  <div class="grid2">
+   <div>
+    <p>Final-exam problems usually <b>combine</b> several patterns, and the data is often stored in a list or a dictionary. You do not need a new pattern. You only need to recognise the old patterns inside the problem.</p>
+    <p><b>Keywords in the problem:</b> <span class="tag">per</span><span class="tag">each</span><span class="tag">every category</span><span class="tag">how many times it appears</span>
+    means a <b>counting dictionary</b>. <span class="tag">price by code</span><span class="tag">by name</span> means a <b>lookup table</b>.</p>
+    <div class="card"><h4>Remember</h4>
+    Before adding to <code>counts[k]</code>, the key <code>k</code> must already be in the dictionary. If it is not, you get a <code>KeyError</code>.
+    So check first with <code>if k in counts</code>.</div>
+   </div>
+   <div>
+    <div class="kicker" style="margin-bottom:4px">Outline: count occurrences</div>
+    <pre class="code" data-hl>counts = {}
+for k in data:
+    if k in counts:
+        counts[k] = counts[k] + 1
+    else:
+        counts[k] = 1</pre>
+    <div class="kicker" style="margin:10px 0 4px">Going through a dictionary</div>
+    <pre class="code" data-hl>for k in d:              # k holds the key
+for k, v in d.items():   # the key and its value</pre>
+   </div>
+  </div>` + skemaLinksEn(["B5","D14","D15"])}
+]},
+
+{ chapter:"Pattern 7", step:"Spot", title:"Break a combined problem into patterns", blocks:[
+  {type:"keywords",
+   prompt:"There is a list of drink orders. Click the words that signal the patterns. There are 3.",
+   sentence:"Display [[how many times]] [[each]] drink was ordered, then display the drink that was ordered [[the most]].",
+   meanings:{"how many times":"“how many times” → counting (Pattern 2)","each":"“each drink” → one counter for every drink, so use a dictionary","the most":"“the most” → the largest pattern (Pattern 4), searched among the dictionary's values"}},
+  {type:"mcq", prompt:"Why does this problem suit a dictionary better than a few ordinary counter variables?",
+   options:[
+    {t:"Because a dictionary is faster", why:"Speed is not the main reason here."},
+    {t:"Because the kinds of drink are not known before the data is read", ok:true, why:"Correct. We cannot prepare <code>tea = 0</code>, <code>coffee = 0</code> and so on, because we do not know which drinks will appear. A dictionary makes a new counter every time it meets a new drink."},
+    {t:"Because a list cannot hold text", why:"A list can hold text. The problem is that we need <b>pairs</b> of a drink name and its count."}
+   ]}
+]},
+
+{ chapter:"Pattern 7", step:"Watch", title:"Run it slowly: counting orders", blocks:[
+  {type:"trace", prompt:"Watch the dictionary <code>counts</code> get a new key, or a bigger value.",
+   code:`orders = ["tea", "coffee", "tea"]
+counts = {}
+for o in orders:
+    if o in counts:
+        counts[o] = counts[o] + 1
+    else:
+        counts[o] = 1
+print(counts)`,
+   steps:[
+    {line:1, vars:{orders:"['tea', 'coffee', 'tea']"}, note:"There are three orders."},
+    {line:2, vars:{counts:"{}"}, note:"An empty dictionary to keep the counts."},
+    {line:3, vars:{counts:"{}", o:"'tea'"}, note:"Round 1: <code>o = 'tea'</code>."},
+    {line:4, vars:{counts:"{}", o:"'tea'"}, note:"Is 'tea' already in <code>counts</code>? Not yet."},
+    {line:7, vars:{counts:"{'tea': 1}", o:"'tea'"}, note:"Make a new key: 'tea' with the value 1."},
+    {line:3, vars:{counts:"{'tea': 1}", o:"'coffee'"}, note:"Round 2: <code>o = 'coffee'</code>."},
+    {line:4, vars:{counts:"{'tea': 1}", o:"'coffee'"}, note:"Is 'coffee' already there? Not yet."},
+    {line:7, vars:{counts:"{'tea': 1, 'coffee': 1}", o:"'coffee'"}, note:"Make a new key: 'coffee' with the value 1."},
+    {line:3, vars:{counts:"{'tea': 1, 'coffee': 1}", o:"'tea'"}, note:"Round 3: <code>o = 'tea'</code>."},
+    {line:4, vars:{counts:"{'tea': 1, 'coffee': 1}", o:"'tea'"}, note:"Is 'tea' already there? <b>Yes.</b>"},
+    {line:5, vars:{counts:"{'tea': 2, 'coffee': 1}", o:"'tea'"}, note:"Add one to the 'tea' count, making it 2."},
+    {line:8, vars:{counts:"{'tea': 2, 'coffee': 1}"}, out:"{'tea': 2, 'coffee': 1}", note:"The pattern is the same as Pattern 2, except there are many counters, one for each drink."}
+   ]}
+]},
+
+{ chapter:"Pattern 7", step:"Predict", title:"Adding to a key that does not exist yet", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>counts = {}
+for o in ["tea", "coffee", "tea"]:
+    counts[o] = counts[o] + 1
+print(counts)</pre>`},
+  {type:"mcq", prompt:"What happens when this program runs?", run:`counts = {}
+for o in ["tea", "coffee", "tea"]:
+    counts[o] = counts[o] + 1
+print(counts)`, runErr:true,
+   options:[
+    {t:"{'tea': 2, 'coffee': 1}", why:"That is what was intended. But in the first round, <code>counts['tea']</code> does not exist yet, so 1 cannot be added to it."},
+    {t:"Error (KeyError)", ok:true, why:"Correct. Python cannot read <code>counts['tea']</code> because the key does not exist yet. Check first with <code>if o in counts</code>, or use <code>counts[o] = counts.get(o, 0) + 1</code>."},
+    {t:"{}", why:"The program stops with an error before it reaches <code>print</code>."}
+   ]}
+]},
+
+{ chapter:"Pattern 7", step:"Predict", title:"What does the variable hold when looping over a dictionary?", blocks:[
+  {type:"html", html:`<pre class="code" data-hl>price = {"tea": 5000, "coffee": 8000}
+for x in price:
+    print(x)</pre>`},
+  {type:"mcq", prompt:"What is the output of this program?", run:`price = {"tea": 5000, "coffee": 8000}
+for x in price:
+    print(x)`,
+   options:[
+    {t:"tea\ncoffee", pre:true, ok:true, why:"Correct. <code>for x in dictionary</code> goes through the <b>keys</b>. To get the price, use <code>price[x]</code>, or <code>for x, p in price.items()</code>."},
+    {t:"5000\n8000", pre:true, why:"Those are the <b>values</b>. To go through the values only, use <code>price.values()</code>."},
+    {t:"tea 5000\ncoffee 8000", pre:true, why:"This result needs <code>for k, v in price.items(): print(k, v)</code>."}
+   ]}
+]},
+
+{ chapter:"Pattern 7", step:"Arrange", title:"Arrange a shopping-total program", blocks:[
+  {type:"parsons",
+   prompt:"The item prices are stored in a dictionary, and the items bought are in a list. Calculate the shopping total. 2 of the lines are wrong.",
+   lines:[`price = {"tea": 5000, "coffee": 8000, "bread": 10000}`,`bought = ["coffee", "bread", "coffee"]`,`total = 0`,`for b in bought:`,`    total = total + price[b]`,`print(total)`],
+   distractors:[
+    {code:`    total = total + b`, why:"<code>b</code> holds the item's <b>name</b> (text), not its price. Get the price with <code>price[b]</code>."},
+    {code:`    total = total + price`, why:"<code>price</code> is the whole dictionary. We only need the price of one item: <code>price[b]</code>."}
+   ],
+   check:{input:"", out:"26000"}}
+]},
+
+{ chapter:"Pattern 7", step:"Complete", title:"Complete it: who has the highest score?", blocks:[
+  {type:"fill", prompt:"Pattern 4 (largest) combined with a dictionary. Fill in the blanks.",
+   code:`scores = {"Ani": 78, "Budi": 91, "Citra": 85}
+best = ""
+highest = -1
+for name, s in scores.{{0}}():
+    if s {{1}} highest:
+        highest = s
+        best = {{2}}
+print(best, highest)`,
+   blanks:[
+    {accept:["items"], hint:"The dictionary method that gives pairs of keys and values."},
+    {accept:[">"], hint:"Replace the champion when the score is <b>larger</b>."},
+    {accept:["name"], hint:"Also keep whose score it is."}
+   ],
+   check:{input:"", out:"Budi 91"},
+   explain:"Here the starting value -1 is safe, because exam scores cannot be negative. If the data could be negative, start from the first item as in Pattern 4."}
+]},
+
+{ chapter:"Pattern 7", step:"Write", title:"Write it yourself: the list of passes", blocks:[
+  {type:"write",
+   prompt:`Write a function <code>passed_list(scores)</code>. It takes a dictionary of names and scores, then <b>returns</b> a list of the names whose score is at least 60, in the dictionary's order.
+   <br><span style="color:var(--muted);font-size:14px">This combines Pattern 6 (a function with return), Pattern 4 (filter), and a dictionary (<code>.items()</code>).</span>`,
+   starter:`def passed_list(scores):
+    `,
+   tests:[{call:`passed_list({"Ani": 78, "Budi": 45, "Citra": 60})`,out:"['Ani', 'Citra']"},{call:`passed_list({"Dodi": 10})`,out:"[]"},{call:`passed_list({})`,out:"[]"},{call:`passed_list({"Eka": 100, "Fani": 59, "Gita": 61})`,out:"['Eka', 'Gita']"}],
+   solution:`def passed_list(scores):
+    result = []
+    for name, s in scores.items():
+        if s >= 60:
+            result.append(name)
+    return result`,
+   tip:"If your result contains numbers, you are appending the score, not the name. If the Citra test (exactly 60) fails, check <code>&gt;</code> versus <code>&gt;=</code> again."}
+]},
+
+/* ================= FINISH ================= */
+{ chapter:"Finish", title:"Summary of the seven patterns", blocks:[
+  {type:"html", html:`
+  <div class="grid2" style="font-size:14px">
+   <div class="card"><h4>1 · Deciding</h4>Checked from top to bottom, and only one branch runs. Watch the order of the conditions and the difference between <code>=</code> and <code>==</code>.</div>
+   <div class="card"><h4>2 · Counting and summing</h4>A starting value before the loop, add inside it, print after it.</div>
+   <div class="card"><h4>3 · Repeating until</h4>The while condition is the condition to keep going. Change the variable inside the loop.</div>
+   <div class="card"><h4>4 · Searching and filtering</h4>Largest starts from the first item. Do not overwrite a "found" flag. Filter uses a new list.</div>
+   <div class="card"><h4>5 · Processing text</h4>A string cannot be changed directly, so build new text from <code>""</code>. Keep the result of a method.</div>
+   <div class="card"><h4>6 · Functions</h4><code>return</code> hands the result back, <code>print</code> only displays it. return stops the function immediately.</div>
+   <div class="card"><h4>7 · Combined</h4>Break the problem into the patterns above. Dictionaries are used for counting per category and as lookup tables.</div>
+   <div class="card" style="background:#FFF4D6;border-color:#F5DFA0"><h4 style="color:#7A5900">Next steps</h4>
+   Go back to the slides whose bubbles are not green yet. Then work on practice problems with the four questions. Open the
+   <a href="${SKEMA_URL_EN}" target="_blank" rel="noopener">Programming Plans</a> site if you forget an outline.</div>
+  </div>`}
+]}
+];
+
+
+/* =====================================================================
+   BAHASA / LANGUAGE
+   ===================================================================== */
+const UI = {
+  id: {
+    docTitle:"Review Pola Alpro: dari Soal ke Kode", appTitle:"Review Pola Alpro · dari Soal ke Kode",
+    xpTip:"Poin: +10 untuk setiap latihan yang selesai, +5 jika benar di percobaan pertama",
+    streakTip:"Berapa kali berturut-turut kamu benar di percobaan pertama",
+    prev:"◀ Sebelumnya", next:"Berikutnya ▶",
+    count:(i,n)=>`Slide ${i} dari ${n}`, pct:p=>`${p}% selesai`, doneBadge:"✓ selesai",
+    firstTry:" · benar di percobaan pertama!", chDone:c=>`🎉 ${c} tuntas!`, allDone:"🏆 Semua pola tuntas!",
+    flowAria:"Flowchart program", back:"◀ Mundur", step:"Langkah ▶", reset:"Ulang", vars:"Variabel",
+    legend:"<span>▭ proses</span><span>◇ pertanyaan (True / False)</span><span>▱ input / output</span><span>⬭ mulai / selesai</span>",
+    loops:n=>`↺ kembali ke atas: ${n}×`, noVars:"(belum ada)",
+    flowStart:"Tekan <b>Langkah ▶</b> untuk mulai. Perhatikan kode dan flowchart bergerak bersama.",
+    traceStart:"Tekan <b>Langkah ▶</b> untuk menjalankan program satu baris demi satu baris.",
+    stepCount:(k,n)=>`langkah ${k} dari ${n}`, skemaWord:"skema", tryOther:"Coba pilihan lain.",
+    kwAll:"✓ Semua ditemukan. Begitulah cara membaca soal: setiap kata kunci menunjuk ke satu bagian kode.",
+    kwSome:(f,n)=>`${f} dari ${n} sudah ditemukan.`,
+    kwWrong:w=>`“${w}” bukan kata kunci pola. Cari kata yang menunjukkan keputusan, perulangan, atau penghitungan.`,
+    pool:"Baris yang tersedia", yourProg:"Programmu", check:"Periksa", empty:"(kosong)",
+    clickLine:"Klik baris di kiri untuk memindahkannya ke sini.",
+    lineWrong:(n,why)=>`✗ Baris nomor ${n} salah. ${why}`, tooShort:n=>`Programmu baru ${n} baris. Masih ada baris yang kurang.`,
+    pzOk:"✓ Benar! Kerangka ini bisa kamu gunakan lagi di soal lain.",
+    orderWrong:n=>`Urutannya mulai salah di baris ${n}. Coba pikirkan: baris mana yang harus ada lebih dulu supaya baris ini bisa jalan?`,
+    hint:"Petunjuk", hintFor:(n,h)=>`Petunjuk untuk kotak ke-${n}: ${h}`,
+    fillOk:"✓ Semua benar. ", fillBad:"Kotak yang merah masih salah. Tekan <b>Petunjuk</b> jika butuh bantuan.",
+    run:"▶ Jalankan tes", running:"⏳ Menjalankan…", showSol:"Lihat contoh jawaban", solTitle:"Contoh jawaban",
+    solNote:"Bandingkan dengan jawabanmu. Jawaban lain juga benar asalkan lolos semua tes.",
+    thCall:"Pemanggilan", thExp:"Diharapkan", thGot:"Hasil programmu",
+    allPass:n=>`✓ Semua ${n} tes lolos!`, somePass:(p,n)=>`${p} dari ${n} tes lolos. `,
+    pyFail:"Python gagal dimuat. Pastikan internet tersambung, lalu muat ulang halaman.",
+    pyReady:"Python siap.", pyLoading:"Menyiapkan Python (hanya sekali, sekitar 10 detik)…",
+    timeout:"Program berjalan lebih dari 5 detik, jadi dihentikan. Mungkin perulangannya tidak pernah berhenti, atau program menunggu input yang tidak ada."
+  },
+  en: {
+    docTitle:"Alpro Pattern Review: from Problem to Code", appTitle:"Alpro Pattern Review · from Problem to Code",
+    xpTip:"Points: +10 for each completed exercise, +5 when you get it right on the first try",
+    streakTip:"How many times in a row you got it right on the first try",
+    prev:"◀ Previous", next:"Next ▶",
+    count:(i,n)=>`Slide ${i} of ${n}`, pct:p=>`${p}% done`, doneBadge:"✓ done",
+    firstTry:" · right on the first try!", chDone:c=>`🎉 ${c} complete!`, allDone:"🏆 All patterns complete!",
+    flowAria:"Program flowchart", back:"◀ Back", step:"Step ▶", reset:"Reset", vars:"Variables",
+    legend:"<span>▭ process</span><span>◇ question (True / False)</span><span>▱ input / output</span><span>⬭ start / end</span>",
+    loops:n=>`↺ back to the top: ${n}×`, noVars:"(none yet)",
+    flowStart:"Press <b>Step ▶</b> to start. Watch the code and the flowchart move together.",
+    traceStart:"Press <b>Step ▶</b> to run the program one line at a time.",
+    stepCount:(k,n)=>`step ${k} of ${n}`, skemaWord:"plans", tryOther:"Try another option.",
+    kwAll:"✓ All found. That is how to read a problem: each keyword points to one part of the code.",
+    kwSome:(f,n)=>`${f} of ${n} found.`,
+    kwWrong:w=>`“${w}” is not a pattern keyword. Look for words that signal a decision, a loop, or counting.`,
+    pool:"Available lines", yourProg:"Your program", check:"Check", empty:"(empty)",
+    clickLine:"Click a line on the left to move it here.",
+    lineWrong:(n,why)=>`✗ Line ${n} is wrong. ${why}`, tooShort:n=>`Your program has only ${n} lines. Some lines are still missing.`,
+    pzOk:"✓ Correct! You can reuse this outline in other problems.",
+    orderWrong:n=>`The order goes wrong at line ${n}. Think: which line has to come first so that this line can run?`,
+    hint:"Hint", hintFor:(n,h)=>`Hint for box ${n}: ${h}`,
+    fillOk:"✓ All correct. ", fillBad:"The red boxes are still wrong. Press <b>Hint</b> if you need help.",
+    run:"▶ Run tests", running:"⏳ Running…", showSol:"Show a sample answer", solTitle:"Sample answer",
+    solNote:"Compare it with your answer. Other answers are also correct as long as they pass all the tests.",
+    thCall:"Call", thExp:"Expected", thGot:"Your program's result",
+    allPass:n=>`✓ All ${n} tests passed!`, somePass:(p,n)=>`${p} of ${n} tests passed. `,
+    pyFail:"Python could not be loaded. Check your internet connection, then reload the page.",
+    pyReady:"Python is ready.", pyLoading:"Preparing Python (only once, about 10 seconds)…",
+    timeout:"The program ran for more than 5 seconds, so it was stopped. Maybe the loop never ends, or the program is waiting for input that is not there."
+  }
+};
+const LANGS = {id:{slides:SLIDES_ID, patterns:PATTERNS_ID}, en:{slides:SLIDES_EN, patterns:PATTERNS_EN}};
+const LANG_STORE = "alpro-review-pola-w14-lang";
+let LANG = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (LANGS[q]) return q;
+  try { const v = localStorage.getItem(LANG_STORE); if (LANGS[v]) return v; } catch(e){}
+  return "id";
+})();
+let SLIDES = LANGS[LANG].slides, PATTERNS = LANGS[LANG].patterns;
+const t = (k, ...a) => { const v = UI[LANG][k]; return typeof v === "function" ? v(...a) : v; };
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.title = t("docTitle");
+  $("#apptitle").textContent = t("appTitle");
+  $("#xp").title = t("xpTip"); $("#streak").title = t("streakTip");
+  $("#prev").textContent = t("prev"); $("#next").textContent = t("next");
+  document.querySelectorAll(".langsw button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === LANG));
+}
+function setLang(l){
+  if (!LANGS[l] || l === LANG) return;
+  LANG = l; SLIDES = LANGS[l].slides; PATTERNS = LANGS[l].patterns;
+  try { localStorage.setItem(LANG_STORE, l); } catch(e){}
+  try { const u = new URL(location.href); u.searchParams.set("lang", l); history.replaceState(null, "", u); } catch(e){}
+  applyLang(); render();
+}
+
+/* =====================================================================
    MESIN SLIDE
    ===================================================================== */
 const STORE = "alpro-review-pola-w14-v3";
@@ -1528,7 +2913,7 @@ function interactiveIds(i){
 function slideDone(i){ const ids = interactiveIds(i); return ids.length ? ids.every(id => state.done[id]) : !!state.done["v-"+i]; }
 function chapterSlides(c){ return SLIDES.map((s,k)=>({s,k})).filter(x=>x.s.chapter===c).map(x=>x.k); }
 function chapterDone(c){ return chapterSlides(c).every(slideDone); }
-const chapters = [...new Set(SLIDES.map(s=>s.chapter))];
+const chapters = () => [...new Set(SLIDES.map(s=>s.chapter))];
 
 /* ---------- gamifikasi ---------- */
 function wrong(id){ attempts[id] = (attempts[id]||0) + 1; if (state.streak){ state.streak = 0; save(); refreshStats(); } }
@@ -1541,15 +2926,15 @@ function markDone(id, opts={}){
     let gain = 10;
     if (clean && !opts.noBonus){ gain += 5; state.streak++; state.best = Math.max(state.best, state.streak); }
     state.xp += gain; state.done[id] = true; save();
-    toast(`+${gain} XP${clean && !opts.noBonus ? " · benar di percobaan pertama!" : ""}`);
+    toast(`+${gain} XP${clean && !opts.noBonus ? t("firstTry") : ""}`);
     bump("#xp"); if (clean && !opts.noBonus) bump("#streak");
   }
   confetti(first ? 90 : 40);
   refreshChrome();
-  if (first && !chWasDone && chapterDone(ch) && ch.startsWith("Pola")){
-    setTimeout(()=>{ confetti(260, true); toast(`🎉 ${ch} tuntas!`, true); }, 650);
+  if (first && !chWasDone && chapterDone(ch) && PATTERNS.some(p=>p.ch===ch)){
+    setTimeout(()=>{ confetti(260, true); toast(t("chDone", ch), true); }, 650);
   }
-  if (first && SLIDES.every((_,k)=>slideDone(k))) setTimeout(()=>{ confetti(400, true); toast("🏆 Semua pola tuntas!", true); }, 1400);
+  if (first && SLIDES.every((_,k)=>slideDone(k))) setTimeout(()=>{ confetti(400, true); toast(t("allDone"), true); }, 1400);
 }
 function bump(sel){ const e = $(sel); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
 function toast(msg, big){
@@ -1588,13 +2973,13 @@ function tick(){
 /* ---------- tampilan atas ---------- */
 function refreshChrome(){
   const i = state.cur, cur = SLIDES[i].chapter;
-  $("#count").textContent = `Slide ${i+1} dari ${SLIDES.length}`;
+  $("#count").textContent = t("count", i+1, SLIDES.length);
   const nDone = SLIDES.filter((_,k)=>slideDone(k)).length;
   const pct = Math.round(100*nDone/SLIDES.length);
   $("#bar").style.width = pct + "%";
-  $("#pct").textContent = `${pct}% selesai`;
+  $("#pct").textContent = t("pct", pct);
   refreshStats();
-  $("#chips").innerHTML = chapters.map(c => {
+  $("#chips").innerHTML = chapters().map(c => {
     const ks = chapterSlides(c), d = ks.filter(slideDone).length, full = d === ks.length;
     const p = PATTERNS.find(x=>x.ch===c);
     return `<button class="chip ${cur===c?'on':''} ${full?'full':''}" data-go="${ks[0]}" title="${p?esc(p.name):c}">${c}${full?' ✓':` ${d}/${ks.length}`}</button>`;
@@ -1616,7 +3001,7 @@ function render(){
   if (!interactiveIds(i).length){ state.done["v-"+i] = true; save(); }
   const main = $("#main");
   main.innerHTML = `<div class="kicker">${esc(s.chapter)}${s.step?`<span class="step">${esc(s.step)}</span>`:""}</div>
-    <h2>${esc(s.title)}${interactiveIds(i).length && slideDone(i) ? '<span class="donebadge">✓ selesai</span>':''}</h2>`;
+    <h2>${esc(s.title)}${interactiveIds(i).length && slideDone(i) ? `<span class="donebadge">${t("doneBadge")}</span>`:''}</h2>`;
   s.blocks.forEach((b,j) => {
     const el = document.createElement("div"); el.className = "block";
     main.appendChild(el);
@@ -1653,7 +3038,7 @@ const RENDER = {
       return horiz ? `<text class="elab" x="${a[0]+dir*24}" y="${a[1]-7}" text-anchor="middle">${e.label}</text>`
                    : `<text class="elab" x="${a[0]+7}" y="${a[1]+dir*15}">${e.label}</text>`; };
     const mk = (idm, col) => `<marker id="${idm}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
-    const svg = `<svg class="flow" viewBox="0 0 ${F.w} ${F.h}" role="img" aria-label="Flowchart program">
+    const svg = `<svg class="flow" viewBox="0 0 ${F.w} ${F.h}" role="img" aria-label="${t("flowAria")}">
       <defs>${mk("fa-def","#CAC4D0")}${mk("fa-done","#6750A4")}${mk("fa-cur","#E8A200")}</defs>
       ${E.map(e=>`<g class="fe" data-k="${e.key}"><polyline points="${e.pts.map(p=>p.join(",")).join(" ")}"/>${elab(e)}</g>`).join("")}
       ${Object.values(N).map(n=>`<g class="fn" data-id="${n.id}">${shape(n)}${label(n)}</g>`).join("")}</svg>`;
@@ -1661,13 +3046,13 @@ const RENDER = {
       <div class="ft">
         <div>
           <div class="tcode">${lines.map((l,k)=>`<div class="tl" data-n="${k+1}"><span class="n">${k+1}</span><span>${hl(l)||" "}</span></div>`).join("")}</div>
-          <div class="row" style="margin:8px 0"><button class="btn ghost" data-a="back">◀ Mundur</button><button class="btn" data-a="fwd">Langkah ▶</button><button class="btn ghost" data-a="reset">Ulang</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span><span class="loopc" style="display:none"></span></div>
+          <div class="row" style="margin:8px 0"><button class="btn ghost" data-a="back">${t("back")}</button><button class="btn" data-a="fwd">${t("step")}</button><button class="btn ghost" data-a="reset">${t("reset")}</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span><span class="loopc" style="display:none"></span></div>
           <div class="tnote" style="margin-bottom:8px"></div>
-          <div class="panel"><b>Variabel</b><table class="vars"></table></div>
+          <div class="panel"><b>${t("vars")}</b><table class="vars"></table></div>
           <div class="panel"><b>Output</b><div class="out"></div></div>
         </div>
         <div>${svg}
-          <div class="flegend"><span>▭ proses</span><span>◇ pertanyaan (True / False)</span><span>▱ input / output</span><span>⬭ mulai / selesai</span></div>
+          <div class="flegend">${t("legend")}</div>
         </div>
       </div>
 `;
@@ -1688,13 +3073,13 @@ const RENDER = {
         }
       }
       el.querySelectorAll(".tl.cur").forEach(t=>t.classList.remove("was"));
-      const lc = $(".loopc", el); lc.style.display = loops ? "" : "none"; lc.textContent = `↺ kembali ke atas: ${loops}×`;
+      const lc = $(".loopc", el); lc.style.display = loops ? "" : "none"; lc.textContent = t("loops", loops);
       const vars = st ? st.vars : {};
       $(".vars", el).innerHTML = Object.keys(vars).length ? Object.entries(vars).map(([n,v]) =>
-        `<tr class="${(prev && prev.vars[n]!==v) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">(belum ada)</td></tr>`;
+        `<tr class="${(prev && prev.vars[n]!==v) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">${t("noVars")}</td></tr>`;
       $(".out", el).textContent = b.steps.slice(0,k+1).filter(s=>s.out!==undefined).map(s=>s.out).join("\n");
-      $(".tnote", el).innerHTML = st ? st.note : "Tekan <b>Langkah ▶</b> untuk mulai. Perhatikan kode dan flowchart bergerak bersama.";
-      $(".cnt", el).textContent = `langkah ${k+1} dari ${b.steps.length}`;
+      $(".tnote", el).innerHTML = st ? st.note : t("flowStart");
+      $(".cnt", el).textContent = t("stepCount", k+1, b.steps.length);
       el.querySelector('[data-a="back"]').disabled = k < 0;
       el.querySelector('[data-a="fwd"]').disabled = k >= b.steps.length-1;
       if (k === b.steps.length-1) markDone(id, {noBonus:true});
@@ -1713,7 +3098,7 @@ const RENDER = {
     el.innerHTML = `<div class="map">${PATTERNS.map(p => {
       const ks = chapterSlides(p.ch), full = ks.every(slideDone);
       return `<div class="mapi ${full?'full':''}" data-go="${ks[0]}">
-        <div class="no">${p.ch}${full?' ✓':''}</div><div><b>${p.name}</b></div><small>${p.topic} · skema ${p.skema.join(", ")}</small></div>`;
+        <div class="no">${p.ch}${full?' ✓':''}</div><div><b>${p.name}</b></div><small>${p.topic} · ${t("skemaWord")} ${p.skema.join(", ")}</small></div>`;
     }).join("")}</div>`;
   },
 
@@ -1730,7 +3115,7 @@ const RENDER = {
           show("ok", "✓ " + o.why); markDone(id);
         } else {
           btn.classList.add("bad"); wrong(id);
-          show("bad", "✗ " + o.why + " <i>Coba pilihan lain.</i>");
+          show("bad", "✗ " + o.why + ` <i>${t("tryOther")}</i>`);
         }
       };
       box.appendChild(btn);
@@ -1755,13 +3140,13 @@ const RENDER = {
       if (w.dataset.key){
         w.classList.add("hit"); found++;
         const d = document.createElement("div"); d.innerHTML = b.meanings[w.dataset.key] || w.dataset.key; mean.appendChild(d);
-        if (found === keys.length){ show("ok", "✓ Semua ditemukan. Begitulah cara membaca soal: setiap kata kunci menunjuk ke satu bagian kode."); markDone(id); }
-        else show("info", `${found} dari ${keys.length} sudah ditemukan.`);
+        if (found === keys.length){ show("ok", t("kwAll")); markDone(id); }
+        else show("info", t("kwSome", found, keys.length));
       } else {
         wrong(id);
         w.classList.remove("miss"); void w.offsetWidth; w.classList.add("miss");
         setTimeout(()=>w.classList.remove("miss"), 500);
-        show("bad", `“${esc(w.textContent)}” bukan kata kunci pola. Cari kata yang menunjukkan keputusan, perulangan, atau penghitungan.`);
+        show("bad", t("kwWrong", esc(w.textContent)));
       }
     });
   },
@@ -1772,12 +3157,12 @@ const RENDER = {
       <div class="trace">
         <div class="tcode">${lines.map((l,k)=>`<div class="tl" data-n="${k+1}"><span class="n">${k+1}</span><span>${hl(l)||" "}</span></div>`).join("")}</div>
         <div>
-          <div class="panel"><b>Variabel</b><table class="vars"></table></div>
+          <div class="panel"><b>${t("vars")}</b><table class="vars"></table></div>
           <div class="panel"><b>Output</b><div class="out"></div></div>
           <div class="tnote"></div>
         </div>
       </div>
-      <div class="row"><button class="btn ghost" data-a="back">◀ Mundur</button><button class="btn" data-a="fwd">Langkah ▶</button><button class="btn ghost" data-a="reset">Ulang</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span></div>`;
+      <div class="row"><button class="btn ghost" data-a="back">${t("back")}</button><button class="btn" data-a="fwd">${t("step")}</button><button class="btn ghost" data-a="reset">${t("reset")}</button><span class="cnt" style="font-size:13px;color:var(--muted)"></span></div>`;
     let k = -1;
     const draw = () => {
       el.querySelectorAll(".tl").forEach(t=>t.classList.remove("cur","was"));
@@ -1789,10 +3174,10 @@ const RENDER = {
       }
       const vars = st ? st.vars : {};
       $(".vars", el).innerHTML = Object.keys(vars).length ? Object.entries(vars).map(([n,v]) =>
-        `<tr class="${(prev && prev.vars[n]!==v) || (!prev && st) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">(belum ada)</td></tr>`;
+        `<tr class="${(prev && prev.vars[n]!==v) || (!prev && st) ? 'chg':''}"><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("") : `<tr><td colspan="2" style="color:#A59FAD">${t("noVars")}</td></tr>`;
       $(".out", el).textContent = b.steps.slice(0,k+1).filter(s=>s.out!==undefined).map(s=>s.out).join("\n");
-      $(".tnote", el).innerHTML = st ? st.note : "Tekan <b>Langkah ▶</b> untuk menjalankan program satu baris demi satu baris.";
-      $(".cnt", el).textContent = `langkah ${k+1} dari ${b.steps.length}`;
+      $(".tnote", el).innerHTML = st ? st.note : t("traceStart");
+      $(".cnt", el).textContent = t("stepCount", k+1, b.steps.length);
       el.querySelector('[data-a="back"]').disabled = k < 0;
       el.querySelector('[data-a="fwd"]').disabled = k >= b.steps.length-1;
       if (k === b.steps.length-1) markDone(id, {noBonus:true});
@@ -1811,14 +3196,14 @@ const RENDER = {
     const pool0 = shuffle([...b.lines.map(c=>({code:c})), ...(b.distractors||[])]);
     let pool = pool0.slice(), ans = [];
     el.innerHTML = `<div class="prompt">${b.prompt}</div>
-      <div class="pz"><div class="pzcol" data-c="pool"><h5>Baris yang tersedia</h5><div></div></div>
-      <div class="pzcol" data-c="ans"><h5>Programmu</h5><div></div></div></div>
-      <div class="row"><button class="btn" data-a="check">Periksa</button><button class="btn ghost" data-a="reset">Ulang</button></div>`;
+      <div class="pz"><div class="pzcol" data-c="pool"><h5>${t("pool")}</h5><div></div></div>
+      <div class="pzcol" data-c="ans"><h5>${t("yourProg")}</h5><div></div></div></div>
+      <div class="row"><button class="btn" data-a="check">${t("check")}</button><button class="btn ghost" data-a="reset">${t("reset")}</button></div>`;
     const show = fbox(el);
     const line = (o, num) => `<div class="pl">${num?`<span class="num">${num}</span>`:""}<span>${hl(o.code)}</span></div>`;
     const draw = () => {
-      el.querySelector('[data-c="pool"] div').innerHTML = pool.map(o=>line(o)).join("") || `<small style="color:#A59FAD">(kosong)</small>`;
-      el.querySelector('[data-c="ans"] div').innerHTML = ans.map((o,k)=>line(o,k+1)).join("") || `<small style="color:#A59FAD">Klik baris di kiri untuk memindahkannya ke sini.</small>`;
+      el.querySelector('[data-c="pool"] div').innerHTML = pool.map(o=>line(o)).join("") || `<small style="color:#A59FAD">${t("empty")}</small>`;
+      el.querySelector('[data-c="ans"] div').innerHTML = ans.map((o,k)=>line(o,k+1)).join("") || `<small style="color:#A59FAD">${t("clickLine")}</small>`;
     };
     el.addEventListener("click", e => {
       const pl = e.target.closest(".pl"), a = e.target.dataset.a;
@@ -1833,16 +3218,16 @@ const RENDER = {
         const bad = ans.find(o=>o.why);
         if (bad){
           wrong(id); rows[ans.indexOf(bad)].classList.add("badline");
-          show("bad", `✗ Baris nomor ${ans.indexOf(bad)+1} salah. ${bad.why}`); return;
+          show("bad", t("lineWrong", ans.indexOf(bad)+1, bad.why)); return;
         }
-        if (ans.length < b.lines.length){ show("bad", `Programmu baru ${ans.length} baris. Masih ada baris yang kurang.`); return; }
+        if (ans.length < b.lines.length){ show("bad", t("tooShort", ans.length)); return; }
         const firstWrong = ans.findIndex((o,k)=>o.code!==b.lines[k]);
         if (firstWrong === -1){
           rows.forEach(r=>r.classList.add("goodline"));
-          show("ok", "✓ Benar! Kerangka ini bisa kamu gunakan lagi di soal lain."); markDone(id);
+          show("ok", t("pzOk")); markDone(id);
         } else {
           wrong(id); rows[firstWrong].classList.add("badline");
-          show("bad", `Urutannya mulai salah di baris ${firstWrong+1}. Coba pikirkan: baris mana yang harus ada lebih dulu supaya baris ini bisa jalan?`);
+          show("bad", t("orderWrong", firstWrong+1));
         }
       }
     });
@@ -1854,7 +3239,7 @@ const RENDER = {
     let html = "";
     parts.forEach((p,k) => { html += (k%2===0) ? hl(p) : `<input data-b="${p}" size="${Math.max(4, Math.max(...b.blanks[p].accept.map(a=>a.length))+1)}" autocomplete="off" autocapitalize="off" spellcheck="false">`; });
     el.innerHTML = `<div class="prompt">${b.prompt}</div><div class="fillcode">${html}</div>
-      <div class="row"><button class="btn" data-a="check">Periksa</button><button class="btn ghost" data-a="hint">Petunjuk</button></div>`;
+      <div class="row"><button class="btn" data-a="check">${t("check")}</button><button class="btn ghost" data-a="hint">${t("hint")}</button></div>`;
     const show = fbox(el);
     let hintIdx = 0;
     el.addEventListener("click", e => {
@@ -1862,27 +3247,27 @@ const RENDER = {
       const ins = [...el.querySelectorAll("input")];
       if (a==="hint"){
         const wrongIn = ins.find(x => !b.blanks[x.dataset.b].accept.some(acc=>norm(acc)===norm(x.value)));
-        const t = wrongIn || ins[hintIdx++ % ins.length];
-        show("info", `Petunjuk untuk kotak ke-${(+t.dataset.b)+1}: ${b.blanks[t.dataset.b].hint}`); t.focus(); return;
+        const tg = wrongIn || ins[hintIdx++ % ins.length];
+        show("info", t("hintFor", (+tg.dataset.b)+1, b.blanks[tg.dataset.b].hint)); tg.focus(); return;
       }
       let okAll = true;
       ins.forEach(x => {
         const good = b.blanks[x.dataset.b].accept.some(acc => norm(acc) === norm(x.value));
         x.classList.toggle("ok", good); x.classList.toggle("bad", !good); if(!good) okAll = false;
       });
-      if (okAll){ show("ok", "✓ Semua benar. " + (b.explain||"")); markDone(id); }
-      else { wrong(id); show("bad", "Kotak yang merah masih salah. Tekan <b>Petunjuk</b> jika butuh bantuan."); }
+      if (okAll){ show("ok", t("fillOk") + (b.explain||"")); markDone(id); }
+      else { wrong(id); show("bad", t("fillBad")); }
     });
     el.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.tagName==="INPUT"){ el.querySelector('[data-a="check"]').click(); }});
   },
 
   write(el, b, id){
-    const key = "code-" + id;
+    const key = "code-" + id + (LANG === "en" ? "-en" : "");
     const isCall = b.tests.some(t=>t.call);
     el.innerHTML = `<div class="prompt" style="font-weight:400">${b.prompt}</div>
       <textarea class="ed" spellcheck="false" autocapitalize="off"></textarea>
-      <div class="row"><button class="btn" data-a="run">▶ Jalankan tes</button>
-      <button class="btn ghost" data-a="sol" style="display:none">Lihat contoh jawaban</button>
+      <div class="row"><button class="btn" data-a="run">${t("run")}</button>
+      <button class="btn ghost" data-a="sol" style="display:none">${t("showSol")}</button>
       <span class="pystat" style="font-size:13px;color:var(--muted)"></span></div>
       <div class="resbox"></div><div class="solbox"></div>`;
     const ta = $("textarea", el), show = fbox(el);
@@ -1900,19 +3285,19 @@ const RENDER = {
     Py.onStatus(t => { stat.textContent = t; });
     el.addEventListener("click", async e => {
       const a = e.target.dataset.a; if(!a) return;
-      if (a==="sol"){ $(".solbox", el).innerHTML = `<h3>Contoh jawaban</h3><pre class="code">${hl(b.solution)}</pre><p style="font-size:14px;color:var(--muted)">Bandingkan dengan jawabanmu. Jawaban lain juga benar asalkan lolos semua tes.</p>`; return; }
-      const btn = e.target; btn.disabled = true; btn.textContent = "⏳ Menjalankan…";
+      if (a==="sol"){ $(".solbox", el).innerHTML = `<h3>${t("solTitle")}</h3><pre class="code">${hl(b.solution)}</pre><p style="font-size:14px;color:var(--muted)">${t("solNote")}</p>`; return; }
+      const btn = e.target; btn.disabled = true; btn.textContent = t("running");
       try {
         const res = await Py.runTests(ta.value, b.tests);
         const pass = res.filter(r=>r.pass).length;
-        $(".resbox", el).innerHTML = `<table class="res"><tr><th>${isCall?"Pemanggilan":"Input"}</th><th>Diharapkan</th><th>Hasil programmu</th><th></th></tr>${
+        $(".resbox", el).innerHTML = `<table class="res"><tr><th>${isCall?t("thCall"):"Input"}</th><th>${t("thExp")}</th><th>${t("thGot")}</th><th></th></tr>${
           res.map(r=>`<tr class="${r.pass?'pass':'fail'}"><td><pre>${esc(r.input)}</pre></td><td><pre>${esc(r.exp)}</pre></td><td><pre>${esc(r.got)}${r.err?`<span style="color:var(--bad)">${r.got?"\n":""}${esc(r.err)}</span>`:""}</pre></td><td>${r.pass?"✓":"✗"}</td></tr>`).join("")}</table>`;
-        if (pass === res.length){ show("ok", `✓ Semua ${res.length} tes lolos!`); markDone(id); }
-        else { wrong(id); show("bad", `${pass} dari ${res.length} tes lolos. ` + (b.tip||"")); }
+        if (pass === res.length){ show("ok", t("allPass", res.length)); markDone(id); }
+        else { wrong(id); show("bad", t("somePass", pass, res.length) + (b.tip||"")); }
         el.querySelector('[data-a="sol"]').style.display = "";
       } catch(err){
         show("bad", esc(err.message || String(err)));
-      } finally { btn.disabled = false; btn.textContent = "▶ Jalankan tes"; }
+      } finally { btn.disabled = false; btn.textContent = t("run"); }
     });
   }
 };
@@ -1925,20 +3310,22 @@ const WORKER_SRC = `
 importScripts("${PYODIDE_URL}pyodide.js");
 const HARNESS = \`
 import sys, io, builtins, traceback
-def _run(code, inp, call):
+def _run(code, inp, call, lang="id"):
+    global _MSG
+    _MSG = "input() was called more times than there are input lines" if lang == "en" else "input() dipanggil lebih banyak daripada data yang tersedia"
     it = iter(inp.split("\\\\n") if inp else [])
     def fake_input(prompt=""):
         try:
             return next(it)
         except StopIteration:
-            raise EOFError("input() dipanggil lebih banyak daripada data yang tersedia")
+            raise EOFError(_MSG)
     old_in, old_out = builtins.input, sys.stdout
     builtins.input = fake_input
     buf = io.StringIO(); sys.stdout = buf
     err = ""
     try:
         g = {"__name__": "__main__"}
-        exec(compile(code, "programmu", "exec"), g)
+        exec(compile(code, "program", "exec"), g)
         if call:
             print(repr(eval(call, g)))
     except BaseException as e:
@@ -1952,10 +3339,10 @@ const ready = loadPyodide({indexURL:"${PYODIDE_URL}"}).then(p => { py = p; py.ru
   .catch(e => postMessage({fatal:String(e)}));
 onmessage = async e => {
   await ready;
-  const {id, code, input, call} = e.data;
+  const {id, code, input, call, lang} = e.data;
   try {
-    py.globals.set("_c", code); py.globals.set("_i", input); py.globals.set("_k", call || "");
-    const r = py.runPython("_run(_c, _i, _k)").toJs();
+    py.globals.set("_c", code); py.globals.set("_i", input); py.globals.set("_k", call || ""); py.globals.set("_l", lang || "id");
+    const r = py.runPython("_run(_c, _i, _k, _l)").toJs();
     postMessage({id, out:r[0], err:r[1]});
   } catch(x){ postMessage({id, out:"", err:String(x)}); }
 };`;
@@ -1963,19 +3350,19 @@ onmessage = async e => {
 const Py = (() => {
   let worker = null, ready = null, listeners = [], seq = 0, pending = {};
   const status = t => listeners.forEach(f=>f(t));
-  const FAIL = "Python gagal dimuat. Pastikan internet tersambung, lalu muat ulang halaman.";
+  const FAIL = () => t("pyFail");
   function start(){
     worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type:"text/javascript"})));
     ready = new Promise((res, rej) => {
       worker.onmessage = e => {
         const d = e.data;
-        if (d.ready){ status("Python siap."); res(); return; }
-        if (d.fatal){ status(""); rej(new Error(FAIL)); return; }
+        if (d.ready){ status(t("pyReady")); res(); return; }
+        if (d.fatal){ status(""); rej(new Error(FAIL())); return; }
         if (pending[d.id]){ pending[d.id](d); delete pending[d.id]; }
       };
-      worker.onerror = () => rej(new Error(FAIL));
+      worker.onerror = () => rej(new Error(FAIL()));
     });
-    status("Menyiapkan Python (hanya sekali, sekitar 10 detik)…");
+    status(t("pyLoading"));
     ready.catch(()=>{});
   }
   function warm(){ if (!worker) start(); }
@@ -1984,10 +3371,10 @@ const Py = (() => {
       const id = ++seq;
       const timer = setTimeout(() => {
         delete pending[id]; worker.terminate(); worker = null; start();
-        res({out:"", err:"Program berjalan lebih dari 5 detik, jadi dihentikan. Mungkin perulangannya tidak pernah berhenti, atau program menunggu input yang tidak ada."});
+        res({out:"", err:t("timeout")});
       }, 5000);
       pending[id] = d => { clearTimeout(timer); res(d); };
-      worker.postMessage({id, code, input, call});
+      worker.postMessage({id, code, input, call, lang:LANG});
     });
   }
   async function runTests(code, tests){
@@ -2008,9 +3395,15 @@ const Py = (() => {
 })();
 
 /* Pemeriksaan isi oleh pengajar: buka Console, lalu ketik  await selfTest()  */
-window.selfTest = async function(){
+window.selfTest = async function(lang){
   const report = [];
-  for (const [i,s] of SLIDES.entries()) for (const b of s.blocks){
+  const SL = lang ? LANGS[lang].slides : SLIDES;
+  const other = SL === SLIDES_ID ? SLIDES_EN : SLIDES_ID;
+  SL.forEach((s,i) => { const o = other[i];
+    const same = o && s.chapter && s.blocks.length === o.blocks.length && s.blocks.every((b,j) => b.type === o.blocks[j].type);
+    if (!same) report.push({slide:i+1, type:"structure", title:s.title, ok:false, got:"ID/EN not aligned"}); });
+  if (SL.length !== other.length) report.push({slide:0, type:"structure", title:"length", ok:false, got:SL.length+" vs "+other.length});
+  for (const [i,s] of SL.entries()) for (const b of s.blocks){
     const tag = {slide:i+1, type:b.type, title:s.title};
     if (b.type==="mcq" && b.run){
       const r = await Py.run(b.run), want = b.options.find(o=>o.ok).t;
@@ -2047,12 +3440,14 @@ window.selfTest = async function(){
 /* navigasi */
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(+g.dataset.go); });
 $("#prev").onclick = () => go(state.cur - 1);
+document.querySelectorAll(".langsw button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 $("#next").onclick = () => go(state.cur + 1);
 document.addEventListener("keydown", e => {
   if (["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) return;
   if (e.key==="ArrowRight") go(state.cur+1);
   if (e.key==="ArrowLeft") go(state.cur-1);
 });
+applyLang();
 render();
 </script>
 </body>
