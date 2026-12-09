@@ -280,7 +280,18 @@ if (!S) {
 }
 // Match ?kelas= against the class list, ignoring spaces and dashes (SI5003, si-50-03 → SI-50-03).
 const norm = x => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const urlKelas = (SURVEY.classList || []).find(k => norm(k) === norm(params.get("kelas"))) || "";
+// ?kelas= accepts a class code (SI-50-03, si5003) or a Moodle course short name
+// sent as a URL variable (BBK1AAB4-BS1SI-50-REG-02 → SI-50-02; …INT… → SI-50-INT).
+function resolveKelas(raw) {
+  const list = SURVEY.classList || [], u = norm(raw);
+  if (!u) return "";
+  const exact = list.find(k => norm(k) === u); if (exact) return exact;
+  if (/INT/.test(u)) return list.find(k => /INT$/.test(norm(k))) || "";
+  const m = u.match(/SI50(?:REG)?0*(\d{1,2})$/);
+  return m ? (list.find(k => norm(k) === "SI50" + m[1].padStart(2, "0")) || "") : "";
+}
+const kelasLink = (params.get("kelas") || "").slice(0, 80);
+const urlKelas = resolveKelas(kelasLink);
 if (urlKelas && !S.a.A1) S.a.A1 = urlKelas;
 const save = () => store.set(KEY, S);
 
@@ -754,7 +765,7 @@ $("#backBtn").onclick = back;
 function flatten(){
   const a = S.a; const row = {};
   const total = Object.values(S.times).reduce((t, x) => t + x, 0);
-  row.sid = S.sid; row.versi = M.version; row.kelas = a.A1 || ""; row.mulai = S.started || ""; row.selesai = S.submittedAt || "";
+  row.sid = S.sid; row.versi = M.version; row.kelas = a.A1 || ""; row.kelas_link = kelasLink; row.mulai = S.started || ""; row.selesai = S.submittedAt || "";
   row.durasi_detik = Math.round(total); row.perangkat = matchMedia("(max-width:700px)").matches ? "hp" : "lebar";
   row.setuju = (a.consent || {}).ok ? 1 : 0; row.setuju_riset = (a.consent || {}).riset ? 1 : 0;
   const checks = [];
