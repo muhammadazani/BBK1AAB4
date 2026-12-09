@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Survei Pengalaman Belajar Alpro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="paper-map.css">
+<style>
+/* ── Survey layer on top of paper-map.css ─────────────────────────────── */
+html,body{background:var(--surface-low)}
+body{min-height:100vh;display:flex;flex-direction:column}
+header.appbar{width:100%;max-width:820px}
+.appbar .brandtag{gap:4px}.appbar .brandtag b{font-weight:600;color:var(--primary)}
+.svtop{position:sticky;top:0;z-index:6;width:100%;max-width:820px;margin:0 auto;padding:10px 0 12px;background:linear-gradient(var(--surface-low) 75%,rgba(247,242,250,0))}
+.svtop .row{justify-content:space-between;gap:12px;flex-wrap:nowrap}
+.svtop .kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svtop .cknum{flex:none}
+main.sv{width:100%;max-width:820px;margin:0 auto;padding-block:4px 120px;flex:1}
+
+.card.enter{animation:enter .32s cubic-bezier(.2,.8,.2,1)}
+.card.enter.back{animation-name:enterBack}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes enterBack{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+.qnum{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px}
+.qnum .badge.sm{min-width:38px}
+.card h2.q{font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.01em;margin:0 0 6px}
+.card .qhelp{margin:0 0 20px;color:var(--on-surface-variant);font-size:15px;line-height:22px}
+.answers{display:grid;gap:10px}
+.ferr{min-height:16px;margin-top:12px}
+/* Choice tiles with key hints */
+.tiles.one{grid-template-columns:1fr}
+.tile .kbd{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font:600 12px/1 var(--mono);color:var(--primary);background:var(--surface-mid);box-shadow:inset 0 0 0 1px var(--edge-brand);margin-top:-1px}
+.tile:has(input:checked) .kbd{background:var(--primary);color:#fff;box-shadow:none}
+.tile .tbody{flex:1;min-width:0}
+.tile .tbody b{font-weight:500}
+.tile:has(input:checked) .tbody b{font-weight:600}
+.tile .tcheck{flex:none;width:22px;height:22px;border-radius:50%;opacity:0;background:var(--primary);-webkit-mask:var(--i-ok) center/contain no-repeat;mask:var(--i-ok) center/contain no-repeat;transition:opacity .15s}
+.tile:has(input:checked) .tcheck{opacity:1}
+.tile.disabled{opacity:.45;cursor:default}
+/* Scale buttons */
+.scale{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.scale label{margin:0;position:relative;cursor:pointer}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale span{display:grid;place-items:center;height:56px;border-radius:14px;border:1px solid var(--edge-strong);background:var(--surface);font:500 18px/1 var(--font);color:var(--on-surface);transition:background-color .15s,border-color .15s,box-shadow .15s,transform .1s}
+.scale label:hover span{background:var(--surface-low)}
+.scale label:has(input:checked) span{background:var(--brand-gradient);border-color:#5B4497;color:#fff;box-shadow:0 4px 12px -2px rgba(103,80,164,.4)}
+.scale label:has(input:focus-visible) span{outline:2px solid var(--primary);outline-offset:2px}
+.scale.dense span{height:48px;font-size:15px;border-radius:12px}
+.scalelab{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13px;line-height:18px;color:var(--on-surface-variant)}
+.scalelab span:last-child{text-align:right}
+.scalelab .mid{text-align:center}
+.na{margin-top:14px}
+/* Rating list */
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.legend .tag{height:26px}
+.legend .tag b{color:var(--primary);margin-right:6px;font-weight:600}
+.rl{display:grid;gap:8px}
+.rlrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--surface-low);border:1px solid transparent;transition:background-color .15s,border-color .15s}
+.rlrow.answered{background:var(--surface);border-color:var(--edge)}
+.rlrow.missing{border-color:var(--error);background:var(--error-container)}
+.rlrow .rlab{font-size:15px;line-height:21px;font-weight:500}
+.rlrow .rsel{display:block;font-size:12.5px;line-height:16px;color:var(--primary);font-weight:500;margin-top:2px;min-height:16px}
+.mini{display:flex;gap:6px}
+.mini label{margin:0;position:relative;cursor:pointer}
+.mini input{position:absolute;opacity:0;pointer-events:none}
+.mini span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--edge-strong);background:var(--surface);font:500 15px/1 var(--font);transition:background-color .15s,color .15s}
+.mini label:hover span{background:var(--surface-mid)}
+.mini label:has(input:checked) span{background:var(--primary);border-color:var(--primary);color:#fff}
+.mini label:has(input:focus-visible) span{outline:2px solid var(--primary);outline-offset:2px}
+.bn{display:grid;gap:8px}
+.bn .bnline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bn .bnline .label-caps{min-width:92px}
+@media (max-width:640px){.rlrow{grid-template-columns:1fr}.mini{justify-content:space-between}.mini label{flex:1}.mini span{width:auto}.bn .bnline{flex-direction:column;align-items:stretch;gap:6px}}
+/* Resource card */
+.res{display:flex;gap:16px;align-items:center;padding:16px;border-radius:18px;background:linear-gradient(180deg,#F8F4FD,#FDFCFF);border:1px solid rgba(103,80,164,.12);margin:0 0 22px}
+.res .rimg{flex:none;width:72px;height:72px;border-radius:16px;display:grid;place-items:center;background:var(--brand-gradient);color:#fff;box-shadow:0 4px 12px rgba(103,80,164,.25);overflow:hidden}
+.res .rimg svg{width:34px;height:34px}
+.res .rimg img{width:100%;height:100%;object-fit:cover}
+.res h2.q{margin:2px 0 4px;font-size:21px;line-height:28px}
+.res p{margin:0;color:var(--on-surface-variant);font-size:14px;line-height:20px}
+.sub{margin-top:22px;padding-top:18px;border-top:1px solid var(--surface-mid)}
+.sub .q{margin:0 0 12px;font-size:16px;line-height:22px;font-weight:500}
+.sub.reveal{animation:enter .28s ease}
+.sub{scroll-margin-bottom:110px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:auto;min-height:36px;white-space:normal;text-align:left;padding-block:7px}
+/* Rank */
+.tile .rk{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:600 13px/1 var(--font);box-shadow:inset 0 0 0 1.5px var(--outline-variant);color:transparent}
+.tile.ranked{background:var(--secondary-container);border-color:rgba(103,80,164,.4);box-shadow:inset 0 0 0 1px rgba(103,80,164,.4)}
+.tile.ranked .rk{background:var(--primary);color:#fff;box-shadow:none}
+/* Points */
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:var(--hero-gradient);border:1px solid var(--edge-brand);margin-bottom:12px;position:sticky;top:64px;z-index:2}
+.ptop .gv{margin:0;font-size:28px;line-height:32px}
+.ptop .pdots{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ptop .pdots i{width:12px;height:12px;border-radius:50%;background:var(--primary);transition:background-color .2s}
+.ptop .pdots i.free{background:rgba(103,80,164,.18)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 12px 10px 16px;border-radius:14px;border:1px solid var(--edge);background:var(--surface)}
+.prow.has{background:var(--secondary-container);border-color:rgba(103,80,164,.3)}
+.prow .plab{font-size:15px;line-height:21px}
+.pstep{display:flex;align-items:center;gap:4px}
+.pstep button{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--primary);background:var(--surface-mid);font:500 20px/1 var(--font)}
+.pstep button:hover{background:var(--secondary-hover)}
+.pstep button:disabled{opacity:.35;cursor:default}
+.pstep button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.pstep output{min-width:28px;text-align:center;font:600 17px/1 var(--font)}
+.prow input[type=text]{grid-column:1/-1;margin-top:4px}
+/* Text */
+.card textarea{min-height:140px;font-size:16px;line-height:24px}
+.count{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;color:var(--on-surface-variant)}
+.t3 label:first-child{margin-top:0}
+.t3 textarea{min-height:92px}
+/* Footer nav */
+.svnav{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--edge)}
+.svnav .inner{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.svnav .grow{flex:1}
+.svnav .keyhint{font-size:12.5px;color:var(--on-surface-variant)}
+.svnav .keyhint .code{margin:0 2px}
+.btn.primary.go{min-width:132px;height:44px}
+.btn.primary.go[data-ico]::before{order:2}
+@media (max-width:640px){.svnav .keyhint{display:none}.btn.primary.go{flex:1}}
+/* Welcome & done */
+.welcome .hero h2{font-size:30px;line-height:38px}
+.welcome .glance{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.welcome .glance{grid-template-columns:1fr}.welcome .hero h2{font-size:25px;line-height:32px}}
+.welcome .aside{margin-top:16px}
+.welcome ol.stepper{columns:2;column-gap:24px}
+.welcome ol.stepper li{break-inside:avoid;padding-bottom:12px}
+.welcome ol.stepper li::before{display:none}
+@media (max-width:640px){.welcome ol.stepper{columns:1}}
+.preview{margin:0 0 12px}
+.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+/* ── Typeform layer: full-screen, centred question, slide transitions ── */
+html{background:#FBF8FF}
+body{background:radial-gradient(1100px 680px at 100% 0%,#EADDFF 0%,rgba(234,221,255,0) 62%),radial-gradient(900px 620px at 0% 100%,#FFD8E4 0%,rgba(255,216,228,0) 56%),#FBF8FF;background-attachment:fixed}
+.svtop{background:linear-gradient(rgba(251,248,255,.92) 70%,rgba(251,248,255,0));backdrop-filter:blur(6px)}
+main.sv{display:flex;flex-direction:column;padding-block:8px 112px}
+main.sv > *{width:100%}
+.card,.secintro{margin-block:auto;max-width:700px;margin-inline:auto;background:transparent;border:0;box-shadow:none;border-radius:0;padding:12px 0 8px}
+.card h2.q{font-size:30px;line-height:39px;font-weight:500;letter-spacing:-.018em;margin:0 0 8px;text-wrap:balance}
+.card .qhelp{font-size:16.5px;line-height:25px;margin:0 0 26px}
+.card h2.q + :not(.qhelp){margin-top:22px}
+.qnum{display:flex;align-items:center;gap:6px;margin:0 0 12px;font:600 15px/1 var(--font);color:var(--primary)}
+.qnum .qarrow{width:18px;height:18px;background:var(--primary);-webkit-mask:var(--i-back) center/contain no-repeat;mask:var(--i-back) center/contain no-repeat;transform:rotate(180deg)}
+.qnum .qid{margin-left:6px}
+.tile{padding:14px 16px;font-size:16px;line-height:22px;background:rgba(255,255,255,.88);border-color:rgba(103,80,164,.18);backdrop-filter:blur(4px)}
+.tile:hover{background:#fff;border-color:rgba(103,80,164,.38)}
+.tile small{font-size:13.5px}
+.tile.picked{animation:pick .32s steps(1) 1}
+@keyframes pick{0%{background:var(--surface)}33%{background:var(--secondary-container)}66%{background:var(--surface)}100%{background:var(--secondary-container)}}
+.scale span{background:rgba(255,255,255,.88);border-color:rgba(103,80,164,.18)}
+.rlrow{background:rgba(255,255,255,.55)}
+.rlrow.answered{background:#fff}
+.res{background:rgba(255,255,255,.8);backdrop-filter:blur(4px)}
+.prow{background:rgba(255,255,255,.88)}
+.chip{background:rgba(255,255,255,.88)}
+.card textarea,.card input[type=text]{background:rgba(255,255,255,.92)}
+.card textarea{font-size:17px;line-height:26px}
+.sub{border-top-color:rgba(103,80,164,.14)}
+.card.enter,.secintro.enter{animation:slideIn .34s cubic-bezier(.2,.8,.2,1)}
+.card.enter.back,.secintro.enter.back{animation-name:slideInBack}
+.out{animation:slideOut .17s ease-in forwards}
+.outBack{animation:slideOutBack .17s ease-in forwards}
+@keyframes slideIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes slideInBack{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
+@keyframes slideOut{to{opacity:0;transform:translateY(-40px)}}
+@keyframes slideOutBack{to{opacity:0;transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){.card.enter,.secintro.enter,.out,.outBack,.tile.picked{animation:none}}
+/* Section intro */
+.secintro{text-align:left}
+.secico{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;color:#fff;background:var(--brand-gradient);box-shadow:0 10px 28px -8px rgba(103,80,164,.55);margin-bottom:22px}
+.secico svg{width:36px;height:36px}
+.secintro h2{font-size:38px;line-height:46px;font-weight:500;letter-spacing:-.022em;margin:6px 0 10px}
+.secintro .lead{font-size:18px;line-height:28px;margin:0 0 20px;max-width:600px}
+.secintro .tag{background:rgba(255,255,255,.85);height:30px}
+.secmap{display:flex;gap:6px;margin-top:30px;max-width:420px}
+.secmap i{flex:1;height:6px;border-radius:999px;background:rgba(103,80,164,.16)}
+.secmap i.done{background:#B9A7E0}
+.secmap i.now{background:var(--brand-gradient)}
+@media (max-width:640px){.card h2.q{font-size:23px;line-height:31px}.card .qhelp{font-size:15px;line-height:22px;margin-bottom:20px}.secintro h2{font-size:30px;line-height:37px}.secintro .lead{font-size:16px;line-height:25px}.secico{width:60px;height:60px;border-radius:18px}}
+.bigsel{min-height:56px;font-size:18px;border-radius:14px;background-color:rgba(255,255,255,.92)}
+.sum{max-height:420px;overflow:auto;border:1px solid var(--edge);border-radius:14px;margin-top:12px}
+.sum td:first-child{font:500 12px/18px var(--mono);color:var(--primary);white-space:nowrap}
+.sum td{font-size:13px;line-height:18px;padding:6px 10px}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brand">
+    <div class="appicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg></div>
+    <div class="brandtext">
+      <h1 id="apptitle">Survei Pengalaman Belajar Alpro</h1>
+      <p class="brandsub"><span class="brandtag" id="classtag">Anonim</span><span class="brandfor" id="brandfor">Algoritma dan Pemrograman · BBK1AAB4</span></p>
+    </div>
+  </div>
+</header>
+
+<div class="svtop" id="svtop" hidden>
+  <div class="row"><p class="kicker" id="seclabel">Bagian 1</p><span class="cknum" id="counter">1/1</span></div>
+  <span class="pbar" aria-hidden="true"><i id="pfill" style="width:0"></i></span>
+</div>
+
+<main class="sv" id="main" aria-live="polite"></main>
+
+<nav class="svnav" id="svnav" hidden aria-label="Navigasi survei">
+  <div class="inner">
+    <button class="btn text" type="button" id="backBtn" data-ico style="--ic:var(--i-back)">Kembali</button>
+    <span class="grow"></span>
+    <span class="keyhint" id="keyhint">Tekan <span class="code">Enter ↵</span> untuk lanjut</span>
+    <button class="btn" type="button" id="skipBtn" hidden>Lewati</button>
+    <button class="btn primary go" type="button" id="nextBtn" data-ico style="--ic:var(--i-chev)">Lanjut</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="survei-config.js"></script>
+<script>
+"use strict";
+/* ── Helpers ─────────────────────────────────────────────────────────── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),Math.min(7000,Math.max(3000,msg.length*70)));}
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}},
+};
+const optOf = o => typeof o === "string" ? {v:o,label:o} : o;
+const LETTERS = "123456789";
+
+const ICONS = {
+  slides:'<path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>',
+  notebook:'<path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>',
+  doc:'<path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>',
+  web:'<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/>',
+  worksheet:'<path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>',
+  quiz:'<path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>',
+  practice:'<path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/>',
+  remedial:'<path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>',
+  tutor:'<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>',
+  project:'<path d="M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z"/>',
+  video:'<path d="M8 5v14l11-7z"/>',
+  person:'<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>',
+  book:'<path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>',
+  heart:'<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>',
+  trend:'<path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>',
+  spark:'<path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/>',
+  star:'<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
+  chat:'<path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>',
+};
+const svg = name => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[name]||ICONS.doc}</svg>`;
+
+/* ── Config and state ────────────────────────────────────────────────── */
+const M = SURVEY.meta;
+const KEY = "alpro-survei-" + M.version;
+const params = new URLSearchParams(location.search);
+if (params.get("reset") === "1") { store.del(KEY); history.replaceState(null, "", location.pathname + (params.get("kelas") ? "?kelas=" + encodeURIComponent(params.get("kelas")) : "")); }
+const PREVIEW = !M.endpoint;
+const SHOW_ID = params.get("id") === "1"; // ?id=1 shows item IDs (for lecturers)
+const USE_OPTS = [
+  {v:"tidak_tahu", label:"Tidak tahu ini ada"},
+  {v:"tidak_pernah", label:"Tidak pernah"},
+  {v:"1-2_kali", label:"Sekali–dua kali"},
+  {v:"separuh", label:"Sekitar separuh pekan"},
+  {v:"hampir_tiap_pekan", label:"Hampir setiap pekan"},
+];
+const WHY_OPTS = ["Tidak sempat","Merasa tidak perlu","Sudah cukup dari bahan lain","Sulit diakses atau error","Tidak tahu cara menggunakannya","Lainnya"];
+const USED = u => u && u !== "tidak_tahu" && u !== "tidak_pernah";
+
+let S = store.get(KEY);
+const fresh = !S;
+if (!S) {
+  const shuffled = {};
+  SURVEY.screens.filter(s => s.shuffle).forEach(s => (shuffled[s.shuffle] ||= []).push(s.id));
+  Object.keys(shuffled).forEach(g => { const a = shuffled[g]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } });
+  S = { sid: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)), a: {}, cur: "welcome", times: {}, shuffled, started: null, submittedAt: null, sent: false };
+}
+// Match ?kelas= against the class list, ignoring spaces and dashes (SI5003, si-50-03 → SI-50-03).
+const norm = x => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const urlKelas = (SURVEY.classList || []).find(k => norm(k) === norm(params.get("kelas"))) || "";
+if (urlKelas && !S.a.A1) S.a.A1 = urlKelas;
+const save = () => store.set(KEY, S);
+
+function classCfg(){ return SURVEY.classes[S.a.A1] || null; }
+function offList(){ const c = classCfg(); return (c && c.off) || SURVEY.defaultOff || []; }
+
+function visible(){
+  const out = [];
+  const seen = new Set();
+  for (const s of SURVEY.screens) {
+    if (s.shuffle) {
+      if (seen.has(s.shuffle)) continue;
+      seen.add(s.shuffle);
+      S.shuffled[s.shuffle].forEach(id => out.push(SURVEY.screens.find(x => x.id === id)));
+      continue;
+    }
+    if (s.type === "resource" && offList().includes(s.id)) continue;
+    if (s.showIf && !s.showIf(S.a)) continue;
+    if (s.type === "reasons" && !(S.a[s.from] || []).length) continue;
+    if (s.type === "rank" && rankPool().length === 0) continue;
+    out.push(s);
+  }
+  // Insert an intro screen before the first question of each section.
+  const withIntro = []; let prev = null;
+  for (const s of out) {
+    if (s.sec && s.sec !== prev) withIntro.push({id: "sec_" + s.sec, type: "section", secOf: s.sec});
+    if (s.sec) prev = s.sec;
+    withIntro.push(s);
+  }
+  return withIntro;
+}
+function rankPool(){
+  return SURVEY.screens.filter(s => s.type === "resource" && !offList().includes(s.id) && USED((S.a[s.id] || {}).use)).map(s => s.res);
+}
+const questions = () => visible().filter(s => s.sec);
+
+/* ── Rendering ───────────────────────────────────────────────────────── */
+let enteredAt = performance.now();
+let dir = 1;
+const main = $("#main");
+
+function header(s){
+  const qs = questions(); const i = qs.indexOf(s);
+  return `<p class="qnum"><span>${i + 1}</span><span class="qarrow" aria-hidden="true"></span>${SHOW_ID ? `<span class="badge sm qid">${esc(s.id)}</span>` : ""}<span class="sr">Pertanyaan ${i + 1} dari ${qs.length}</span></p>`;
+}
+function qtitle(s){ return `<h2 class="q" id="qt">${esc(s.q)}</h2>${s.help ? `<p class="qhelp">${esc(s.help)}</p>` : ""}`; }
+
+function tileList(name, opts, type, selected, cls="one"){
+  return `<div class="tiles ${cls}" role="${type === "radio" ? "radiogroup" : "group"}" aria-labelledby="qt">` + opts.map((o, i) => {
+    o = optOf(o);
+    const on = type === "radio" ? selected === o.v : (selected || []).includes(o.v);
+    return `<label class="tile"><input type="${type}" name="${esc(name)}" value="${esc(o.v)}" ${on ? "checked" : ""}>
+      <span class="kbd" aria-hidden="true">${i < 9 ? LETTERS[i] : ""}</span>
+      <span class="tbody"><b>${esc(o.label)}</b>${o.desc ? `<small>${esc(o.desc)}</small>` : ""}</span><span class="tcheck" aria-hidden="true"></span></label>`;
+  }).join("") + `</div>`;
+}
+function scaleHTML(name, s, val){
+  const vals = []; for (let v = s.min; v <= s.max; v++) vals.push(v);
+  const labs = s.labels || ["",""];
+  return `<div class="scale ${vals.length > 7 ? "dense" : ""}" style="--n:${vals.length}" role="radiogroup" aria-labelledby="qt">` +
+    vals.map(v => `<label title="${v}"><input type="radio" name="${esc(name)}" value="${v}" ${String(val) === String(v) ? "checked" : ""}><span>${v > 0 && s.min < 0 ? "+" + v : v}</span></label>`).join("") +
+    `</div><div class="scalelab"><span>${esc(labs[0])}</span>${s.mid ? `<span class="mid">${esc(s.mid)}</span>` : ""}<span>${esc(labs[1])}</span></div>`;
+}
+
+const R = {}; // renderers per type: return html; bind() attaches events
+R.welcome = () => `
+  <div class="welcome">
+    <section class="hero">
+      <p class="kicker">${esc(M.term)}</p>
+      <h2>Bantu kami membuat Alpro lebih baik untuk adik tingkatmu</h2>
+      <p>Survei ini tentang <b>desain mata kuliah</b>: materi, aktivitas, dan cara belajarnya. Ini <b>bukan</b> penilaian dosen. Jawab sejujurnya; kritik sangat membantu.</p>
+      <div class="glance">
+        <div class="gtile"><p class="label-caps">Waktu</p><p class="gv">±${esc(M.minutes)} menit</p></div>
+        <div class="gtile"><p class="label-caps">Identitas</p><p class="gv">Anonim</p></div>
+        <div class="gtile"><p class="label-caps">Nilai</p><p class="gv">Tidak terpengaruh</p></div>
+      </div>
+      <div class="row" style="margin-top:22px"><button class="btn primary go" type="button" id="startBtn">${S.started && !S.submittedAt ? "Lanjutkan survei" : "Mulai survei"}</button>
+      <span class="hint" style="margin:0">Tidak ada nama, NIM, atau email yang dicatat.</span></div>
+    </section>
+    <section class="panel aside">
+      <p class="kicker">Isi survei</p>
+      <h3 style="margin:4px 0 0">${SURVEY.sections.length} bagian, satu pertanyaan per layar</h3>
+      <ol class="stepper">${SURVEY.sections.map((x, i) => `<li><span class="sn">${i + 1}</span><div><b>${esc(x.title)}</b></div></li>`).join("")}</ol>
+      <p class="hint">Jawabanmu tersimpan di perangkat ini selama mengisi, jadi aman jika halaman tertutup. Gunakan tombol angka di keyboard untuk memilih dan Enter untuk lanjut.</p>
+    </section>
+  </div>`;
+
+R.section = s => {
+  const i = SURVEY.sections.findIndex(x => x.id === s.secOf); const sec = SURVEY.sections[i];
+  const n = questions().filter(q => q.sec === s.secOf).length;
+  const mins = Math.max(1, Math.round(n * 15 / 60));
+  return `<div class="secico">${svg(sec.icon)}</div>
+    <p class="kicker">Bagian ${i + 1} dari ${SURVEY.sections.length}</p>
+    <h2 id="qt">${esc(sec.title)}</h2>
+    <p class="lead">${esc(sec.desc || "")}</p>
+    <div class="row"><span class="tag">${n} pertanyaan</span><span class="tag">±${mins} menit</span></div>
+    <div class="secmap" aria-hidden="true">${SURVEY.sections.map((x, k) => `<i class="${k < i ? "done" : k === i ? "now" : ""}"></i>`).join("")}</div>`;
+};
+R.consent = () => {
+  const c = S.a.consent || {};
+  return `<p class="kicker">Sebelum mulai</p><h2 class="q" id="qt">Persetujuan</h2>
+  <p class="qhelp">Jawabanmu anonim dan hanya digunakan untuk memperbaiki mata kuliah. Kamu boleh berhenti kapan saja.</p>
+  <div class="tiles one">
+    <label class="tile"><input type="checkbox" id="cOk" ${c.ok ? "checked" : ""}><span class="tbody"><b>Saya bersedia jawaban anonim saya digunakan untuk perbaikan mata kuliah</b><small>Wajib untuk melanjutkan.</small></span><span class="tcheck"></span></label>
+    <label class="tile"><input type="checkbox" id="cRiset" ${c.riset ? "checked" : ""}><span class="tbody"><b>Jawaban anonim saya boleh dikutip dalam laporan atau publikasi penelitian pendidikan</b><small>Opsional. Tidak memilih ini tidak mengubah apa pun.</small></span><span class="tcheck"></span></label>
+  </div>`;
+};
+
+R.kelas = s => {
+  const v = S.a.A1 || "";
+  const body = `<label for="kelasSel" class="sr">Kelas</label><select id="kelasSel" class="bigsel">
+      <option value="" ${v ? "" : "selected"} disabled>Pilih kelas…</option>
+      ${(SURVEY.classList || []).map(k => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>
+    ${urlKelas ? `<p class="hint">Sudah dipilih dari link kelasmu. Ubah jika keliru.</p>` : ""}`;
+  return header(s) + qtitle(s) + body;
+};
+
+R.single = s => header(s) + qtitle(s) + tileList(s.id, s.opts, "radio", S.a[s.id]);
+R.multi = s => {
+  const sel = S.a[s.id] || [];
+  return header(s) + qtitle(s) + tileList(s.id, s.opts, "checkbox", sel) +
+    (s.other ? `<label for="other">Lainnya (opsional)</label><input type="text" id="other" value="${esc(S.a[s.id + "_lain"] || "")}" placeholder="Tulis di sini">` : "") +
+    (s.max ? `<p class="hint" id="mcount">${sel.length} dari maksimal ${s.max} dipilih</p>` : "");
+};
+R.scale = s => header(s) + qtitle(s) + scaleHTML(s.id, s, S.a[s.id]);
+R.agree = s => header(s) + qtitle(s) + scaleHTML(s.id, {min:1, max:5, labels:SETUJU}, S.a[s.id]) +
+  `<div class="na"><button type="button" class="chip" id="naBtn" aria-pressed="${S.a[s.id] === "NA"}">Tidak yakin / tidak berlaku</button></div>`;
+
+function orderedRows(s){
+  if (!s.shuffleRows) return s.rows;
+  S.rowOrder ||= {};
+  if (!S.rowOrder[s.id]) { const ids = s.rows.map(r => r.id); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } S.rowOrder[s.id] = ids; save(); }
+  return S.rowOrder[s.id].map(id => s.rows.find(r => r.id === id)).filter(Boolean);
+}
+R.ratinglist = s => {
+  const v = S.a[s.id] || {};
+  return header(s) + qtitle(s) +
+    `<div class="legend">${s.cols.map(c => `<span class="tag"><b>${c.v}</b>${esc(c.label)}</span>`).join("")}</div>
+    <div class="rl">${orderedRows(s).map(r => {
+      const cur = v[r.id];
+      const lab = (s.cols.find(c => c.v == cur) || {}).label || "";
+      return `<div class="rlrow ${cur ? "answered" : ""}" data-row="${esc(r.id)}"><div><span class="rlab" id="rl-${esc(r.id)}">${esc(r.label)}</span><span class="rsel">${esc(lab)}</span></div>
+      <div class="mini" role="radiogroup" aria-labelledby="rl-${esc(r.id)}">${s.cols.map(c => `<label title="${esc(c.label)}"><input type="radio" name="${esc(s.id + "_" + r.id)}" value="${c.v}" data-row="${esc(r.id)}" ${cur == c.v ? "checked" : ""}><span>${c.v}</span></label>`).join("")}</div></div>`;
+    }).join("")}</div>`;
+};
+
+R.beforenow = s => {
+  const v = S.a[s.id] || {};
+  const line = (r, k, lab) => `<div class="bnline"><span class="label-caps">${lab}</span><div class="mini" role="radiogroup" aria-label="${esc(lab + ": " + r.label)}">${[1,2,3,4,5].map(n =>
+    `<label><input type="radio" name="${esc(s.id + r.id + k)}" value="${n}" data-row="${esc(r.id)}" data-k="${k}" ${(v[r.id] || {})[k] == n ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>`;
+  return header(s) + qtitle(s) + `<div class="rl">${s.rows.map(r => {
+    const done = (v[r.id] || {}).awal && (v[r.id] || {}).kini;
+    return `<div class="rlrow ${done ? "answered" : ""}" data-row="${esc(r.id)}" style="grid-template-columns:1fr"><span class="rlab">${esc(r.label)}</span><div class="bn">${line(r, "awal", "Awal semester")}${line(r, "kini", "Sekarang")}</div></div>`;
+  }).join("")}</div>`;
+};
+
+R.reasons = s => {
+  const picked = S.a[s.from] || []; const v = S.a[s.id] || {};
+  return header(s) + qtitle(s) + picked.map(tid => {
+    const t = s.topics.find(x => x.id === tid) || {label: tid};
+    const sel = v[tid] || [];
+    return `<div class="sub" style="margin-top:0;border-top:0;padding-top:0;margin-bottom:22px"><p class="q">${esc(t.label)}</p>
+      <div class="chips" role="group" aria-label="${esc(t.label)}">${s.opts.map(o => `<button type="button" class="chip" data-topic="${esc(tid)}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join("")}</div>
+      <input type="text" data-lain="${esc(tid)}" value="${esc(v[tid + "_lain"] || "")}" placeholder="Alasan lain (opsional)" style="margin-top:10px"></div>`;
+  }).join("");
+};
+
+R.resource = s => {
+  const b = s.res; const v = S.a[s.id] || {};
+  const n = SURVEY.screens.filter(x => x.type === "resource" && !offList().includes(x.id)).indexOf(s) + 1;
+  const total = SURVEY.screens.filter(x => x.type === "resource" && !offList().includes(x.id)).length;
+  let html = header(s) + `<div class="res"><div class="rimg">${b.img ? `<img src="${esc(b.img)}" alt="">` : svg(b.icon)}</div>
+    <div><p class="kicker">Bahan ${n} dari ${total}</p><h2 class="q" id="qt">${esc(b.name)}</h2><p>${esc(b.desc)}</p></div></div>
+    <p class="q" style="margin:0 0 12px;font-weight:500">Dalam semester ini, seberapa sering kamu menggunakan atau mengikuti ini?</p>` +
+    tileList(s.id + "_use", USE_OPTS, "radio", v.use);
+  if (USED(v.use)) {
+    html += `<div class="sub" id="subHelp"><p class="q" id="qh">Seberapa membantu untuk belajarmu?</p>${scaleHTML(s.id + "_help", {min:1, max:5, labels:["Tidak membantu","Sangat membantu"]}, v.help)}</div>`;
+  } else if (v.use === "tidak_pernah") {
+    html += `<div class="sub" id="subWhy"><p class="q">Kenapa tidak pernah? <span class="muted" style="font-weight:400">(opsional, boleh lebih dari satu)</span></p><div class="chips">${WHY_OPTS.map(o => `<button type="button" class="chip" data-why="${esc(o)}" aria-pressed="${(v.why || []).includes(o)}">${esc(o)}</button>`).join("")}</div></div>`;
+  }
+  return html;
+};
+
+R.rank = s => {
+  const pool = rankPool(); const n = Math.min(s.n, pool.length); const v = S.a[s.id] || [];
+  return header(s) + `<h2 class="q" id="qt">${esc(n === s.n ? s.q : `Urutkan ${n} bahan atau aktivitas yang paling membantumu belajar`)}</h2><p class="qhelp">${esc(s.help)}</p>
+    <div class="tiles" style="--cols:2">${pool.map(b => {
+      const r = v.indexOf(b.id);
+      return `<button type="button" class="tile ${r >= 0 ? "ranked" : ""}" data-rank="${esc(b.id)}" aria-pressed="${r >= 0}" style="text-align:left;font:inherit;width:100%">
+        <span class="rk" aria-hidden="true">${r >= 0 ? r + 1 : ""}</span><span class="tbody"><b>${esc(b.name)}</b></span></button>`;
+    }).join("")}</div><p class="hint">${v.length} dari ${n} dipilih</p>`;
+};
+
+R.points = s => {
+  const v = S.a[s.id] || {}; const used = s.opts.reduce((t, o) => t + (v[o.v] || 0), 0); const left = s.total - used;
+  return header(s) + qtitle(s) +
+    `<div class="ptop"><div><p class="label-caps">Sisa poin</p><p class="gv" id="pleft">${left}</p></div><div class="pdots" aria-hidden="true">${Array.from({length: s.total}, (_, i) => `<i class="${i < used ? "" : "free"}"></i>`).join("")}</div></div>
+    <div class="answers">${s.opts.map(o => {
+      const n = v[o.v] || 0;
+      return `<div class="prow ${n ? "has" : ""}"><span class="plab" id="pl-${esc(o.v)}">${esc(o.label)}</span>
+        <div class="pstep" role="group" aria-labelledby="pl-${esc(o.v)}"><button type="button" data-p="${esc(o.v)}" data-d="-1" aria-label="Kurangi" ${n ? "" : "disabled"}>−</button><output>${n}</output><button type="button" data-p="${esc(o.v)}" data-d="1" aria-label="Tambah" ${left ? "" : "disabled"}>+</button></div>
+        ${o.other && n ? `<input type="text" id="pother" value="${esc(v.lain_teks || "")}" placeholder="Tulis apa yang ingin diubah">` : ""}</div>`;
+    }).join("")}</div>`;
+};
+
+R.text = s => {
+  const v = S.a[s.id] || "";
+  return header(s) + qtitle(s) + `<textarea id="txt" maxlength="2000" placeholder="${esc(s.placeholder || "Tulis dengan kata-katamu sendiri. Beberapa kalimat sudah cukup.")}" aria-labelledby="qt">${esc(v)}</textarea>
+    <div class="count"><span>${s.optional ? "Opsional" : "Wajib, minimal beberapa kata"}</span><span id="cc">${v.length}/2000</span></div>`;
+};
+R.text3 = s => {
+  const v = S.a[s.id] || {};
+  return header(s) + qtitle(s) + `<div class="t3">${s.fields.map(f => `<label for="t3-${f.id}">${esc(f.label)}</label><textarea id="t3-${f.id}" data-f="${f.id}" maxlength="1000" placeholder="${esc(f.placeholder)}">${esc(v[f.id] || "")}</textarea>`).join("")}</div>
+    <p class="hint">Isi minimal satu kotak.</p>`;
+};
+
+R.done = () => {
+  const row = flatten();
+  let status;
+  if (PREVIEW) status = `<div class="verdict warn preview"><strong>Mode pratinjau</strong>Jawaban tidak dikirim karena alamat penerima (endpoint) belum diisi di survei-config.js. Di bawah ini baris yang akan masuk ke Google Sheet.</div>`;
+  else if (S.sent) status = `<div class="verdict ok"><strong>Jawabanmu sudah terkirim</strong>Terima kasih. Kamu boleh menutup halaman ini.</div>`;
+  else status = `<div class="verdict ${S.sendErr ? "bad" : "warn"}"><strong>${S.sendErr ? "Jawaban belum terkirim" : "Mengirim jawaban…"}</strong>${S.sendErr ? "Periksa koneksi internet, lalu coba lagi. Jawabanmu masih tersimpan di perangkat ini." : "Tunggu sebentar."}</div>${S.sendErr ? `<button class="btn primary" type="button" id="retryBtn" data-ico style="--ic:var(--i-refresh)">Kirim lagi</button>` : ""}`;
+  return `<section class="hero"><p class="kicker">Selesai</p><h2>Terima kasih sudah mengisi!</h2>
+    <p>Masukanmu akan dibaca dan dibahas oleh tim dosen Alpro, dan hasil ringkasnya akan kami bagikan kembali ke kelasmu.</p></section>
+    <div style="margin-top:16px">${status}</div>
+    ${PREVIEW ? `<section class="panel" style="margin-top:16px"><div class="ckhead"><h3 style="margin:0">Data yang akan tersimpan</h3><span class="cknum">${Object.keys(row).length} kolom</span></div>
+      <div class="sum tablewrap"><table><tr><th>Kolom</th><th>Nilai</th></tr>${Object.entries(row).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table></div>
+      <div class="row" style="margin-top:14px"><button class="btn tonal" type="button" id="dlBtn" data-ico style="--ic:var(--i-download)">Unduh JSON</button><button class="btn text" type="button" id="againBtn" data-ico style="--ic:var(--i-refresh)">Isi ulang (pratinjau)</button></div></section>` : ""}`;
+};
+
+/* ── Validation ──────────────────────────────────────────────────────── */
+function validate(s){
+  const a = S.a, v = a[s.id];
+  switch (s.type) {
+    case "section": return "";
+    case "consent": return (a.consent || {}).ok ? "" : "Centang persetujuan pertama untuk melanjutkan.";
+    case "kelas": return (SURVEY.classList || []).includes(a.A1) ? "" : "Pilih kelasmu dari daftar.";
+    case "single": return v ? "" : "Pilih satu jawaban dulu.";
+    case "multi": return (v || []).length || (s.other && (a[s.id + "_lain"] || "").trim()) ? "" : "Pilih minimal satu jawaban.";
+    case "scale": case "agree": return v !== undefined && v !== null && v !== "" ? "" : "Pilih salah satu angka.";
+    case "ratinglist": { const miss = s.rows.filter(r => !(v || {})[r.id]); return miss.length ? `Masih ada ${miss.length} topik yang belum dinilai.` : ""; }
+    case "beforenow": { const miss = s.rows.filter(r => !((v || {})[r.id] || {}).awal || !((v || {})[r.id] || {}).kini); return miss.length ? `Masih ada ${miss.length} baris yang belum lengkap.` : ""; }
+    case "reasons": return "";
+    case "resource": if (!(v || {}).use) return "Pilih seberapa sering kamu menggunakannya."; if (USED(v.use) && !v.help) return "Pilih seberapa membantu (1–5)."; return "";
+    case "rank": { const n = Math.min(s.n, rankPool().length); return (v || []).length === n ? "" : `Pilih ${n} secara berurutan.`; }
+    case "points": { const used = s.opts.reduce((t, o) => t + ((v || {})[o.v] || 0), 0); return used === s.total ? "" : `Bagikan semua ${s.total} poin (sisa ${s.total - used}).`; }
+    case "text": return (v || "").trim().split(/\s+/).filter(Boolean).length >= 3 ? "" : "Tulis minimal beberapa kata.";
+    case "text3": return Object.values(v || {}).some(x => (x || "").trim()) ? "" : "Isi minimal satu kotak.";
+  }
+  return "";
+}
+
+/* ── Navigation ──────────────────────────────────────────────────────── */
+function curScreen(){ return SURVEY.screens.find(s => s.id === S.cur) || visible().find(s => s.id === S.cur) || SURVEY.screens[0]; }
+function leave(){ const t = (performance.now() - enteredAt) / 1000; S.times[S.cur] = Math.round(((S.times[S.cur] || 0) + t) * 10) / 10; }
+let busy = false;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function go(id, d=1){
+  if (busy) return;
+  leave(); dir = d; S.cur = id; save();
+  const el = main.firstElementChild;
+  const show = () => { busy = false; render(); window.scrollTo(0, 0); };
+  if (el && !REDUCED) { busy = true; el.classList.remove("enter"); el.classList.add(d > 0 ? "out" : "outBack"); setTimeout(show, 170); }
+  else show();
+}
+function next(skip=false){
+  if (busy) return;
+  const s = curScreen();
+  if (!skip) {
+    const err = validate(s);
+    if (err) { showErr(err); return; }
+  }
+  if (s.id === "welcome" && !S.started) S.started = new Date().toISOString();
+  const vis = visible(); const i = vis.findIndex(x => x.id === s.id);
+  const nx = vis[i + 1];
+  if (!nx) return;
+  if (nx.type === "done") { leave(); S.cur = "done"; S.submittedAt = new Date().toISOString(); save(); render(); window.scrollTo(0, 0); send(); return; }
+  go(nx.id, 1);
+}
+function back(){ const vis = visible(); const i = vis.findIndex(x => x.id === S.cur); if (i > 0) go(vis[i - 1].id, -1); }
+function showErr(msg){
+  const e = $("#err"); if (!e) return;
+  e.innerHTML = `<span class="ico" style="--ic:var(--i-err);width:16px;height:16px"></span>${esc(msg)}`;
+  const s = curScreen();
+  if (s.type === "ratinglist" || s.type === "beforenow") {
+    const v = S.a[s.id] || {};
+    document.querySelectorAll(".rlrow").forEach(el => {
+      const r = v[el.dataset.row];
+      const ok = s.type === "ratinglist" ? r : (r && r.awal && r.kini);
+      el.classList.toggle("missing", !ok);
+    });
+    const first = document.querySelector(".rlrow.missing"); if (first) first.scrollIntoView({block:"center", behavior:"smooth"});
+  } else {
+    const f = main.querySelector("input,textarea,button.chip,button.tile"); if (f) f.focus({preventScroll:false});
+  }
+}
+
+let autoTimer = null;
+function pick(input){ const t = input.closest(".tile"); if (!t) return; t.classList.remove("picked"); void t.offsetWidth; t.classList.add("picked"); }
+function autoNext(){ clearTimeout(autoTimer); autoTimer = setTimeout(() => next(), 380); }
+
+function render(){
+  const s = curScreen();
+  enteredAt = performance.now();
+  const isQ = !!(s.sec || s.secOf);
+  $("#svtop").hidden = !isQ;
+  $("#svnav").hidden = s.type === "welcome" || s.type === "done";
+  $("#skipBtn").hidden = !s.optional;
+  $("#backBtn").style.visibility = s.type === "consent" ? "hidden" : "visible";
+  $("#nextBtn").textContent = nextLabel(s);
+  $("#keyhint").hidden = /text/.test(s.type);
+  $("#keyhint").innerHTML = s.type === "section" ? 'Tekan <span class="code">Enter ↵</span>' : 'Tekan <span class="code">Enter ↵</span> untuk lanjut';
+  const kel = S.a.A1;
+  $("#classtag").innerHTML = kel ? `Kelas <b>${esc(kel)}</b> · Anonim` : "Anonim";
+  if (isQ) updateTop(s);
+  const inner = R[s.type](s);
+  if (s.type === "welcome" || s.type === "done") main.innerHTML = `<div class="enter">${inner}</div>`;
+  else if (s.type === "section") main.innerHTML = `<section class="secintro enter ${dir < 0 ? "back" : ""}">${inner}</section>`;
+  else main.innerHTML = `<section class="card enter ${dir < 0 ? "back" : ""}">${inner}<p class="ferr" id="err" role="alert"></p></section>`;
+  bind(s);
+  if (s.type === "text") $("#txt").focus();
+}
+function updateTop(s){
+  const qs = questions(); const secId = s.sec || s.secOf;
+  const i = s.type === "section" ? qs.findIndex(q => q.sec === secId) : qs.indexOf(s);
+  const sec = SURVEY.sections.findIndex(x => x.id === secId);
+  $("#seclabel").textContent = `Bagian ${sec + 1} dari ${SURVEY.sections.length} · ${SURVEY.sections[sec].title}`;
+  $("#counter").textContent = `${i + 1}/${qs.length}`;
+  $("#pfill").style.width = Math.round((i / qs.length) * 100) + "%";
+}
+function nextLabel(s){
+  const vis = visible(); const i = vis.findIndex(x => x.id === s.id);
+  if (s.type === "section") return "Mulai bagian";
+  return vis[i + 1] && vis[i + 1].type === "done" ? "Kirim jawaban" : (s.type === "consent" ? "Setuju dan mulai" : "Lanjut");
+}
+
+/* ── Events per screen ───────────────────────────────────────────────── */
+function setA(id, val){ S.a[id] = val; save(); const e = $("#err"); if (e) e.textContent = ""; }
+function bind(s){
+  const a = S.a;
+  if (s.type === "welcome") { $("#startBtn").onclick = () => { if (!S.started) S.started = new Date().toISOString(); go(S.cur !== "welcome" ? S.cur : "consent"); }; $("#startBtn").focus(); return; }
+  if (s.type === "done") {
+    const dl = $("#dlBtn"); if (dl) dl.onclick = () => { const b = new Blob([JSON.stringify(flatten(), null, 2)], {type:"application/json"}); const u = URL.createObjectURL(b); const x = document.createElement("a"); x.href = u; x.download = "survei-pratinjau.json"; x.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); toast("File JSON diunduh"); };
+    const ag = $("#againBtn"); if (ag) ag.onclick = () => { store.del(KEY); location.href = location.pathname + (urlKelas ? "?kelas=" + encodeURIComponent(urlKelas) : ""); };
+    const rt = $("#retryBtn"); if (rt) rt.onclick = send;
+    return;
+  }
+  if (s.type === "section") { $("#nextBtn").focus({preventScroll:true}); return; }
+  if (s.type === "consent") {
+    const upd = () => setA("consent", {ok: $("#cOk").checked, riset: $("#cRiset").checked});
+    $("#cOk").onchange = upd; $("#cRiset").onchange = upd; return;
+  }
+  if (s.type === "kelas") {
+    const sel = $("#kelasSel");
+    sel.onchange = () => { setA("A1", sel.value); $("#classtag").innerHTML = `Kelas <b>${esc(sel.value)}</b> · Anonim`; };
+    if (!sel.value) sel.focus({preventScroll:true});
+    return;
+  }
+  if (s.type === "single") { main.querySelectorAll(`input[name="${s.id}"]`).forEach(r => r.onchange = () => { setA(s.id, r.value); pick(r); autoNext(); }); return; }
+  if (s.type === "multi") {
+    main.querySelectorAll(`input[name="${s.id}"]`).forEach(r => r.onchange = () => {
+      let sel = [...main.querySelectorAll(`input[name="${s.id}"]:checked`)].map(x => x.value);
+      if (s.max && sel.length > s.max) { r.checked = false; sel = sel.filter(x => x !== r.value); toast(`Paling banyak ${s.max} pilihan`); }
+      setA(s.id, sel); const mc = $("#mcount"); if (mc) mc.textContent = `${sel.length} dari maksimal ${s.max} dipilih`;
+    });
+    const o = $("#other"); if (o) o.oninput = () => setA(s.id + "_lain", o.value);
+    return;
+  }
+  if (s.type === "scale" || s.type === "agree") {
+    main.querySelectorAll(`input[name="${s.id}"]`).forEach(r => r.onchange = () => { setA(s.id, Number(r.value)); const na = $("#naBtn"); if (na) na.setAttribute("aria-pressed", "false"); autoNext(); });
+    const na = $("#naBtn"); if (na) na.onclick = () => { main.querySelectorAll(`input[name="${s.id}"]`).forEach(r => r.checked = false); na.setAttribute("aria-pressed", "true"); setA(s.id, "NA"); autoNext(); };
+    return;
+  }
+  if (s.type === "ratinglist") {
+    main.querySelectorAll(".mini input").forEach(r => r.onchange = () => {
+      const v = {...(a[s.id] || {})}; v[r.dataset.row] = Number(r.value); setA(s.id, v);
+      const row = r.closest(".rlrow"); row.classList.add("answered"); row.classList.remove("missing");
+      row.querySelector(".rsel").textContent = s.cols.find(c => c.v == r.value).label;
+    });
+    return;
+  }
+  if (s.type === "beforenow") {
+    main.querySelectorAll(".mini input").forEach(r => r.onchange = () => {
+      const v = JSON.parse(JSON.stringify(a[s.id] || {})); (v[r.dataset.row] ||= {})[r.dataset.k] = Number(r.value); setA(s.id, v);
+      const row = r.closest(".rlrow"); const d = v[r.dataset.row]; if (d.awal && d.kini) { row.classList.add("answered"); row.classList.remove("missing"); }
+    });
+    return;
+  }
+  if (s.type === "reasons") {
+    main.querySelectorAll(".chip[data-topic]").forEach(c => c.onclick = () => {
+      const v = JSON.parse(JSON.stringify(a[s.id] || {})); const t = c.dataset.topic; const list = v[t] || [];
+      const on = list.includes(c.dataset.v); v[t] = on ? list.filter(x => x !== c.dataset.v) : [...list, c.dataset.v];
+      c.setAttribute("aria-pressed", String(!on)); setA(s.id, v);
+    });
+    main.querySelectorAll("input[data-lain]").forEach(i => i.oninput = () => { const v = {...(a[s.id] || {})}; v[i.dataset.lain + "_lain"] = i.value; setA(s.id, v); });
+    return;
+  }
+  if (s.type === "resource") {
+    main.querySelectorAll(`input[name="${s.id}_use"]`).forEach(r => r.onchange = () => {
+      const old = a[s.id] || {}; const v = {use: r.value};
+      if (USED(r.value) && old.help) v.help = old.help;
+      if (r.value === "tidak_pernah" && old.why) v.why = old.why;
+      setA(s.id, v);
+      if (r.value === "tidak_tahu") { autoNext(); return; }
+      rerenderKeep(s, USED(r.value) ? "#subHelp" : "#subWhy");
+    });
+    main.querySelectorAll(`input[name="${s.id}_help"]`).forEach(r => r.onchange = () => { setA(s.id, {...a[s.id], help: Number(r.value)}); autoNext(); });
+    main.querySelectorAll(".chip[data-why]").forEach(c => c.onclick = () => {
+      const v = {...a[s.id]}; const w = v.why || []; const on = w.includes(c.dataset.why);
+      v.why = on ? w.filter(x => x !== c.dataset.why) : [...w, c.dataset.why]; c.setAttribute("aria-pressed", String(!on)); setA(s.id, v);
+    });
+    return;
+  }
+  if (s.type === "rank") {
+    const n = Math.min(s.n, rankPool().length);
+    main.querySelectorAll("[data-rank]").forEach(b => b.onclick = () => {
+      let v = [...(a[s.id] || [])]; const id = b.dataset.rank;
+      if (v.includes(id)) v = v.filter(x => x !== id); else if (v.length < n) v.push(id); else { toast(`Sudah ${n} dipilih. Ketuk salah satu untuk membatalkan.`); return; }
+      setA(s.id, v); rerenderKeep(s, `[data-rank="${id}"]`, true);
+    });
+    return;
+  }
+  if (s.type === "points") {
+    main.querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+      const v = {...(a[s.id] || {})}; const k = b.dataset.p; const used = s.opts.reduce((t, o) => t + (v[o.v] || 0), 0);
+      const d = Number(b.dataset.d); if (d > 0 && used >= s.total) return;
+      v[k] = Math.max(0, (v[k] || 0) + d); setA(s.id, v); rerenderKeep(s, `[data-p="${k}"][data-d="${d}"]`, true);
+    });
+    const po = $("#pother"); if (po) po.oninput = () => setA(s.id, {...a[s.id], lain_teks: po.value});
+    return;
+  }
+  if (s.type === "text") { const t = $("#txt"); t.oninput = () => { setA(s.id, t.value); $("#cc").textContent = `${t.value.length}/2000`; }; return; }
+  if (s.type === "text3") { main.querySelectorAll("textarea[data-f]").forEach(t => t.oninput = () => setA(s.id, {...(a[s.id] || {}), [t.dataset.f]: t.value})); return; }
+}
+// Re-render the current card in place (no entry animation), keep focus.
+function rerenderKeep(s, focusSel, noReveal){
+  const card = main.querySelector(".card"); const y = window.scrollY;
+  card.innerHTML = R[s.type](s) + `<p class="ferr" id="err" role="alert"></p>`; card.classList.remove("enter");
+  bind(s); updateTop(s); $("#nextBtn").textContent = nextLabel(s);
+  const f = focusSel && main.querySelector(focusSel);
+  if (f) { if (!noReveal && f.classList.contains("sub")) { f.classList.add("reveal"); f.scrollIntoView({block:"nearest", behavior:"smooth"}); } else { window.scrollTo(0, y); f.focus && f.focus({preventScroll:true}); } }
+  else window.scrollTo(0, y);
+}
+
+/* ── Keyboard ────────────────────────────────────────────────────────── */
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  const typing = tag === "textarea" || (tag === "input" && e.target.type === "text");
+  const s = curScreen();
+  if (e.key === "Enter" && !e.shiftKey && !typing && !e.target.closest(".btn,.chip,button")) {
+    e.preventDefault(); if (s.type === "welcome") $("#startBtn").click(); else if (s.type !== "done") next(); return;
+  }
+  if (e.key === "Enter" && tag === "input" && e.target.type === "text") { e.preventDefault(); next(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  const d = Number(e.key); if (!Number.isInteger(d) || e.key === " ") return;
+  let radios = [];
+  if (s.type === "single") radios = [...main.querySelectorAll(`input[name="${s.id}"]`)];
+  else if (s.type === "scale" || s.type === "agree") {
+    radios = [...main.querySelectorAll(`input[name="${s.id}"]`)];
+    const exact = radios.find(r => r.value === String(d)); if (exact && s.min >= 0) { exact.click(); return; }
+  } else if (s.type === "resource") {
+    const sub = $("#subHelp"); radios = sub ? [...sub.querySelectorAll("input")] : [...main.querySelectorAll(`input[name="${s.id}_use"]`)];
+  } else if (s.type === "multi") { const c = main.querySelectorAll(`input[name="${s.id}"]`)[d - 1]; if (c) c.click(); return; }
+  const r = radios[d - 1]; if (r) r.click();
+});
+$("#nextBtn").onclick = () => next();
+$("#skipBtn").onclick = () => next(true);
+$("#backBtn").onclick = back;
+
+/* ── Data row (column names = item IDs) ──────────────────────────────── */
+function flatten(){
+  const a = S.a; const row = {};
+  const total = Object.values(S.times).reduce((t, x) => t + x, 0);
+  row.sid = S.sid; row.versi = M.version; row.kelas = a.A1 || ""; row.mulai = S.started || ""; row.selesai = S.submittedAt || "";
+  row.durasi_detik = Math.round(total); row.perangkat = matchMedia("(max-width:700px)").matches ? "hp" : "lebar";
+  row.setuju = (a.consent || {}).ok ? 1 : 0; row.setuju_riset = (a.consent || {}).riset ? 1 : 0;
+  const checks = [];
+  SURVEY.screens.forEach(s => { if (s.check) checks.push(a[s.id] === s.check); (s.rows || []).forEach(r => { if (r.check) checks.push((a[s.id] || {})[r.id] === r.check); }); });
+  row.cek_perhatian = checks.length ? (checks.every(Boolean) ? "lulus" : "gagal") : "";
+  for (const s of SURVEY.screens) {
+    if (!s.sec || s.type === "kelas") continue;
+    const v = a[s.id];
+    switch (s.type) {
+      case "single": case "scale": case "agree": case "text": row[s.id] = v ?? ""; break;
+      case "multi": row[s.id] = (v || []).join("; "); if (s.other) row[s.id + "_lain"] = a[s.id + "_lain"] || ""; break;
+      case "ratinglist": s.rows.forEach(r => row[`${s.id}_${r.id}`] = (v || {})[r.id] ?? ""); break;
+      case "beforenow": s.rows.forEach(r => { row[`${s.id}${r.id}_awal`] = ((v || {})[r.id] || {}).awal ?? ""; row[`${s.id}${r.id}_kini`] = ((v || {})[r.id] || {}).kini ?? ""; }); break;
+      case "reasons": s.topics.forEach(t => { row[`${s.id}_${t.id}`] = ((v || {})[t.id] || []).join("; "); row[`${s.id}_${t.id}_lain`] = (v || {})[t.id + "_lain"] || ""; }); break;
+      case "resource": { const off = offList().includes(s.id); row[s.id + "_use"] = off ? "tidak_ada_di_kelas" : (v || {}).use || ""; row[s.id + "_help"] = (v || {}).help ?? ""; row[s.id + "_why"] = ((v || {}).why || []).join("; "); break; }
+      case "rank": for (let i = 0; i < s.n; i++) row[`${s.id}_${i + 1}`] = (v || [])[i] || ""; break;
+      case "points": s.opts.forEach(o => row[`${s.id}_${o.v}`] = (v || {})[o.v] || 0); row[s.id + "_lain_teks"] = (v || {}).lain_teks || ""; break;
+      case "text3": s.fields.forEach(f => row[`${s.id}_${f.id}`] = (v || {})[f.id] || ""); break;
+    }
+  }
+  for (const s of SURVEY.screens) if (s.sec) row["t_" + s.id] = S.times[s.id] ?? "";
+  return row;
+}
+
+/* ── Sending ─────────────────────────────────────────────────────────── */
+async function send(){
+  if (PREVIEW || S.sent) return;
+  S.sendErr = false; save(); if (S.cur === "done") render();
+  try {
+    const res = await fetch(M.endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(flatten())});
+    if (res.type !== "opaque" && !res.ok) throw new Error("HTTP " + res.status);
+    S.sent = true;
+  } catch (err) { S.sendErr = true; }
+  save(); if (S.cur === "done") render();
+}
+
+/* ── Start ───────────────────────────────────────────────────────────── */
+if (!fresh && S.cur !== "welcome" && S.cur !== "done") { toast("Jawabanmu sebelumnya dipulihkan. Lanjutkan dari pertanyaan terakhir."); }
+if (S.cur === "done" && !S.sent) send();
+render();
+</script>
+</body>
+</html>
