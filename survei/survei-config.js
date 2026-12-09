@@ -25,9 +25,6 @@ const SURVEY = {
   // 'SI-50-INT': { off: ['C4'] }. Bahan yang dimatikan tidak ditanyakan.
   classes: {},
   defaultOff: [],
-  // Opsional: jumlah mahasiswa per kelas, untuk persentase di progres.html.
-  // Contoh: enrol: { 'SI-50-01': 32, 'SI-50-02': 30 }. Kosong = hanya jumlah pengisi.
-  enrol: {},
 
   sections: [
     { id: 'A', title: 'Tentang kamu', icon: 'person', desc: 'Tiga pertanyaan singkat tentang latar belakang dan kebiasaan belajarmu. Hanya untuk mengelompokkan jawaban.' },
